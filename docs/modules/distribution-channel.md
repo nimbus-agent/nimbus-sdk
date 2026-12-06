@@ -17,16 +17,18 @@ replace the binary in place.
 
 - **`null` means "no channel was detected" — which is not the same as "no package manager
   owns this install".** Path detection covers exactly two of the eight channels: Homebrew (a
-  `/Cellar/` or `/.linuxbrew/` segment) and Scoop (`/scoop/apps/`). The other five —
-  `winget`, `apt`, `yum`, `msi`, `pkg` — are reachable **only** through the
-  `NIMBUS_DISTRIBUTION_CHANNEL` marker, so an apt-managed binary launched without that marker
-  resolves to `null` exactly as a direct download does. A direct download is one of the things
+  `/Cellar/` or `/.linuxbrew/` segment) and Scoop (`/scoop/apps/`). The other six —
+  `winget`, `apt`, `yum`, `msi`, `pkg`, `desktop` — are reachable **only** through the
+  `NIMBUS_DISTRIBUTION_CHANNEL` marker or a `nimbus-channel` marker file (below), never through
+  the path, so an apt-managed binary launched with neither resolves to `null` exactly as a
+  direct download does. A direct download is one of the things
   `null` can mean; treating `null` on its own as a green light for self-update is how the
   module's whole purpose gets defeated.
 - **A `nimbus-channel` marker file names the channel for a bundle** (§6). The desktop app ships
   a one-line file beside its binaries (or in `Contents/Resources` for a macOS `.app`, or in
   `NIMBUS_SIDECAR_DIR` when that is absolute) whose content — a leading BOM removed, trimmed —
-  is a channel name; it resolves to `desktop`, whose hint says updates come through the app.
+  names a channel — any of the eight; the desktop app
+  ships `desktop`, whose hint says updates come through the app.
   Precedence is env marker, then marker file, then path heuristics. An unknown or unreadable
   file is ignored, and a relative `NIMBUS_SIDECAR_DIR` is never read.
 - **The env marker wins, and an unknown value is ignored rather than trusted.**

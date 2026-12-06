@@ -99,12 +99,13 @@ answers.
 
 ### §3.2 Only two of the eight channels are path-detectable
 
-`homebrew` and `scoop` are reachable from §3. `winget`, `apt`, `yum`, `msi` and `pkg` are
-reachable **only** through §2's environment marker, and `desktop` only through §2 or §6 — their installers place binaries at paths
-with no distinguishing segment.
+`homebrew` and `scoop` are reachable from §3. `winget`, `apt`, `yum`, `msi`, `pkg` and
+`desktop` are reachable **only** through §2's environment marker or §6's marker file, never
+through path heuristics — their installers place binaries at paths with no distinguishing
+segment.
 
 This is specified rather than incidental: a binding MUST NOT add heuristics for the other
-five. A new heuristic would make two bindings answer differently for the same path, which is
+six. A new heuristic would make two bindings answer differently for the same path, which is
 precisely what this document exists to prevent. Adding one is a change to this section.
 
 ## §4 Upgrade hints

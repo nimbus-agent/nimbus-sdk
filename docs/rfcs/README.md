@@ -32,6 +32,7 @@ widening the contract.
 | [0019](./0019-additive-signature-changes.md) | Extending a declaration is adding, not breaking — **supersedes** RFC-0015's `Signature changed` / `stable` cell for optional-member additions | accepted | this document |
 | [0020](./0020-manifest-signing.md) | Manifest signing as a specified, three-language contract | accepted | this document (Shipment S0 of 6) |
 | [0021](./0021-mcp-server-layer.md) | An MCP server layer that serves two protocol eras, in TypeScript only | accepted | this document, the normative spec, the `mcp-server` corpus and `@nimbus-dev/sdk/mcp-server` |
+| [0022](./0022-desktop-distribution-channel.md) | A `desktop` distribution channel, read from a `nimbus-channel` marker | accepted | this document, the normative spec §6, the `distribution-channel` corpus and its three bindings |
 
 ## Statuses
 

@@ -17,6 +17,9 @@ published from the `.` entry point. The executable form of this document is the 
 [`../../conformance/v1/distribution-channel/`](../../conformance/v1/distribution-channel/).
 Where prose and corpus appear to disagree, the corpus is the tiebreaker.
 
+The `desktop` channel and the `nimbus-channel` marker file (§6) are decided in
+[RFC-0022](../../../rfcs/0022-desktop-distribution-channel.md).
+
 ## §1 Scope, and the injected inputs
 
 Two functions and one closed set.

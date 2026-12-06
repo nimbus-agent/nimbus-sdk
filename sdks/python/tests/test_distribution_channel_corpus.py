@@ -68,6 +68,23 @@ def test_a_resolver_that_raises_is_pinned() -> None:
     assert len(raising) >= 2, "no case pins a resolver that fails"
 
 
+def _read_file_from(
+    mapping: Mapping[str, str | None],
+) -> Callable[[str], str | None]:
+    """The case's marker-file map as an injectable reader: absent path -> None, a path
+    mapping to None -> the read raises (§6, a failed read is an absent marker)."""
+
+    def read(path: str) -> str | None:
+        if path not in mapping:
+            return None
+        content = mapping[path]
+        if content is None:
+            raise OSError(f"EACCES: cannot read {path}")
+        return content
+
+    return read
+
+
 def _realpath_from(mapping: Mapping[str, str | None]) -> Callable[[str], str]:
     """The case's realpath map as an injectable resolver.
 
@@ -109,8 +126,19 @@ def test_case(file: str, case: dict[str, object]) -> None:
     assert isinstance(exec_path, str), f"{file}: no execPath"
     assert isinstance(realpath, dict), f"{file}: no realpath"
 
+    # files and platform are optional: absent means an EMPTY map and "linux", never the
+    # real filesystem or the host's platform.
+    files: Any = case.get("files", {})
+    platform: Any = case.get("platform", "linux")
+    assert isinstance(files, dict), f"{file}: bad files"
+    assert isinstance(platform, str), f"{file}: bad platform"
+
     actual = resolve_distribution_channel(
-        env=env, exec_path=exec_path, realpath=_realpath_from(realpath)
+        env=env,
+        exec_path=exec_path,
+        realpath=_realpath_from(realpath),
+        read_file=_read_file_from(files),
+        platform=platform,
     )
     assert actual == expect["channel"], f"{file}"
     _RECORDER.record(file)

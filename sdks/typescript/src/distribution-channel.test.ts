@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { channelUpgradeHint, resolveDistributionChannel } from "./distribution-channel.js";
+import {
+  CHANNEL_MARKER_FILENAME,
+  channelUpgradeHint,
+  resolveDistributionChannel,
+} from "./distribution-channel.js";
 
 describe("resolveDistributionChannel", () => {
   test("returns null for an ordinary install path with no env marker", () => {
@@ -103,5 +107,178 @@ describe("channelUpgradeHint", () => {
     ["pkg", ".pkg"],
   ] as const)("%s hint mentions the right command", (channel, needle) => {
     expect(channelUpgradeHint(channel)).toContain(needle);
+  });
+});
+
+describe("desktop channel marker", () => {
+  const MARK = "/Applications/Nimbus.app/Contents/MacOS/nimbus";
+  const files = (m: Record<string, string>) => (p: string) => m[p] ?? null;
+
+  test("resolves desktop from a sibling marker", () => {
+    expect(
+      resolveDistributionChannel({
+        env: {},
+        execPath: "/opt/nimbus/nimbus",
+        realpath: (p) => p,
+        platform: "linux",
+        readFile: files({ "/opt/nimbus/nimbus-channel": "desktop" }),
+      }),
+    ).toBe("desktop");
+  });
+
+  test("env NIMBUS_DISTRIBUTION_CHANNEL outranks the marker", () => {
+    expect(
+      resolveDistributionChannel({
+        env: { NIMBUS_DISTRIBUTION_CHANNEL: "msi" },
+        execPath: "/opt/nimbus/nimbus",
+        realpath: (p) => p,
+        platform: "linux",
+        readFile: files({ "/opt/nimbus/nimbus-channel": "desktop" }),
+      }),
+    ).toBe("msi");
+  });
+
+  test("marker outranks the Cellar path heuristic", () => {
+    const exec = "/opt/homebrew/Cellar/nimbus/1/bin/nimbus";
+    expect(
+      resolveDistributionChannel({
+        env: {},
+        execPath: exec,
+        realpath: (p) => p,
+        platform: "darwin",
+        readFile: files({ "/opt/homebrew/Cellar/nimbus/1/bin/nimbus-channel": "desktop" }),
+      }),
+    ).toBe("desktop");
+  });
+
+  test("reads Contents/Resources/nimbus-channel for a darwin .app", () => {
+    const opts = {
+      env: {},
+      execPath: MARK,
+      realpath: (p: string) => p,
+      readFile: files({ "/Applications/Nimbus.app/Contents/Resources/nimbus-channel": "desktop" }),
+    };
+    expect(resolveDistributionChannel({ ...opts, platform: "darwin" })).toBe("desktop");
+  });
+
+  test("ignores Resources lookup on linux and for a non-.app Contents/MacOS dir", () => {
+    const readFile = files({
+      "/Applications/Nimbus.app/Contents/Resources/nimbus-channel": "desktop",
+      "/x/Contents/Resources/nimbus-channel": "desktop",
+    });
+    expect(
+      resolveDistributionChannel({
+        env: {},
+        execPath: MARK,
+        realpath: (p) => p,
+        platform: "linux",
+        readFile,
+      }),
+    ).toBeNull();
+    expect(
+      resolveDistributionChannel({
+        env: {},
+        execPath: "/x/Contents/MacOS/nimbus",
+        realpath: (p) => p,
+        platform: "darwin",
+        readFile,
+      }),
+    ).toBeNull();
+  });
+
+  test("NIMBUS_SIDECAR_DIR marker found before the sibling one; a relative NIMBUS_SIDECAR_DIR is ignored", () => {
+    const readFile = files({
+      "/usr/lib/nimbus/nimbus-channel": "desktop",
+      "/usr/bin/nimbus-channel": "msi",
+    });
+    const base = {
+      execPath: "/usr/bin/nimbus",
+      realpath: (p: string) => p,
+      platform: "linux" as const,
+      readFile,
+    };
+    expect(
+      resolveDistributionChannel({ ...base, env: { NIMBUS_SIDECAR_DIR: "/usr/lib/nimbus" } }),
+    ).toBe("desktop");
+    expect(
+      resolveDistributionChannel({ ...base, env: { NIMBUS_SIDECAR_DIR: "usr/lib/nimbus" } }),
+    ).toBe("msi");
+  });
+
+  test("marker found via the resolved path of a symlinked execPath", () => {
+    expect(
+      resolveDistributionChannel({
+        env: {},
+        execPath: "/home/u/.local/bin/nimbus",
+        realpath: () => MARK,
+        platform: "darwin",
+        readFile: files({
+          "/Applications/Nimbus.app/Contents/Resources/nimbus-channel": "desktop",
+        }),
+      }),
+    ).toBe("desktop");
+  });
+
+  test('"desktop\r\n" and BOM-prefixed content resolve to desktop', () => {
+    for (const content of ["desktop\r\n", "\uFEFFdesktop\n"]) {
+      expect(
+        resolveDistributionChannel({
+          env: {},
+          execPath: "/opt/nimbus/nimbus",
+          realpath: (p) => p,
+          platform: "linux",
+          readFile: files({ "/opt/nimbus/nimbus-channel": content }),
+        }),
+      ).toBe("desktop");
+    }
+  });
+
+  test("unknown marker value is ignored", () => {
+    expect(
+      resolveDistributionChannel({
+        env: {},
+        execPath: "/opt/nimbus/nimbus",
+        realpath: (p) => p,
+        platform: "linux",
+        readFile: files({ "/opt/nimbus/nimbus-channel": "bogus" }),
+      }),
+    ).toBeNull();
+  });
+
+  test("readFile returning null or throwing is ignored", () => {
+    const base = {
+      env: {},
+      execPath: "/opt/nimbus/nimbus",
+      realpath: (p: string) => p,
+      platform: "linux" as const,
+    };
+    expect(resolveDistributionChannel({ ...base, readFile: () => null })).toBeNull();
+    expect(
+      resolveDistributionChannel({
+        ...base,
+        readFile: () => {
+          throw new Error("EACCES");
+        },
+      }),
+    ).toBeNull();
+  });
+
+  test("windows paths use win32 semantics", () => {
+    expect(
+      resolveDistributionChannel({
+        env: {},
+        execPath: "C:\\Program Files\\Nimbus\\nimbus.exe",
+        realpath: (p) => p,
+        platform: "win32",
+        readFile: files({ "C:\\Program Files\\Nimbus\\nimbus-channel": "desktop" }),
+      }),
+    ).toBe("desktop");
+  });
+
+  test("CHANNEL_MARKER_FILENAME and the desktop upgrade hint", () => {
+    expect(CHANNEL_MARKER_FILENAME).toBe("nimbus-channel");
+    expect(channelUpgradeHint("desktop")).toBe(
+      "Installed with the Nimbus desktop app — updates come through the app.",
+    );
   });
 });

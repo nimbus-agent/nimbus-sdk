@@ -32,10 +32,10 @@ const INDEX_PATH = `${CORPUS_DIR}/index.json`;
 const INDEX_SCHEMA_PATH = `${CORPUS_DIR}/index.schema.json`;
 
 /** §1's closed set. */
-const CHANNELS = ["homebrew", "scoop", "winget", "apt", "yum", "msi", "pkg"] as const;
+const CHANNELS = ["homebrew", "scoop", "winget", "apt", "yum", "msi", "pkg", "desktop"] as const;
 
 /** Every section a case can pin. §1 is scope, but §1's injection requirement is testable. */
-const PINNED_SECTIONS = ["§1", "§2", "§3", "§3.1", "§3.2", "§4", "§5"] as const;
+const PINNED_SECTIONS = ["§1", "§2", "§3", "§3.1", "§3.2", "§4", "§5", "§6", "§6.1"] as const;
 
 type Case = {
   description: string;
@@ -43,6 +43,8 @@ type Case = {
   env?: Record<string, string>;
   execPath?: string;
   realpath?: Record<string, string | null>;
+  files?: Record<string, string | null>;
+  platform?: "linux" | "darwin" | "win32";
   channel?: DistributionChannel;
   expect: { channel?: DistributionChannel | null; text?: string };
 };
@@ -59,6 +61,20 @@ afterAll(() => recorder.flush());
 
 const resolves = (): { entry: IndexEntry; body: Case }[] =>
   cases.filter(({ body }) => body.kind === "resolve");
+
+/**
+ * The case's marker-file map as an injectable reader. A path absent from the map reads as
+ * absent (null); a path mapping to `null` makes the reader THROW (§6: a failed read is an
+ * absent marker). An absent map is an EMPTY map, never the real filesystem.
+ */
+function readFileFrom(map: Record<string, string | null>): (p: string) => string | null {
+  return (p: string): string | null => {
+    if (!(p in map)) return null;
+    const content = map[p];
+    if (content === null || content === undefined) throw new Error(`EACCES: cannot read ${p}`);
+    return content;
+  };
+}
 
 /**
  * The case's realpath map as an injectable function.
@@ -193,6 +209,19 @@ describe("the corpus cannot pass vacuously", () => {
     expect(offenders, "a non-ASCII path pins a value the three bindings do not share").toEqual([]);
   });
 
+  test("§6.1 is pinned in each direction: found, and refused", () => {
+    const marked = resolves().filter(({ body }) => body.files !== undefined);
+    expect(marked.some(({ body }) => body.expect.channel === "desktop")).toBe(true);
+    expect(marked.some(({ body }) => body.expect.channel === null)).toBe(true);
+    // A reader that throws, pinned by a case that must still resolve through §3.
+    expect(
+      marked.some(
+        ({ body }) =>
+          Object.values(body.files ?? {}).includes(null) && body.expect.channel === "homebrew",
+      ),
+    ).toBe(true);
+  });
+
   test("every pinnable section is cited by at least one case", () => {
     const cited = new Set(index.cases.map((c) => c.section));
     for (const section of PINNED_SECTIONS) {
@@ -233,6 +262,8 @@ describe("the reference binding satisfies every case", () => {
         env,
         execPath,
         realpath: realpathFrom(realpath),
+        readFile: readFileFrom(body.files ?? {}),
+        platform: body.platform ?? "linux",
       });
       expect(channel).toBe(body.expect.channel ?? null);
       recorder.record(entry.file);

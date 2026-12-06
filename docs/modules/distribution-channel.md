@@ -16,19 +16,25 @@ replace the binary in place.
 ## Constraints that are load-bearing
 
 - **`null` means "no channel was detected" — which is not the same as "no package manager
-  owns this install".** Path detection covers exactly two of the seven channels: Homebrew (a
+  owns this install".** Path detection covers exactly two of the eight channels: Homebrew (a
   `/Cellar/` or `/.linuxbrew/` segment) and Scoop (`/scoop/apps/`). The other five —
   `winget`, `apt`, `yum`, `msi`, `pkg` — are reachable **only** through the
   `NIMBUS_DISTRIBUTION_CHANNEL` marker, so an apt-managed binary launched without that marker
   resolves to `null` exactly as a direct download does. A direct download is one of the things
   `null` can mean; treating `null` on its own as a green light for self-update is how the
   module's whole purpose gets defeated.
+- **A `nimbus-channel` marker file names the channel for a bundle** (§6). The desktop app ships
+  a one-line file beside its binaries (or in `Contents/Resources` for a macOS `.app`, or in
+  `NIMBUS_SIDECAR_DIR` when that is absolute) whose content — a leading BOM removed, trimmed —
+  is a channel name; it resolves to `desktop`, whose hint says updates come through the app.
+  Precedence is env marker, then marker file, then path heuristics. An unknown or unreadable
+  file is ignored, and a relative `NIMBUS_SIDECAR_DIR` is never read.
 - **The env marker wins, and an unknown value is ignored rather than trusted.**
   `NIMBUS_DISTRIBUTION_CHANNEL` takes precedence over the path heuristics; a value outside
-  the seven known channels falls through to the heuristics rather than being returned.
+  the eight known channels falls through to the heuristics rather than being returned.
 - **Symlinks are resolved before the path is inspected**, because a package manager exposes
   its binary through a `bin` symlink whose own path carries none of the tell-tale segments.
-- **Every ambient read is a parameter.** `env`, `execPath`, and `realpath` all default to
+- **Every ambient read is a parameter.** `env`, `execPath`, `realpath`, `readFile` and `platform` all default to
   the live process but are injectable, so this is testable without touching the machine —
   see the
   [inclusion policy](../INCLUSION-POLICY.md#2-pure--hidden-ambient-state-is-forbidden-substitutable-effects-are-seamed).
@@ -76,21 +82,21 @@ correct.
 
 `nimbus_sdk.distribution_channel` (`sdks/python/src/nimbus_sdk/distribution_channel/`)
 publishes **3** names — `DistributionChannel`, `resolve_distribution_channel`,
-`channel_upgrade_hint` — and runs the **27-case** corpus of
+`channel_upgrade_hint` — and runs the full corpus of
 [`batteries/v1/distribution-channel.md`](../spec/batteries/v1/distribution-channel.md).
 
 `DistributionChannel` is a `Literal` rather than a `str`, so `mypy --strict` rejects an eighth
 value at the call site. That is what "closed set" has to mean in a typed binding; §1 states
 the set and the type enforces it.
 
-**Everything it reads is injected** (§R1): the environment map, the executable path and the
-resolver all come from the caller. The defaults read the real process and are deliberately
+**Everything it reads is injected** (§R1): the environment map, the executable path, the
+resolver, the marker-file reader and the platform all come from the caller. The defaults read the real process and are deliberately
 outside the corpus, because a case whose expected answer is "whatever this host happens to
 be" pins nothing — and would answer differently on each of CI's three operating systems.
 
 ## Go binding
 
-`distributionchannel` (`sdks/go/distributionchannel/`) publishes **13** declarations, and the
+`distributionchannel` (`sdks/go/distributionchannel/`) publishes **16** declarations, and the
 gap from Python's 3 is entirely Go spelling a `Config` struct and its members as separate
 names.
 

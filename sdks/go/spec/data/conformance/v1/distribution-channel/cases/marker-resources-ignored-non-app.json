@@ -1,0 +1,14 @@
+{
+  "description": "the Resources location needs an .app bundle",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/x/Contents/MacOS/nimbus",
+  "realpath": {},
+  "files": {
+    "/x/Contents/Resources/nimbus-channel": "desktop"
+  },
+  "platform": "darwin",
+  "expect": {
+    "channel": null
+  }
+}

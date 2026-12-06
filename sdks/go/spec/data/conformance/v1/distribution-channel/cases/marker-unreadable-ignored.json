@@ -1,0 +1,14 @@
+{
+  "description": "a marker the reader cannot read falls through",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/opt/homebrew/Cellar/nimbus/1/bin/nimbus",
+  "realpath": {},
+  "files": {
+    "/opt/homebrew/Cellar/nimbus/1/bin/nimbus-channel": null
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": "homebrew"
+  }
+}

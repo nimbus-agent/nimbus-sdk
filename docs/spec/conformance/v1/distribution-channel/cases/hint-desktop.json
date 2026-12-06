@@ -1,0 +1,8 @@
+{
+  "description": "the desktop upgrade hint is exact",
+  "kind": "hint",
+  "channel": "desktop",
+  "expect": {
+    "text": "Installed with the Nimbus desktop app — updates come through the app."
+  }
+}

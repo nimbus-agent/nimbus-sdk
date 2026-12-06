@@ -3,10 +3,13 @@ package distributionchannel
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
+
+	"github.com/nimbus-agent/nimbus-sdk/sdks/go/internal/whitespace"
 )
 
-// Channel is one of §1's seven distribution channels.
+// Channel is one of §1's eight distribution channels.
 //
 // A defined type rather than a bare string, so a caller cannot pass an arbitrary value
 // where a channel is expected. The set is closed: a binding MUST NOT accept, resolve to,
@@ -22,11 +25,18 @@ const (
 	Yum      Channel = "yum"
 	MSI      Channel = "msi"
 	Pkg      Channel = "pkg"
+	Desktop  Channel = "desktop"
 )
 
 // EnvVar is §2's marker. Exported because a caller assembling an environment for Resolve
 // needs to name it, and hard-coding the string at every call site is how it drifts.
 const EnvVar = "NIMBUS_DISTRIBUTION_CHANNEL"
+
+// SidecarDirEnvVar names the directory §6.1 searches first for the marker file.
+const SidecarDirEnvVar = "NIMBUS_SIDECAR_DIR"
+
+// MarkerFilename is §6's marker file name.
+const MarkerFilename = "nimbus-channel"
 
 var knownChannels = map[string]Channel{
 	"homebrew": Homebrew,
@@ -36,6 +46,7 @@ var knownChannels = map[string]Channel{
 	"yum":      Yum,
 	"msi":      MSI,
 	"pkg":      Pkg,
+	"desktop":  Desktop,
 }
 
 // §4, verbatim. Contract text rather than merely its meaning: a binding returning the right
@@ -50,6 +61,7 @@ var hints = map[Channel]string{
 	Yum:      "Installed via dnf/yum — run 'sudo dnf upgrade nimbus' to update.",
 	MSI:      "Installed via the Windows installer — download the latest .msi from the releases page.",
 	Pkg:      "Installed via the macOS installer — download the latest .pkg from the releases page.",
+	Desktop:  "Installed with the Nimbus desktop app — updates come through the app.",
 }
 
 // Config carries the three inputs §R1 requires to be injectable.
@@ -73,6 +85,14 @@ type Config struct {
 	// It may return an error: §3.1 requires a failure to yield the input path unchanged,
 	// and that is handled by this package rather than expected of the function.
 	Realpath func(string) (string, error)
+
+	// ReadFile reads a §6 marker file. A nil ReadFile reads the real filesystem. It may
+	// return an error: a failed read is an absent marker, handled by this package.
+	ReadFile func(string) (string, error)
+
+	// Platform selects Windows or POSIX path semantics for the marker lookup (§6.1):
+	// "win32", "darwin" or "linux". Empty means runtime.GOOS mapped to those names.
+	Platform string
 
 	// envSet records whether Env was supplied, so a deliberately empty environment is
 	// distinguishable from an absent one. Unexported: a caller sets it by using
@@ -111,6 +131,81 @@ func fromEnv(env map[string]string) (Channel, bool) {
 	// "APT", " apt" and "apt-get" do not.
 	channel, ok := knownChannels[env[EnvVar]]
 	return channel, ok
+}
+
+// fromMarker applies §6. Path operations are implemented here rather than taken from
+// filepath, which follows the HOST's separators: a case written on one operating system
+// has to hold on all three (§6.1).
+func fromMarker(env map[string]string, execPath string, realpath func(string) (string, error), readFile func(string) (string, error), platform string) (Channel, bool) {
+	win := platform == "win32"
+	var candidates []string
+	if sidecar := env[SidecarDirEnvVar]; sidecar != "" && isAbsolute(sidecar, win) {
+		candidates = append(candidates, joinPath(sidecar, MarkerFilename, win))
+	}
+	dir := dirName(resolveSafely(execPath, realpath), win)
+	candidates = append(candidates, joinPath(dir, MarkerFilename, win))
+	if platform == "darwin" && strings.HasSuffix(dir, ".app/Contents/MacOS") {
+		candidates = append(candidates, joinPath(joinPath(dirName(dir, false), "Resources", false), MarkerFilename, false))
+	}
+	for _, file := range candidates {
+		if channel, ok := readMarker(file, readFile); ok {
+			return channel, true
+		}
+	}
+	return "", false
+}
+
+// readMarker reads one marker. A failed read is an absent marker; the content loses one
+// leading U+FEFF, is trimmed with §R7's set (never strings.TrimSpace), and must then be a
+// known channel exactly.
+func readMarker(file string, readFile func(string) (string, error)) (Channel, bool) {
+	raw, err := readFile(file)
+	if err != nil {
+		return "", false
+	}
+	channel, ok := knownChannels[whitespace.Trim(strings.TrimPrefix(raw, "\uFEFF"))]
+	return channel, ok
+}
+
+func isSep(c byte, win bool) bool { return c == '/' || (win && c == '\\') }
+
+func isAbsolute(p string, win bool) bool {
+	if !win {
+		return strings.HasPrefix(p, "/")
+	}
+	if len(p) >= 1 && isSep(p[0], true) {
+		return true
+	}
+	return len(p) >= 3 && p[1] == ':' && isSep(p[2], true) &&
+		(p[0] >= 'a' && p[0] <= 'z' || p[0] >= 'A' && p[0] <= 'Z')
+}
+
+// dirName is the directory part of p: everything before the last separator, "." when
+// there is none, and the root itself for a path directly under it.
+func dirName(p string, win bool) string {
+	for i := len(p) - 1; i >= 0; i-- {
+		if isSep(p[i], win) {
+			if i == 0 || (win && i == 2 && p[1] == ':') {
+				return p[:i+1]
+			}
+			return p[:i]
+		}
+	}
+	return "."
+}
+
+func joinPath(dir, name string, win bool) string {
+	sep := "/"
+	if win {
+		sep = `\`
+	}
+	switch {
+	case dir == ".":
+		return name
+	case isSep(dir[len(dir)-1], win):
+		return dir + name
+	}
+	return dir + sep + name
 }
 
 // fromPath applies §3.
@@ -155,10 +250,33 @@ func Resolve(cfg Config) (Channel, bool) {
 		realpath = filepath.EvalSymlinks
 	}
 
+	readFile := cfg.ReadFile
+	if readFile == nil {
+		readFile = func(p string) (string, error) {
+			data, err := os.ReadFile(p)
+			return string(data), err
+		}
+	}
+	platform := cfg.Platform
+	if platform == "" {
+		platform = hostPlatform()
+	}
+
 	if channel, ok := fromEnv(env); ok {
 		return channel, true
 	}
+	if channel, ok := fromMarker(env, execPath, realpath, readFile, platform); ok {
+		return channel, true
+	}
 	return fromPath(execPath, realpath)
+}
+
+// hostPlatform names runtime.GOOS in §6.1's vocabulary.
+func hostPlatform() string {
+	if runtime.GOOS == "windows" {
+		return "win32"
+	}
+	return runtime.GOOS
 }
 
 // environMap reads the real process environment, for the zero-value Config only.

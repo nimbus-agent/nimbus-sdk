@@ -150,21 +150,24 @@ not even another package inside this module.
 
 ## `distributionchannel`
 
-13 exports.
+16 exports.
 
 - `const Apt Channel` — **frozen** — from `distributionchannel/distributionchannel`
+- `const Desktop Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `const EnvVar = "NIMBUS_DISTRIBUTION_CHANNEL"` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Homebrew Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `const MSI Channel` — **frozen** — from `distributionchannel/distributionchannel`
+- `const MarkerFilename = "nimbus-channel"` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Pkg Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Scoop Channel` — **frozen** — from `distributionchannel/distributionchannel`
+- `const SidecarDirEnvVar = "NIMBUS_SIDECAR_DIR"` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Winget Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Yum Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `func (c Config) WithEnv(env map[string]string) Config` — **frozen** — from `distributionchannel/distributionchannel`
 - `func Resolve(cfg Config) (Channel, bool)` — **frozen** — from `distributionchannel/distributionchannel`
 - `func UpgradeHint(channel Channel) (string, bool)` — **frozen** — from `distributionchannel/distributionchannel`
 - `type Channel string` — **frozen** — from `distributionchannel/distributionchannel`
-- `type Config struct { Env map[string]string; ExecPath string; Realpath func(string) (string, error) }` — **frozen** — from `distributionchannel/distributionchannel`
+- `type Config struct { Env map[string]string; ExecPath string; Platform string; ReadFile func(string) (string, error); Realpath func(string) (string, error) }` — **frozen** — from `distributionchannel/distributionchannel`
 
 ## `icalendar`
 

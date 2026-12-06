@@ -1,0 +1,14 @@
+{
+  "description": "a marker with a CRLF line end resolves",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/opt/nimbus/nimbus",
+  "realpath": {},
+  "files": {
+    "/opt/nimbus/nimbus-channel": "desktop\r\n"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": "desktop"
+  }
+}

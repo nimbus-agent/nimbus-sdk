@@ -1,0 +1,16 @@
+{
+  "description": "the environment marker outranks a marker file",
+  "kind": "resolve",
+  "env": {
+    "NIMBUS_DISTRIBUTION_CHANNEL": "msi"
+  },
+  "execPath": "/opt/nimbus/nimbus",
+  "realpath": {},
+  "files": {
+    "/opt/nimbus/nimbus-channel": "desktop"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": "msi"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "a win32 path is split and joined with Windows semantics",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "C:\\Program Files\\Nimbus\\nimbus.exe",
+  "realpath": {},
+  "files": {
+    "C:\\Program Files\\Nimbus\\nimbus-channel": "desktop"
+  },
+  "platform": "win32",
+  "expect": {
+    "channel": "desktop"
+  }
+}

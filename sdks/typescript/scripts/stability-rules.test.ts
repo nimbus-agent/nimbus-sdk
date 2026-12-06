@@ -486,7 +486,7 @@ describe("parseSurface against the real goldens", () => {
   });
 
   test("docs/api-surface-go.md", () => {
-    expect(parseSurface(readFromRepo("docs/api-surface-go.md")).size).toBe(197);
+    expect(parseSurface(readFromRepo("docs/api-surface-go.md")).size).toBe(200);
   });
 });
 

@@ -437,7 +437,7 @@ export type DecisionsExplainTerm = {
 From `./distribution-channel.js`.
 
 ```ts
-export type DistributionChannel = "homebrew" | "scoop" | "winget" | "apt" | "yum" | "msi" | "pkg";
+export type DistributionChannel = "homebrew" | "scoop" | "winget" | "apt" | "yum" | "msi" | "pkg" | "desktop";
 ```
 
 ### `EMAIL_PROPERTIES`
@@ -1345,6 +1345,10 @@ export interface ResolveChannelOptions {
     execPath?: string;
 
     realpath?: (p: string) => string;
+
+    readFile?: (path: string) => string | null;
+
+    platform?: NodeJS.Platform;
 }
 ```
 

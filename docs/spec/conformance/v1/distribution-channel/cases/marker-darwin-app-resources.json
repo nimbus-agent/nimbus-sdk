@@ -1,0 +1,14 @@
+{
+  "description": "a darwin .app bundle reads Contents/Resources/nimbus-channel",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/Applications/Nimbus.app/Contents/MacOS/nimbus",
+  "realpath": {},
+  "files": {
+    "/Applications/Nimbus.app/Contents/Resources/nimbus-channel": "desktop"
+  },
+  "platform": "darwin",
+  "expect": {
+    "channel": "desktop"
+  }
+}

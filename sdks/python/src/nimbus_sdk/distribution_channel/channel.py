@@ -8,10 +8,14 @@ the self-updater stays enabled -- a normal answer rather than a failure (preambl
 
 from __future__ import annotations
 
+import ntpath
 import os
+import posixpath
 import sys
 from collections.abc import Callable, Mapping
 from typing import Literal
+
+from nimbus_sdk._whitespace import trim as _trim
 
 #: Frozen per RFC-0015's mechanical definition: backed by a normative document under
 #: ``docs/spec/`` AND executed by a conformance-corpus guard. Both have held since the
@@ -25,14 +29,22 @@ __stability__ = "frozen"
 #: §1's closed set. A ``Literal`` rather than a ``str``, so ``mypy --strict`` rejects an
 #: eighth value at the call site -- which is what "closed" has to mean in a typed
 #: binding.
-DistributionChannel = Literal["homebrew", "scoop", "winget", "apt", "yum", "msi", "pkg"]
+DistributionChannel = Literal[
+    "homebrew", "scoop", "winget", "apt", "yum", "msi", "pkg", "desktop"
+]
 
 _KNOWN_CHANNELS: frozenset[str] = frozenset(
-    {"homebrew", "scoop", "winget", "apt", "yum", "msi", "pkg"}
+    {"homebrew", "scoop", "winget", "apt", "yum", "msi", "pkg", "desktop"}
 )
 
 #: §2's marker.
 _ENV_VAR = "NIMBUS_DISTRIBUTION_CHANNEL"
+
+#: §6.1: the directory searched first for the marker file.
+_SIDECAR_ENV_VAR = "NIMBUS_SIDECAR_DIR"
+
+#: §6: the marker file name.
+_MARKER_FILENAME = "nimbus-channel"
 
 #: §4, verbatim. Contract text rather than merely its meaning: a binding returning the
 #: right advice in different words does not conform. The separator is an em dash
@@ -61,6 +73,7 @@ _HINTS: dict[str, str] = {
         "Installed via the macOS installer — download the latest .pkg from the "
         "releases page."
     ),
+    "desktop": "Installed with the Nimbus desktop app — updates come through the app.",
 }
 
 
@@ -94,6 +107,56 @@ def _resolve_safely(exec_path: str, realpath: Callable[[str], str]) -> str:
         return exec_path
 
 
+def _default_read_file(path: str) -> str | None:
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return handle.read()
+    except OSError:
+        return None
+
+
+def _read_marker(
+    file: str, read_file: Callable[[str], str | None]
+) -> DistributionChannel | None:
+    """§6. A failed or absent read is an absent marker; otherwise one leading U+FEFF
+    is removed, the result trimmed with §R7's set, and compared exactly."""
+    try:
+        raw = read_file(file)
+    except OSError:
+        return None
+    if raw is None:
+        return None
+    value = _trim(raw.removeprefix("\ufeff"))
+    if value in _KNOWN_CHANNELS:
+        return value  # type: ignore[return-value]
+    return None
+
+
+def _from_marker(
+    env: Mapping[str, str],
+    exec_path: str,
+    realpath: Callable[[str], str],
+    read_file: Callable[[str], str | None],
+    platform: str,
+) -> DistributionChannel | None:
+    """§6.1. Sidecar dir, then beside the resolved executable, then (darwin .app only)
+    ``../Resources``. Path semantics follow the injected platform, never the host's."""
+    pp = ntpath if platform == "win32" else posixpath
+    candidates: list[str] = []
+    sidecar = env.get(_SIDECAR_ENV_VAR)
+    if sidecar and pp.isabs(sidecar):
+        candidates.append(pp.join(sidecar, _MARKER_FILENAME))
+    directory = pp.dirname(_resolve_safely(exec_path, realpath))
+    candidates.append(pp.join(directory, _MARKER_FILENAME))
+    if platform == "darwin" and directory.endswith(".app/Contents/MacOS"):
+        candidates.append(pp.join(pp.dirname(directory), "Resources", _MARKER_FILENAME))
+    for file in candidates:
+        found = _read_marker(file, read_file)
+        if found is not None:
+            return found
+    return None
+
+
 def _from_path(
     exec_path: str, realpath: Callable[[str], str]
 ) -> DistributionChannel | None:
@@ -118,8 +181,10 @@ def resolve_distribution_channel(
     env: Mapping[str, str] | None = None,
     exec_path: str | None = None,
     realpath: Callable[[str], str] | None = None,
+    read_file: Callable[[str], str | None] | None = None,
+    platform: str | None = None,
 ) -> DistributionChannel | None:
-    """§5. The environment marker, then the path heuristics; first answer wins.
+    """§5. The environment marker, the marker file (§6), then the path heuristics.
 
     All three inputs are injectable (§R1). The defaults read the real process and are
     deliberately outside the conformance corpus: a case whose expected value is
@@ -128,12 +193,21 @@ def resolve_distribution_channel(
     resolved_env = os.environ if env is None else env
     resolved_exec = sys.executable if exec_path is None else exec_path
     resolved_realpath = os.path.realpath if realpath is None else realpath
+    resolved_read = _default_read_file if read_file is None else read_file
+    resolved_platform = sys.platform if platform is None else platform
+    if resolved_platform.startswith("linux"):
+        resolved_platform = "linux"
     # An explicit None check rather than ``or``: a channel is never the empty string
     # today, but ``or`` would fall through silently if one ever were, and precedence is
     # exactly what §5 is about.
     from_env = _from_env(resolved_env)
     if from_env is not None:
         return from_env
+    from_marker = _from_marker(
+        resolved_env, resolved_exec, resolved_realpath, resolved_read, resolved_platform
+    )
+    if from_marker is not None:
+        return from_marker
     return _from_path(resolved_exec, resolved_realpath)
 
 

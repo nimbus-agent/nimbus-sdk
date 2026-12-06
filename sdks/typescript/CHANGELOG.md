@@ -1,5 +1,16 @@
 # @nimbus-dev/sdk — Changelog
 
+## [3.0.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v2.3.0...typescript-v3.0.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* a desktop distribution channel read from a nimbus-channel marker ([#302](https://github.com/nimbus-agent/nimbus-sdk/issues/302))
+
+### Features
+
+* a desktop distribution channel read from a nimbus-channel marker ([#302](https://github.com/nimbus-agent/nimbus-sdk/issues/302)) ([5c13b6d](https://github.com/nimbus-agent/nimbus-sdk/commit/5c13b6de07ec9af6174272c2eeb09d0c8db3aa1b))
+
 ## [2.3.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v2.2.0...typescript-v2.3.0) (2026-11-16)
 
 

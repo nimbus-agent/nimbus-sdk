@@ -239,7 +239,7 @@
     {
       "file": "cases/marker-sidecar-trailing-separator.json",
       "section": "§6.1",
-      "reason": "When the directory already ends with a separator none is added. A binding that always adds one reads //nimbus-channel and falls through to msi."
+      "reason": "When the directory already ends with a separator none is added. A binding that always adds one reads /usr/lib/nimbus//nimbus-channel and falls through to msi."
     },
     {
       "file": "cases/marker-windows-forward-slash-exec.json",

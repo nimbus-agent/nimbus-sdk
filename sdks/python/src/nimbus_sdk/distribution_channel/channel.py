@@ -101,7 +101,9 @@ def _resolve_safely(exec_path: str, realpath: Callable[[str], str]) -> str:
     """
     try:
         return realpath(exec_path)
-    except OSError:
+    except (
+        Exception
+    ):  # §3.1: a resolver that fails, however, yields the input unchanged
         return exec_path
 
 

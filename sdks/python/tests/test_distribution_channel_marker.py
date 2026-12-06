@@ -52,3 +52,22 @@ def test_an_injected_reader_raising_anything_is_an_absent_marker() -> None:
         )
         is None
     )
+
+
+def test_a_realpath_raising_anything_yields_the_input_unchanged() -> None:
+    # §3.1: not only OSError. The marker sits beside the UNRESOLVED path.
+    def broken(_path: str) -> str:
+        raise ValueError("not an OSError")
+
+    assert (
+        resolve_distribution_channel(
+            env={},
+            exec_path="/opt/nimbus/nimbus",
+            realpath=broken,
+            read_file=lambda p: (
+                "desktop" if p == "/opt/nimbus/nimbus-channel" else None
+            ),
+            platform="linux",
+        )
+        == "desktop"
+    )

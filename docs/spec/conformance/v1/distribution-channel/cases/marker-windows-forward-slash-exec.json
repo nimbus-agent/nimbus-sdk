@@ -1,0 +1,14 @@
+{
+  "description": "a forward-slash win32 executable path joins with a backslash",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "C:/Program Files/Nimbus/nimbus.exe",
+  "realpath": {},
+  "files": {
+    "C:/Program Files/Nimbus\\nimbus-channel": "desktop"
+  },
+  "platform": "win32",
+  "expect": {
+    "channel": "desktop"
+  }
+}

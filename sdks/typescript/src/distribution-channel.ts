@@ -1,4 +1,5 @@
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { trim } from "./internal/whitespace.js";
 
 /**
  * Channels a Nimbus binary can be distributed through. When Nimbus runs from a
@@ -12,7 +13,15 @@ import { realpathSync } from "node:fs";
  * must live in a package both may depend on — the same pattern the manifest
  * signer uses.
  */
-export type DistributionChannel = "homebrew" | "scoop" | "winget" | "apt" | "yum" | "msi" | "pkg";
+export type DistributionChannel =
+  | "homebrew"
+  | "scoop"
+  | "winget"
+  | "apt"
+  | "yum"
+  | "msi"
+  | "pkg"
+  | "desktop";
 
 const KNOWN_CHANNELS = new Set<DistributionChannel>([
   "homebrew",
@@ -22,6 +31,7 @@ const KNOWN_CHANNELS = new Set<DistributionChannel>([
   "yum",
   "msi",
   "pkg",
+  "desktop",
 ] satisfies readonly DistributionChannel[]);
 
 export interface ResolveChannelOptions {
@@ -39,7 +49,17 @@ export interface ResolveChannelOptions {
    * guarantee the default one does.
    */
   realpath?: (p: string) => string;
+  /**
+   * Reads a `nimbus-channel` marker file; returns `null` when absent or unreadable. A throw is
+   * treated as `null`. Defaults to `readFileSync(p, "utf8")` with any error mapped to `null`.
+   */
+  readFile?: (path: string) => string | null;
+  /** Selects path semantics for marker lookup. Defaults to `process.platform`. */
+  platform?: NodeJS.Platform;
 }
+
+/** Name of the marker file a desktop bundle ships beside (or, on macOS, in Resources next to) the binary. */
+export const CHANNEL_MARKER_FILENAME = "nimbus-channel";
 
 /**
  * §3.1: a resolver that fails yields the input path unchanged.
@@ -70,6 +90,95 @@ function fromEnv(env: Record<string, string | undefined>): DistributionChannel |
   return null;
 }
 
+function defaultReadFile(p: string): string | null {
+  try {
+    return readFileSync(p, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+/** U+FEFF, written as a named constant so the invisible character never sits in source. */
+const BOM = String.fromCharCode(0xfeff);
+
+function readMarker(
+  file: string,
+  readFile: (p: string) => string | null,
+): DistributionChannel | null {
+  let raw: string | null;
+  try {
+    raw = readFile(file);
+  } catch {
+    return null;
+  }
+  if (raw === null) return null;
+  const value = trim(raw.startsWith(BOM) ? raw.slice(1) : raw);
+  return KNOWN_CHANNELS.has(value as DistributionChannel) ? (value as DistributionChannel) : null;
+}
+
+// §6.1's path operations, written out rather than taken from `node:path`: Node's `join`
+// normalises (`..`, doubled and forward separators) and its `dirname` has its own
+// trailing-separator rules, so the three bindings would answer differently for the same
+// path. These are the lexical rules the spec states, identical in Go and Python.
+const isSep = (c: string | undefined, win: boolean): boolean => c === "/" || (win && c === "\\");
+
+/** Length of the root: `C:\` or a leading separator on win32, a leading `/` on POSIX, else 0. */
+function rootLength(p: string, win: boolean): number {
+  if (win && /^[A-Za-z]:/.test(p) && isSep(p[2], win)) return 3;
+  return isSep(p[0], win) ? 1 : 0;
+}
+
+function isAbsolutePath(p: string, win: boolean): boolean {
+  return rootLength(p, win) > 0;
+}
+
+function dirName(p: string, win: boolean): string {
+  const root = rootLength(p, win);
+  let end = p.length;
+  while (end > root && isSep(p[end - 1], win)) end--;
+  let i = end - 1;
+  while (i >= root && !isSep(p[i], win)) i--;
+  if (i < root) return root > 0 ? p.slice(0, root) : ".";
+  while (i > root && isSep(p[i - 1], win)) i--;
+  return p.slice(0, i);
+}
+
+function joinPath(dir: string, name: string, win: boolean): string {
+  if (isSep(dir[dir.length - 1], win)) return dir + name;
+  return dir + (win ? "\\" : "/") + name;
+}
+
+/**
+ * Marker lookup, in order: `<NIMBUS_SIDECAR_DIR>/nimbus-channel` (non-empty, absolute),
+ * `<dir of resolved execPath>/nimbus-channel`, and on darwin inside a `.app/Contents/MacOS`
+ * directory `<dir>/../Resources/nimbus-channel`.
+ */
+function fromMarker(
+  env: Record<string, string | undefined>,
+  execPath: string,
+  realpath: (p: string) => string,
+  readFile: (p: string) => string | null,
+  platform: NodeJS.Platform,
+): DistributionChannel | null {
+  const win = platform === "win32";
+  const candidates: string[] = [];
+  const sidecar = env["NIMBUS_SIDECAR_DIR"];
+  if (sidecar && isAbsolutePath(sidecar, win)) {
+    candidates.push(joinPath(sidecar, CHANNEL_MARKER_FILENAME, win));
+  }
+  const dir = dirName(resolveSafely(execPath, realpath), win);
+  candidates.push(joinPath(dir, CHANNEL_MARKER_FILENAME, win));
+  if (platform === "darwin" && dir.endsWith(".app/Contents/MacOS")) {
+    const resources = joinPath(dirName(dir, false), "Resources", false);
+    candidates.push(joinPath(resources, CHANNEL_MARKER_FILENAME, false));
+  }
+  for (const file of candidates) {
+    const found = readMarker(file, readFile);
+    if (found) return found;
+  }
+  return null;
+}
+
 function fromPath(execPath: string, realpath: (p: string) => string): DistributionChannel | null {
   // Resolve symlinks first: package managers expose the binary via a symlink whose
   // own path may not contain the tell-tale Cellar/apps segment.
@@ -90,8 +199,8 @@ function fromPath(execPath: string, realpath: (p: string) => string): Distributi
 /**
  * Resolve the distribution channel this binary was installed through, or `null`
  * for a plain/direct-download install (where the self-updater stays enabled).
- * An explicit `NIMBUS_DISTRIBUTION_CHANNEL` env marker takes precedence over
- * path heuristics; an unknown marker value is ignored.
+ * Precedence: the `NIMBUS_DISTRIBUTION_CHANNEL` env marker, then a `nimbus-channel`
+ * marker file, then path heuristics; an unknown marker value is ignored.
  */
 export function resolveDistributionChannel(
   opts: ResolveChannelOptions = {},
@@ -99,7 +208,13 @@ export function resolveDistributionChannel(
   const env = opts.env ?? process.env;
   const execPath = opts.execPath ?? process.execPath;
   const realpath = opts.realpath ?? realpathSync;
-  return fromEnv(env) ?? fromPath(execPath, realpath);
+  const readFile = opts.readFile ?? defaultReadFile;
+  const platform = opts.platform ?? process.platform;
+  return (
+    fromEnv(env) ??
+    fromMarker(env, execPath, realpath, readFile, platform) ??
+    fromPath(execPath, realpath)
+  );
 }
 
 /** Human-facing upgrade hint per channel, used by `nimbus update`. */
@@ -119,5 +234,7 @@ export function channelUpgradeHint(channel: DistributionChannel): string {
       return "Installed via the Windows installer — download the latest .msi from the releases page.";
     case "pkg":
       return "Installed via the macOS installer — download the latest .pkg from the releases page.";
+    case "desktop":
+      return "Installed with the Nimbus desktop app — updates come through the app.";
   }
 }

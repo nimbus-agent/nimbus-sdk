@@ -1,6 +1,9 @@
 package distributionchannel
 
-import "testing"
+import (
+	"os"
+	"testing"
+)
 
 // The conformance corpus in ../conformance supplies every input explicitly, because a
 // case whose answer depends on the host pins nothing. These cover the zero-value Config's
@@ -29,5 +32,35 @@ func TestASuppliedEnvironmentIsIsolatedFromTheProcess(t *testing.T) {
 	cfg = cfg.WithEnv(map[string]string{EnvVar: "scoop"})
 	if channel, ok := Resolve(cfg); !ok || channel != Scoop {
 		t.Fatalf("Resolve = %q, %v; want scoop from the supplied environment", channel, ok)
+	}
+}
+
+// §6.1: on win32 a rooted path without a drive is absolute and a drive-relative one is not.
+// Direct, beside the corpus cases, because the rule is the one a runtime's own path library
+// answers differently across versions.
+func TestWin32SidecarAbsoluteness(t *testing.T) {
+	resolve := func(sidecar string) Channel {
+		files := map[string]string{
+			`C:\bin\nimbus-channel`:     "msi",
+			sidecar + `\nimbus-channel`: "desktop",
+		}
+		cfg := Config{
+			ExecPath: `C:\bin\nimbus.exe`,
+			Realpath: func(p string) (string, error) { return p, nil },
+			ReadFile: func(p string) (string, error) {
+				if v, ok := files[p]; ok {
+					return v, nil
+				}
+				return "", os.ErrNotExist
+			},
+			Platform: "win32",
+		}.WithEnv(map[string]string{"NIMBUS_SIDECAR_DIR": sidecar})
+		channel, _ := Resolve(cfg)
+		return channel
+	}
+	for sidecar, want := range map[string]Channel{`\foo`: Desktop, `/foo`: Desktop, `C:\foo`: Desktop, `C:foo`: MSI} {
+		if got := resolve(sidecar); got != want {
+			t.Errorf("sidecar %q resolved %q, want %q", sidecar, got, want)
+		}
 	}
 }

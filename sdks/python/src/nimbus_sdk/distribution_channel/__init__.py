@@ -22,12 +22,14 @@ install, where the self-updater stays enabled.
 from __future__ import annotations
 
 from nimbus_sdk.distribution_channel.channel import (
+    MARKER_FILENAME,
     DistributionChannel,
     channel_upgrade_hint,
     resolve_distribution_channel,
 )
 
 __all__ = [
+    "MARKER_FILENAME",
     "DistributionChannel",
     "channel_upgrade_hint",
     "resolve_distribution_channel",

@@ -1,0 +1,14 @@
+{
+  "description": "the marker in the parent of the executable directory is not read",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/opt/nimbus/bin/nimbus",
+  "realpath": {},
+  "files": {
+    "/opt/nimbus/nimbus-channel": "desktop"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": null
+  }
+}

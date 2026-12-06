@@ -3,7 +3,7 @@
 // Normative document: docs/spec/batteries/v1/distribution-channel.md, whose preamble is
 // docs/spec/batteries/v1/README.md. The executable form is the corpus at
 // docs/spec/conformance/v1/distribution-channel/, which sdks/go/conformance runs in full —
-// all 27 cases, from the same index.json the TypeScript and Python bindings read.
+// every case, from the same index.json the TypeScript and Python bindings read.
 //
 // It reports which package manager installed the running binary, so the self-updater can
 // step aside and let that package manager own updates. An absence is the plain

@@ -1,0 +1,14 @@
+{
+  "description": "a BOM-prefixed marker resolves",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/opt/nimbus/nimbus",
+  "realpath": {},
+  "files": {
+    "/opt/nimbus/nimbus-channel": "﻿desktop\n"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": "desktop"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "the marker is found beside the symlink-resolved executable",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/home/u/.local/bin/nimbus",
+  "realpath": {
+    "/home/u/.local/bin/nimbus": "/Applications/Nimbus.app/Contents/MacOS/nimbus"
+  },
+  "files": {
+    "/Applications/Nimbus.app/Contents/Resources/nimbus-channel": "desktop"
+  },
+  "platform": "darwin",
+  "expect": {
+    "channel": "desktop"
+  }
+}

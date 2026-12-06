@@ -1,0 +1,14 @@
+{
+  "description": "a nimbus-channel file beside the executable resolves desktop",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/opt/nimbus/nimbus",
+  "realpath": {},
+  "files": {
+    "/opt/nimbus/nimbus-channel": "desktop"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": "desktop"
+  }
+}

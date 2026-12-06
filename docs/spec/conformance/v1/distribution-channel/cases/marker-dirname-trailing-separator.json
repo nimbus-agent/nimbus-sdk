@@ -1,0 +1,14 @@
+{
+  "description": "a trailing separator is dropped before the directory is taken",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/opt/nimbus/bin/",
+  "realpath": {},
+  "files": {
+    "/opt/nimbus/nimbus-channel": "desktop"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": "desktop"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "a .. in NIMBUS_SIDECAR_DIR is joined as written",
+  "kind": "resolve",
+  "env": {
+    "NIMBUS_SIDECAR_DIR": "/usr/lib/../nimbus"
+  },
+  "execPath": "/usr/bin/nimbus",
+  "realpath": {},
+  "files": {
+    "/usr/lib/../nimbus/nimbus-channel": "desktop",
+    "/usr/bin/nimbus-channel": "msi"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": "desktop"
+  }
+}

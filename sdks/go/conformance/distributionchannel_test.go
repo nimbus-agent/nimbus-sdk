@@ -147,6 +147,28 @@ func runResolveCase(t *testing.T, body, expect map[string]any) bool {
 		env[name] = text
 	}
 
+	// files and platform are optional in the schema: absent means an EMPTY file map and
+	// "linux", never the real filesystem or the host's platform.
+	rawFiles := map[string]any{}
+	if present, ok := body["files"].(map[string]any); ok {
+		rawFiles = present
+	}
+	platform := "linux"
+	if p, ok := body["platform"].(string); ok {
+		platform = p
+	}
+	readFile := func(path string) (string, error) {
+		content, present := rawFiles[path]
+		if !present {
+			return "", fmt.Errorf("ENOENT: %s", path)
+		}
+		text, ok := content.(string)
+		if !ok {
+			return "", fmt.Errorf("EACCES: cannot read %s", path)
+		}
+		return text, nil
+	}
+
 	failing := false
 	for _, target := range rawRealpath {
 		if target == nil {
@@ -159,6 +181,8 @@ func runResolveCase(t *testing.T, body, expect map[string]any) bool {
 	cfg := distributionchannel.Config{
 		ExecPath: execPath,
 		Realpath: realpathFrom(rawRealpath),
+		ReadFile: readFile,
+		Platform: platform,
 	}.WithEnv(env)
 
 	channel, known := distributionchannel.Resolve(cfg)

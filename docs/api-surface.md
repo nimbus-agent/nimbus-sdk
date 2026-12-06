@@ -9,7 +9,7 @@ Every export of every `exports` entry point in `package.json`, as emitted to `di
 
 ## `.`
 
-171 exports.
+172 exports.
 
 ### `AGENT_KIND`
 
@@ -187,6 +187,16 @@ export interface BuildEventInput {
     readonly location?: string;
     readonly attendees?: readonly string[];
 }
+```
+
+### `CHANNEL_MARKER_FILENAME`
+
+**Stability:** frozen
+
+From `./distribution-channel.js`.
+
+```ts
+export declare const CHANNEL_MARKER_FILENAME = "nimbus-channel";
 ```
 
 ### `CONTRACT_HANDSHAKE_EXIT`
@@ -437,7 +447,7 @@ export type DecisionsExplainTerm = {
 From `./distribution-channel.js`.
 
 ```ts
-export type DistributionChannel = "homebrew" | "scoop" | "winget" | "apt" | "yum" | "msi" | "pkg";
+export type DistributionChannel = "homebrew" | "scoop" | "winget" | "apt" | "yum" | "msi" | "pkg" | "desktop";
 ```
 
 ### `EMAIL_PROPERTIES`
@@ -1345,6 +1355,10 @@ export interface ResolveChannelOptions {
     execPath?: string;
 
     realpath?: (p: string) => string;
+
+    readFile?: (path: string) => string | null;
+
+    platform?: NodeJS.Platform;
 }
 ```
 

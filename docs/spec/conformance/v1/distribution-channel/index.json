@@ -135,6 +135,136 @@
       "file": "cases/env-beats-path.json",
       "section": "§5",
       "reason": "Both sources can answer and they disagree: the marker says scoop, the path says homebrew, and §2 wins outright. Caught by 0 of the other cases — in every other case at most one source can answer, so a binding with the precedence reversed would pass them all."
+    },
+    {
+      "file": "cases/hint-desktop.json",
+      "section": "§4",
+      "reason": "The eighth hint is contract text, byte for byte."
+    },
+    {
+      "file": "cases/marker-sibling-desktop.json",
+      "section": "§6",
+      "reason": "The base case: the marker beside the executable names the channel."
+    },
+    {
+      "file": "cases/marker-env-outranks.json",
+      "section": "§5",
+      "reason": "Precedence: env, then marker file. A binding reading the file first answers desktop."
+    },
+    {
+      "file": "cases/marker-outranks-cellar.json",
+      "section": "§5",
+      "reason": "Precedence: marker file, then path. A binding testing the path first answers homebrew."
+    },
+    {
+      "file": "cases/marker-darwin-app-resources.json",
+      "section": "§6.1",
+      "reason": "The third location, consulted only for a darwin .app/Contents/MacOS directory."
+    },
+    {
+      "file": "cases/marker-resources-ignored-linux.json",
+      "section": "§6.1",
+      "reason": "Caught by 0 of the darwin cases: a binding that drops the platform test passes them all."
+    },
+    {
+      "file": "cases/marker-resources-ignored-non-app.json",
+      "section": "§6.1",
+      "reason": "A Contents/MacOS directory that is not inside a .app is not a bundle."
+    },
+    {
+      "file": "cases/marker-sidecar-dir-first.json",
+      "section": "§6.1",
+      "reason": "Order: the sidecar directory first. A binding that tries the sibling first answers msi."
+    },
+    {
+      "file": "cases/marker-sidecar-relative-ignored.json",
+      "section": "§6.1",
+      "reason": "A relative directory is never read. A binding that joins it anyway finds the desktop file."
+    },
+    {
+      "file": "cases/marker-via-resolved-symlink.json",
+      "section": "§6.1",
+      "reason": "The directory is taken after symlink resolution, not from the path as launched."
+    },
+    {
+      "file": "cases/marker-crlf-trimmed.json",
+      "section": "§6",
+      "reason": "Content is trimmed: an editor's trailing newline must not defeat the exact comparison."
+    },
+    {
+      "file": "cases/marker-bom-stripped.json",
+      "section": "§6",
+      "reason": "A leading U+FEFF, as Windows editors write, is removed before the comparison."
+    },
+    {
+      "file": "cases/marker-unknown-ignored.json",
+      "section": "§6",
+      "reason": "An unrecognised value is ignored, not an absence: the Cellar heuristic still runs."
+    },
+    {
+      "file": "cases/marker-unreadable-ignored.json",
+      "section": "§6",
+      "reason": "A read that fails (null in the files map) is an absent marker, not an error."
+    },
+    {
+      "file": "cases/marker-windows-paths.json",
+      "section": "§6.1",
+      "reason": "Path operations follow the injected platform, not the host's."
+    },
+    {
+      "file": "cases/marker-realpath-throws-unresolved-dir.json",
+      "section": "§6.1",
+      "reason": "Section 3.1's fallback applies to the marker lookup too. A binding that lets the throw escape, or reads no marker after it, answers null."
+    },
+    {
+      "file": "cases/marker-unresolved-symlink-dir-not-read.json",
+      "section": "§6.1",
+      "reason": "The directory is taken AFTER resolution only. A binding that reads beside the path as launched answers desktop."
+    },
+    {
+      "file": "cases/marker-parent-dir-not-read.json",
+      "section": "§6.1",
+      "reason": "Only the executable's own directory is searched on linux. A binding that walks upward answers desktop."
+    },
+    {
+      "file": "cases/marker-dirname-trailing-separator.json",
+      "section": "§6.1",
+      "reason": "dirname drops trailing separators first, so /opt/nimbus/bin/ has directory /opt/nimbus. A naive cut at the last separator reads /opt/nimbus/bin/nimbus-channel and answers null."
+    },
+    {
+      "file": "cases/marker-sidecar-dotdot-not-normalised.json",
+      "section": "§6.1",
+      "reason": "Join is plain concatenation. A binding that normalises reads /usr/nimbus/nimbus-channel and falls through to msi."
+    },
+    {
+      "file": "cases/marker-sidecar-trailing-separator.json",
+      "section": "§6.1",
+      "reason": "When the directory already ends with a separator none is added. A binding that always adds one reads /usr/lib/nimbus//nimbus-channel and falls through to msi."
+    },
+    {
+      "file": "cases/marker-windows-forward-slash-exec.json",
+      "section": "§6.1",
+      "reason": "Both separators split on win32; the join separator is a backslash and nothing is normalised. A binding using path.join semantics reads C:\\Program Files\\Nimbus\\nimbus-channel."
+    },
+    {
+      "file": "cases/marker-windows-sidecar-rooted-backslash.json",
+      "section": "§6.1",
+      "reason": "A rooted path without a drive is absolute. A binding delegating to a runtime whose isabs differs answers msi."
+    },
+    {
+      "file": "cases/marker-windows-sidecar-rooted-slash.json",
+      "section": "§6.1",
+      "reason": "Either separator roots a win32 path."
+    },
+    {
+      "file": "cases/marker-windows-sidecar-drive-rooted.json",
+      "section": "§6.1",
+      "reason": "Drive letter, colon, separator: absolute."
+    },
+    {
+      "file": "cases/marker-windows-sidecar-drive-relative-ignored.json",
+      "section": "§6.1",
+      "reason": "A drive and colon without a separator is relative. A binding that accepts it reads the desktop file."
     }
   ]
 }

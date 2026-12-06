@@ -1,0 +1,54 @@
+"""The marker file's failure handling, beyond what the corpus can express (§6).
+
+The corpus injects a reader that raises ``OSError``; these pin the two failures it
+cannot: the DEFAULT reader meeting bytes that are not UTF-8, and an injected reader
+raising something other than ``OSError``. Both must be an absent marker, never an
+exception.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from nimbus_sdk.distribution_channel import (
+    MARKER_FILENAME,
+    resolve_distribution_channel,
+)
+
+
+def test_the_marker_filename_is_published() -> None:
+    assert MARKER_FILENAME == "nimbus-channel"
+
+
+def test_a_non_utf8_marker_is_an_absent_marker(tmp_path: Path) -> None:
+    (tmp_path / MARKER_FILENAME).write_bytes(b"\xff\xfe\x00desktop")
+    exec_path = str(tmp_path / "nimbus")
+    assert (
+        resolve_distribution_channel(env={}, exec_path=exec_path, realpath=lambda p: p)
+        is None
+    )
+
+
+def test_the_default_reader_reads_a_real_marker(tmp_path: Path) -> None:
+    (tmp_path / MARKER_FILENAME).write_text("desktop\n", encoding="utf-8")
+    exec_path = str(tmp_path / "nimbus")
+    assert (
+        resolve_distribution_channel(env={}, exec_path=exec_path, realpath=lambda p: p)
+        == "desktop"
+    )
+
+
+def test_an_injected_reader_raising_anything_is_an_absent_marker() -> None:
+    def broken(_path: str) -> str | None:
+        raise ValueError("not a decode error, not an OSError")
+
+    assert (
+        resolve_distribution_channel(
+            env={},
+            exec_path="/opt/nimbus/nimbus",
+            realpath=lambda p: p,
+            read_file=broken,
+            platform="linux",
+        )
+        is None
+    )

@@ -210,6 +210,61 @@
       "file": "cases/marker-windows-paths.json",
       "section": "§6.1",
       "reason": "Path operations follow the injected platform, not the host's."
+    },
+    {
+      "file": "cases/marker-realpath-throws-unresolved-dir.json",
+      "section": "§6.1",
+      "reason": "Section 3.1's fallback applies to the marker lookup too. A binding that lets the throw escape, or reads no marker after it, answers null."
+    },
+    {
+      "file": "cases/marker-unresolved-symlink-dir-not-read.json",
+      "section": "§6.1",
+      "reason": "The directory is taken AFTER resolution only. A binding that reads beside the path as launched answers desktop."
+    },
+    {
+      "file": "cases/marker-parent-dir-not-read.json",
+      "section": "§6.1",
+      "reason": "Only the executable's own directory is searched on linux. A binding that walks upward answers desktop."
+    },
+    {
+      "file": "cases/marker-dirname-trailing-separator.json",
+      "section": "§6.1",
+      "reason": "dirname drops trailing separators first, so /opt/nimbus/bin/ has directory /opt/nimbus. A naive cut at the last separator reads /opt/nimbus/bin/nimbus-channel and answers null."
+    },
+    {
+      "file": "cases/marker-sidecar-dotdot-not-normalised.json",
+      "section": "§6.1",
+      "reason": "Join is plain concatenation. A binding that normalises reads /usr/nimbus/nimbus-channel and falls through to msi."
+    },
+    {
+      "file": "cases/marker-sidecar-trailing-separator.json",
+      "section": "§6.1",
+      "reason": "When the directory already ends with a separator none is added. A binding that always adds one reads //nimbus-channel and falls through to msi."
+    },
+    {
+      "file": "cases/marker-windows-forward-slash-exec.json",
+      "section": "§6.1",
+      "reason": "Both separators split on win32; the join separator is a backslash and nothing is normalised. A binding using path.join semantics reads C:\\Program Files\\Nimbus\\nimbus-channel."
+    },
+    {
+      "file": "cases/marker-windows-sidecar-rooted-backslash.json",
+      "section": "§6.1",
+      "reason": "A rooted path without a drive is absolute. A binding delegating to a runtime whose isabs differs answers msi."
+    },
+    {
+      "file": "cases/marker-windows-sidecar-rooted-slash.json",
+      "section": "§6.1",
+      "reason": "Either separator roots a win32 path."
+    },
+    {
+      "file": "cases/marker-windows-sidecar-drive-rooted.json",
+      "section": "§6.1",
+      "reason": "Drive letter, colon, separator: absolute."
+    },
+    {
+      "file": "cases/marker-windows-sidecar-drive-relative-ignored.json",
+      "section": "§6.1",
+      "reason": "A drive and colon without a separator is relative. A binding that accepts it reads the desktop file."
     }
   ]
 }

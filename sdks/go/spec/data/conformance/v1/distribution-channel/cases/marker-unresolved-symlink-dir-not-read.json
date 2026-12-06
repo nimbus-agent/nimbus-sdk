@@ -1,0 +1,16 @@
+{
+  "description": "the marker beside the unresolved symlink is not read",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/home/u/bin/nimbus",
+  "realpath": {
+    "/home/u/bin/nimbus": "/opt/real/nimbus"
+  },
+  "files": {
+    "/home/u/bin/nimbus-channel": "desktop"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": null
+  }
+}

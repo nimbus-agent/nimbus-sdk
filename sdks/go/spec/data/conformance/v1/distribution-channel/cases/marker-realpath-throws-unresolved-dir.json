@@ -1,0 +1,16 @@
+{
+  "description": "a resolver that throws leaves the marker lookup on the unresolved path",
+  "kind": "resolve",
+  "env": {},
+  "execPath": "/opt/nimbus/nimbus",
+  "realpath": {
+    "/opt/nimbus/nimbus": null
+  },
+  "files": {
+    "/opt/nimbus/nimbus-channel": "desktop"
+  },
+  "platform": "linux",
+  "expect": {
+    "channel": "desktop"
+  }
+}

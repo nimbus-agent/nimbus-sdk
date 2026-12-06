@@ -150,7 +150,7 @@ not even another package inside this module.
 
 ## `distributionchannel`
 
-16 exports.
+15 exports.
 
 - `const Apt Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Desktop Channel` — **frozen** — from `distributionchannel/distributionchannel`
@@ -160,7 +160,6 @@ not even another package inside this module.
 - `const MarkerFilename = "nimbus-channel"` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Pkg Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Scoop Channel` — **frozen** — from `distributionchannel/distributionchannel`
-- `const SidecarDirEnvVar = "NIMBUS_SIDECAR_DIR"` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Winget Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `const Yum Channel` — **frozen** — from `distributionchannel/distributionchannel`
 - `func (c Config) WithEnv(env map[string]string) Config` — **frozen** — from `distributionchannel/distributionchannel`

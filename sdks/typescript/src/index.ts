@@ -145,6 +145,7 @@ export {
   parseJsonlColumns,
 } from "./data-profile/index.js";
 export {
+  CHANNEL_MARKER_FILENAME,
   channelUpgradeHint,
   type DistributionChannel,
   type ResolveChannelOptions,

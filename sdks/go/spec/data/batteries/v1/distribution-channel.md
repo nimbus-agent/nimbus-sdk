@@ -181,7 +181,27 @@ Candidate locations are tried in this order, and the first that yields a channel
    `<dir>` ends with the literal `.app/Contents/MacOS`. On any other platform, or for any
    other directory, this location is not consulted.
 
-Path operations (absolute test, directory, join) use Windows semantics when the injected
-platform is `win32` — both `\` and `/` separate, a drive letter or a leading separator pair
-makes a path absolute, and the join separator is `\` — and POSIX semantics otherwise. They
-never use the host's, so a case written on one operating system holds on all three.
+Path operations are lexical and exactly these; a binding MUST NOT delegate them to its
+runtime's path library (whose `join` normalises and whose `isabs`/`dirname` vary by runtime
+and version), and MUST NOT use the host's separators. A separator is `/` on every platform
+and also `\` when the injected platform is `win32`. The join separator is `\` on `win32`
+and `/` otherwise.
+
+- **Root.** On `win32`, the root of a path is its first three characters when they are an
+  ASCII letter, `:` and a separator; otherwise its first character when that is a separator;
+  otherwise empty. On other platforms it is the first character when that is `/`, else empty.
+- **Absolute.** A path is absolute if and only if its root is non-empty. So on `win32`
+  `\foo`, `/foo` and `C:\foo` are absolute, and `C:foo` is not.
+- **dirname.** Drop trailing separators, but never into the root. Then, if no separator
+  remains after the root, the result is the root, or `.` when the root is empty. Otherwise cut
+  the path before the last separator after the root and drop any trailing separators of what
+  remains, again never into the root. So `/opt/nimbus/bin/` has directory `/opt/nimbus`,
+  `/nimbus` has `/`, and `C:\nimbus.exe` has `C:\`.
+- **join(dir, name).** Plain concatenation: `dir + name` when `dir` already ends with a
+  separator, else `dir` + the join separator + `name`. Nothing is normalised: `..`, doubled
+  separators and, on `win32`, forward slashes are kept exactly as written.
+
+The `.app/Contents/MacOS` test and the `Resources` location use POSIX operations (the
+platform is `darwin`). The marker's bytes are decoded as UTF-8; a read or decode failure is an
+absent marker, and content that is not valid UTF-8 can never equal a channel name, so a
+binding that substitutes replacement characters and one that rejects the file agree.

@@ -8,9 +8,7 @@ the self-updater stays enabled -- a normal answer rather than a failure (preambl
 
 from __future__ import annotations
 
-import ntpath
 import os
-import posixpath
 import sys
 from collections.abc import Callable, Mapping
 from typing import Literal
@@ -44,7 +42,7 @@ _ENV_VAR = "NIMBUS_DISTRIBUTION_CHANNEL"
 _SIDECAR_ENV_VAR = "NIMBUS_SIDECAR_DIR"
 
 #: §6: the marker file name.
-_MARKER_FILENAME = "nimbus-channel"
+MARKER_FILENAME = "nimbus-channel"
 
 #: §4, verbatim. Contract text rather than merely its meaning: a binding returning the
 #: right advice in different words does not conform. The separator is an em dash
@@ -108,21 +106,23 @@ def _resolve_safely(exec_path: str, realpath: Callable[[str], str]) -> str:
 
 
 def _default_read_file(path: str) -> str | None:
+    # ValueError covers UnicodeDecodeError: a marker that is not UTF-8 is an absent one
+    # (§6.1), and could never have equalled a channel name anyway.
     try:
         with open(path, encoding="utf-8") as handle:
             return handle.read()
-    except OSError:
+    except (OSError, ValueError):
         return None
 
 
 def _read_marker(
     file: str, read_file: Callable[[str], str | None]
 ) -> DistributionChannel | None:
-    """§6. A failed or absent read is an absent marker; otherwise one leading U+FEFF
-    is removed, the result trimmed with §R7's set, and compared exactly."""
+    """§6. Any failure to read, from any reader, is an absent marker; otherwise one
+    leading U+FEFF is removed, the result trimmed with §R7's set, compared exactly."""
     try:
         raw = read_file(file)
-    except OSError:
+    except Exception:  # §6: a failure of any kind is an absent marker
         return None
     if raw is None:
         return None
@@ -130,6 +130,53 @@ def _read_marker(
     if value in _KNOWN_CHANNELS:
         return value  # type: ignore[return-value]
     return None
+
+
+def _is_sep(char: str, win: bool) -> bool:
+    return char == "/" or (win and char == "\\")
+
+
+def _root_length(path: str, win: bool) -> int:
+    """§6.1's root: win32 ``X:`` plus a separator (3) or a leading separator (1); POSIX
+    a leading ``/`` (1); else 0. Written out rather than ``ntpath.isabs``, which changed
+    its answer for ``/foo`` between Python versions."""
+    if (
+        win
+        and len(path) >= 3
+        and path[0].isascii()
+        and path[0].isalpha()
+        and path[1] == ":"
+        and _is_sep(path[2], win)
+    ):
+        return 3
+    return 1 if path and _is_sep(path[0], win) else 0
+
+
+def _is_absolute(path: str, win: bool) -> bool:
+    return _root_length(path, win) > 0
+
+
+def _dir_name(path: str, win: bool) -> str:
+    """§6.1's dirname, lexical, with trailing separators dropped first."""
+    root = _root_length(path, win)
+    end = len(path)
+    while end > root and _is_sep(path[end - 1], win):
+        end -= 1
+    i = end - 1
+    while i >= root and not _is_sep(path[i], win):
+        i -= 1
+    if i < root:
+        return path[:root] if root > 0 else "."
+    while i > root and _is_sep(path[i - 1], win):
+        i -= 1
+    return path[:i]
+
+
+def _join(directory: str, name: str, win: bool) -> str:
+    """§6.1's join: plain concatenation, nothing normalised."""
+    if directory and _is_sep(directory[-1], win):
+        return directory + name
+    return directory + ("\\" if win else "/") + name
 
 
 def _from_marker(
@@ -141,15 +188,16 @@ def _from_marker(
 ) -> DistributionChannel | None:
     """§6.1. Sidecar dir, then beside the resolved executable, then (darwin .app only)
     ``../Resources``. Path semantics follow the injected platform, never the host's."""
-    pp = ntpath if platform == "win32" else posixpath
+    win = platform == "win32"
     candidates: list[str] = []
     sidecar = env.get(_SIDECAR_ENV_VAR)
-    if sidecar and pp.isabs(sidecar):
-        candidates.append(pp.join(sidecar, _MARKER_FILENAME))
-    directory = pp.dirname(_resolve_safely(exec_path, realpath))
-    candidates.append(pp.join(directory, _MARKER_FILENAME))
+    if sidecar and _is_absolute(sidecar, win):
+        candidates.append(_join(sidecar, MARKER_FILENAME, win))
+    directory = _dir_name(_resolve_safely(exec_path, realpath), win)
+    candidates.append(_join(directory, MARKER_FILENAME, win))
     if platform == "darwin" and directory.endswith(".app/Contents/MacOS"):
-        candidates.append(pp.join(pp.dirname(directory), "Resources", _MARKER_FILENAME))
+        resources = _join(_dir_name(directory, False), "Resources", False)
+        candidates.append(_join(resources, MARKER_FILENAME, False))
     for file in candidates:
         found = _read_marker(file, read_file)
         if found is not None:

@@ -15,7 +15,7 @@ under `docs/spec/conformance/v1/`. The declaration is held **complete** by
 | `canonical-json` | 22 | 22 | 22 | 22 |
 | `data-profile` | 34 | 34 | 34 | 34 |
 | `diagnostics` | 75 | 75 | 75 | 75 |
-| `distribution-channel` | 42 | 42 | 42 | 42 |
+| `distribution-channel` | 53 | 53 | 53 | 53 |
 | `framing` | 33 | 33 | 33 | 33 |
 | `icalendar` | 59 | 59 | 59 | 59 |
 | `item` | 6 | 6 | — | — |
@@ -27,7 +27,7 @@ under `docs/spec/conformance/v1/`. The declaration is held **complete** by
 | `predicates` | 33 | 33 | — | — |
 | `sandbox` | 31 | 31 | — | — |
 | `url-resolution` | 28 | 28 | 28 | 28 |
-| **Total** | **633** | **633** | **455** | **455** |
+| **Total** | **644** | **644** | **466** | **466** |
 
 ## What each binding does not run, and why
 

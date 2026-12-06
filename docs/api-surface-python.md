@@ -208,9 +208,10 @@ reworded docstring is not a change to the surface.
 
 ## `nimbus_sdk.distribution_channel`
 
-3 exports.
+4 exports.
 
 - `DistributionChannel = Literal['homebrew', 'scoop', 'winget', 'apt', 'yum', 'msi', 'pkg', 'desktop']` — **frozen** — from `distribution_channel/channel`
+- `MARKER_FILENAME: str` — **frozen** — from `distribution_channel/channel`
 - `def channel_upgrade_hint(channel: DistributionChannel) -> str` — **frozen** — from `distribution_channel/channel`
 - `def resolve_distribution_channel(env: Mapping[str, str] | None = ..., exec_path: str | None = ..., realpath: Callable[[str], str] | None = ..., read_file: Callable[[str], str | None] | None = ..., platform: str | None = ...) -> DistributionChannel | None` — **frozen** — from `distribution_channel/channel`
 

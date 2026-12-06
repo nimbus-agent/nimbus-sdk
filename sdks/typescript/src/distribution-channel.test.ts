@@ -282,3 +282,51 @@ describe("desktop channel marker", () => {
     );
   });
 });
+
+describe("marker path semantics (§6.1)", () => {
+  const win = (sidecar: string, files: Record<string, string>) =>
+    resolveDistributionChannel({
+      env: { NIMBUS_SIDECAR_DIR: sidecar },
+      execPath: "C:\\bin\\nimbus.exe",
+      realpath: (p) => p,
+      platform: "win32",
+      readFile: (p) => files[p] ?? null,
+    });
+
+  test("win32 NIMBUS_SIDECAR_DIR absoluteness: rooted and drive-rooted are absolute, drive-relative is not", () => {
+    const sibling = { "C:\\bin\\nimbus-channel": "msi" };
+    expect(win("\\foo", { ...sibling, "\\foo\\nimbus-channel": "desktop" })).toBe("desktop");
+    expect(win("/foo", { ...sibling, "/foo\\nimbus-channel": "desktop" })).toBe("desktop");
+    expect(win("C:\\foo", { ...sibling, "C:\\foo\\nimbus-channel": "desktop" })).toBe("desktop");
+    expect(win("C:foo", { ...sibling, "C:foo\\nimbus-channel": "desktop" })).toBe("msi");
+  });
+
+  test("join does not normalise: `..` and a trailing separator are kept as written", () => {
+    const run = (sidecar: string, files: Record<string, string>) =>
+      resolveDistributionChannel({
+        env: { NIMBUS_SIDECAR_DIR: sidecar },
+        execPath: "/usr/bin/nimbus",
+        realpath: (p) => p,
+        platform: "linux",
+        readFile: (p) => files[p] ?? null,
+      });
+    expect(run("/usr/lib/../nimbus", { "/usr/lib/../nimbus/nimbus-channel": "desktop" })).toBe(
+      "desktop",
+    );
+    expect(run("/usr/lib/nimbus/", { "/usr/lib/nimbus/nimbus-channel": "desktop" })).toBe(
+      "desktop",
+    );
+  });
+
+  test("dirname drops a trailing separator first", () => {
+    expect(
+      resolveDistributionChannel({
+        env: {},
+        execPath: "/opt/nimbus/bin/",
+        realpath: (p) => p,
+        platform: "linux",
+        readFile: (p) => (p === "/opt/nimbus/nimbus-channel" ? "desktop" : null),
+      }),
+    ).toBe("desktop");
+  });
+});

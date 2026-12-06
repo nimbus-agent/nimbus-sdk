@@ -1,5 +1,4 @@
 import { readFileSync, realpathSync } from "node:fs";
-import path from "node:path";
 import { trim } from "./internal/whitespace.js";
 
 /**
@@ -99,6 +98,9 @@ function defaultReadFile(p: string): string | null {
   }
 }
 
+/** U+FEFF, written as a named constant so the invisible character never sits in source. */
+const BOM = String.fromCharCode(0xfeff);
+
 function readMarker(
   file: string,
   readFile: (p: string) => string | null,
@@ -110,8 +112,40 @@ function readMarker(
     return null;
   }
   if (raw === null) return null;
-  const value = trim(raw.startsWith("﻿") ? raw.slice(1) : raw);
+  const value = trim(raw.startsWith(BOM) ? raw.slice(1) : raw);
   return KNOWN_CHANNELS.has(value as DistributionChannel) ? (value as DistributionChannel) : null;
+}
+
+// §6.1's path operations, written out rather than taken from `node:path`: Node's `join`
+// normalises (`..`, doubled and forward separators) and its `dirname` has its own
+// trailing-separator rules, so the three bindings would answer differently for the same
+// path. These are the lexical rules the spec states, identical in Go and Python.
+const isSep = (c: string | undefined, win: boolean): boolean => c === "/" || (win && c === "\\");
+
+/** Length of the root: `C:\` or a leading separator on win32, a leading `/` on POSIX, else 0. */
+function rootLength(p: string, win: boolean): number {
+  if (win && /^[A-Za-z]:/.test(p) && isSep(p[2], win)) return 3;
+  return isSep(p[0], win) ? 1 : 0;
+}
+
+function isAbsolutePath(p: string, win: boolean): boolean {
+  return rootLength(p, win) > 0;
+}
+
+function dirName(p: string, win: boolean): string {
+  const root = rootLength(p, win);
+  let end = p.length;
+  while (end > root && isSep(p[end - 1], win)) end--;
+  let i = end - 1;
+  while (i >= root && !isSep(p[i], win)) i--;
+  if (i < root) return root > 0 ? p.slice(0, root) : ".";
+  while (i > root && isSep(p[i - 1], win)) i--;
+  return p.slice(0, i);
+}
+
+function joinPath(dir: string, name: string, win: boolean): string {
+  if (isSep(dir[dir.length - 1], win)) return dir + name;
+  return dir + (win ? "\\" : "/") + name;
 }
 
 /**
@@ -126,16 +160,17 @@ function fromMarker(
   readFile: (p: string) => string | null,
   platform: NodeJS.Platform,
 ): DistributionChannel | null {
-  const pp = platform === "win32" ? path.win32 : path.posix;
+  const win = platform === "win32";
   const candidates: string[] = [];
   const sidecar = env["NIMBUS_SIDECAR_DIR"];
-  if (sidecar && pp.isAbsolute(sidecar)) {
-    candidates.push(pp.join(sidecar, CHANNEL_MARKER_FILENAME));
+  if (sidecar && isAbsolutePath(sidecar, win)) {
+    candidates.push(joinPath(sidecar, CHANNEL_MARKER_FILENAME, win));
   }
-  const dir = pp.dirname(resolveSafely(execPath, realpath));
-  candidates.push(pp.join(dir, CHANNEL_MARKER_FILENAME));
+  const dir = dirName(resolveSafely(execPath, realpath), win);
+  candidates.push(joinPath(dir, CHANNEL_MARKER_FILENAME, win));
   if (platform === "darwin" && dir.endsWith(".app/Contents/MacOS")) {
-    candidates.push(pp.join(pp.dirname(dir), "Resources", CHANNEL_MARKER_FILENAME));
+    const resources = joinPath(dirName(dir, false), "Resources", false);
+    candidates.push(joinPath(resources, CHANNEL_MARKER_FILENAME, false));
   }
   for (const file of candidates) {
     const found = readMarker(file, readFile);

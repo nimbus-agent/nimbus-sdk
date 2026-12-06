@@ -32,8 +32,8 @@ const (
 // needs to name it, and hard-coding the string at every call site is how it drifts.
 const EnvVar = "NIMBUS_DISTRIBUTION_CHANNEL"
 
-// SidecarDirEnvVar names the directory §6.1 searches first for the marker file.
-const SidecarDirEnvVar = "NIMBUS_SIDECAR_DIR"
+// sidecarDirEnvVar names the directory §6.1 searches first for the marker file.
+const sidecarDirEnvVar = "NIMBUS_SIDECAR_DIR"
 
 // MarkerFilename is §6's marker file name.
 const MarkerFilename = "nimbus-channel"
@@ -139,7 +139,7 @@ func fromEnv(env map[string]string) (Channel, bool) {
 func fromMarker(env map[string]string, execPath string, realpath func(string) (string, error), readFile func(string) (string, error), platform string) (Channel, bool) {
 	win := platform == "win32"
 	var candidates []string
-	if sidecar := env[SidecarDirEnvVar]; sidecar != "" && isAbsolute(sidecar, win) {
+	if sidecar := env[sidecarDirEnvVar]; sidecar != "" && isAbsolute(sidecar, win) {
 		candidates = append(candidates, joinPath(sidecar, MarkerFilename, win))
 	}
 	dir := dirName(resolveSafely(execPath, realpath), win)
@@ -169,43 +169,57 @@ func readMarker(file string, readFile func(string) (string, error)) (Channel, bo
 
 func isSep(c byte, win bool) bool { return c == '/' || (win && c == '\\') }
 
-func isAbsolute(p string, win bool) bool {
-	if !win {
-		return strings.HasPrefix(p, "/")
+// rootLength is §6.1's root: on win32 a drive letter, colon and separator (three bytes) or a
+// leading separator (one); on other platforms a leading "/". Zero when there is none.
+func rootLength(p string, win bool) int {
+	if win && len(p) >= 3 && p[1] == ':' && isSep(p[2], true) &&
+		(p[0] >= 'a' && p[0] <= 'z' || p[0] >= 'A' && p[0] <= 'Z') {
+		return 3
 	}
-	if len(p) >= 1 && isSep(p[0], true) {
-		return true
+	if len(p) > 0 && isSep(p[0], win) {
+		return 1
 	}
-	return len(p) >= 3 && p[1] == ':' && isSep(p[2], true) &&
-		(p[0] >= 'a' && p[0] <= 'z' || p[0] >= 'A' && p[0] <= 'Z')
+	return 0
 }
 
-// dirName is the directory part of p: everything before the last separator, "." when
-// there is none, and the root itself for a path directly under it.
+func isAbsolute(p string, win bool) bool { return rootLength(p, win) > 0 }
+
+// dirName is §6.1's dirname: trailing separators are dropped (never into the root), then
+// the path is cut before the last separator after the root and the remainder's trailing
+// separators are dropped (again never into the root). No separator after the root yields
+// the root, or "." when there is none.
 func dirName(p string, win bool) string {
-	for i := len(p) - 1; i >= 0; i-- {
-		if isSep(p[i], win) {
-			if i == 0 || (win && i == 2 && p[1] == ':') {
-				return p[:i+1]
-			}
-			return p[:i]
-		}
+	root := rootLength(p, win)
+	end := len(p)
+	for end > root && isSep(p[end-1], win) {
+		end--
 	}
-	return "."
+	i := end - 1
+	for i >= root && !isSep(p[i], win) {
+		i--
+	}
+	if i < root {
+		if root > 0 {
+			return p[:root]
+		}
+		return "."
+	}
+	for i > root && isSep(p[i-1], win) {
+		i--
+	}
+	return p[:i]
 }
 
+// joinPath is §6.1's join: plain concatenation, adding the platform separator only when dir
+// does not already end with one. Nothing is normalised.
 func joinPath(dir, name string, win bool) string {
-	sep := "/"
-	if win {
-		sep = `\`
-	}
-	switch {
-	case dir == ".":
-		return name
-	case isSep(dir[len(dir)-1], win):
+	if len(dir) > 0 && isSep(dir[len(dir)-1], win) {
 		return dir + name
 	}
-	return dir + sep + name
+	if win {
+		return dir + `\` + name
+	}
+	return dir + "/" + name
 }
 
 // fromPath applies §3.

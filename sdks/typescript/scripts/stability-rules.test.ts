@@ -478,15 +478,15 @@ describe("parseSurface / diffSurfaces", () => {
  */
 describe("parseSurface against the real goldens", () => {
   test("docs/api-surface.md", () => {
-    expect(parseSurface(readFromRepo("docs/api-surface.md")).size).toBe(322);
+    expect(parseSurface(readFromRepo("docs/api-surface.md")).size).toBe(323);
   });
 
   test("docs/api-surface-python.md", () => {
-    expect(parseSurface(readFromRepo("docs/api-surface-python.md")).size).toBe(137);
+    expect(parseSurface(readFromRepo("docs/api-surface-python.md")).size).toBe(138);
   });
 
   test("docs/api-surface-go.md", () => {
-    expect(parseSurface(readFromRepo("docs/api-surface-go.md")).size).toBe(200);
+    expect(parseSurface(readFromRepo("docs/api-surface-go.md")).size).toBe(199);
   });
 });
 

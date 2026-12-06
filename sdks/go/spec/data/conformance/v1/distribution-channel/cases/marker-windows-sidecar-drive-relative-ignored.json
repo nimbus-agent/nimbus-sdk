@@ -1,0 +1,17 @@
+{
+  "description": "a drive-relative win32 NIMBUS_SIDECAR_DIR is ignored",
+  "kind": "resolve",
+  "env": {
+    "NIMBUS_SIDECAR_DIR": "C:foo"
+  },
+  "execPath": "C:\\bin\\nimbus.exe",
+  "realpath": {},
+  "files": {
+    "C:foo\\nimbus-channel": "desktop",
+    "C:\\bin\\nimbus-channel": "msi"
+  },
+  "platform": "win32",
+  "expect": {
+    "channel": "msi"
+  }
+}

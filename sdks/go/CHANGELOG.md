@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.25.0](https://github.com/nimbus-agent/nimbus-sdk/compare/sdks/go/v0.24.0...sdks/go/v0.25.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* a desktop distribution channel read from a nimbus-channel marker ([#302](https://github.com/nimbus-agent/nimbus-sdk/issues/302))
+
+### Features
+
+* a desktop distribution channel read from a nimbus-channel marker ([#302](https://github.com/nimbus-agent/nimbus-sdk/issues/302)) ([5c13b6d](https://github.com/nimbus-agent/nimbus-sdk/commit/5c13b6de07ec9af6174272c2eeb09d0c8db3aa1b))
+
 ## [0.24.0](https://github.com/nimbus-agent/nimbus-sdk/compare/sdks/go/v0.23.0...sdks/go/v0.24.0) (2026-11-16)
 
 

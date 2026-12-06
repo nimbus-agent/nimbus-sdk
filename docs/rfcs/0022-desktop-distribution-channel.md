@@ -100,15 +100,14 @@ than argued down.
 ## Versions
 
 - **`@nimbus-dev/sdk` (TypeScript):** `2.3.0` → **`3.0.0`**.
-- **`nimbus-dev-sdk` (Python) and `sdks/go`:** whatever release-please computes for a `!`
-  commit under the repository's configuration. `release-please-config.json` does not set
-  `bump-minor-pre-major` for either package, so under release-please's defaults a breaking
-  commit on a `0.x` package proposes **`1.0.0`**, not the next `0.y`. That is a decision the
-  maintainers make when the release PRs open, not one this RFC makes for them: for Go in
-  particular, `1.0.0` is a commitment to semver stability and the tag is unretractable once
-  the module proxy has served it ([`RELEASING.md`](../RELEASING.md) §Why `sdks/go` pins
-  `initial-version`). If the maintainers prefer `0.y`, the lever is
-  `bump-minor-pre-major` on those two packages, in a change of its own.
+- **`nimbus-dev-sdk` (Python):** `0.23.0` → **`0.24.0`**; **`sdks/go`:** `0.24.0` → **`0.25.0`**.
+  Both are pre-1.0, where a breaking change moves the minor. This change sets
+  `bump-minor-pre-major` on those two packages in `release-please-config.json`, because
+  release-please's default for a `!` commit on a `0.x` package is **`1.0.0`** — a commitment
+  to semver stability the maintainers have not made, and for Go a tag that is unretractable
+  once the module proxy has served it ([`RELEASING.md`](../RELEASING.md) §Why `sdks/go` pins
+  `initial-version`). The setting also governs later breaking changes on those packages until
+  they reach `1.0.0` deliberately.
 
 ## Alternatives rejected
 

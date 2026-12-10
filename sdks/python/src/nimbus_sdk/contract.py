@@ -76,6 +76,9 @@ def _is_greater(a: str, b: str) -> bool:
 def manifest_contract_versions(manifest: object) -> tuple[object, ...]:
     """The majors a manifest declares, with the absent-field default applied.
 
+    The default is the declared set for evaluation only; an absent field means the
+    manifest does not handshake (contract-version.md §4, RFC-0023).
+
     Returns ``object`` elements, not ``str``: a manifest is parsed JSON, so its declared
     type is a claim about a file on disk. A declared array is returned exactly as
     declared — unfiltered — and a declared non-array is returned as a one-element tuple

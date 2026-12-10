@@ -87,20 +87,22 @@ nothing but `manifest.contractVersions` as `localVersions`; the negotiation itse
 the free function so both language bindings are held to the same behavior, not to
 whatever this class happens to do.
 
-- **A silent manifest announces `["1"]`, not whatever this SDK speaks.** `contractVersions`
-  is optional, and `contract-version.md` §4 fixes what its absence *declares* — `["1"]`,
-  frozen for as long as v1-era manifests exist. That is a different question from
-  `CONTRACT_VERSIONS`, which is the set this SDK currently speaks and which grows with every
-  new major. `handshake` announces the former, because §7's second refusal cause obliges a
-  connector's hello to equal its own declaration: deferring to the latter would, the day a
+- **Do not call it for a silent manifest.** `contract-version.md` §4 (RFC-0023): a manifest
+  that omits `contractVersions` does not take part in the handshake, so its connector must
+  not run the exchange — a host sends it no hello, and a first MCP request read as one would
+  only come back as a refusal. Declare `contractVersions` to opt in.
+- **A silent manifest still *declares* `["1"]`, not whatever this SDK speaks.** §4 fixes what
+  an absent field declares — `["1"]`, frozen for as long as v1-era manifests exist. That is a
+  different question from `CONTRACT_VERSIONS`, which is the set this SDK currently speaks and
+  which grows with every new major. If `handshake` is called on a silent manifest anyway, it
+  announces the former rather than the latter. Deferring to the latter would, the day a
   second major ships, have every manifest written before the field existed announce a
-  version it never promised.
-  Declare `contractVersions` explicitly if you want to say anything else.
+  version it never promised. That fallback is a guard, not an invitation.
 - **Deliberately not part of `start()`.** `start()` is called with no arguments in the
   published examples and above in this page; giving it a required parameter to carry the
   stream would be a breaking, major-version change for a feature that works just as well
-  sitting next to it. Call `handshake(io)` yourself, before or after `start()`, as your
-  runtime's session setup requires.
+  sitting next to it. When the manifest declares `contractVersions`, call `handshake(io)`
+  yourself, before or after `start()`, as your runtime's session setup requires.
 - **Returns the refusal; never throws it, never exits.** Like the rest of this package,
   `handshake` performs no I/O beyond the `HandshakeIo` you pass in and never calls
   `process.exit`. A `{ ok: false, reason, pending }` result comes back to you like any other

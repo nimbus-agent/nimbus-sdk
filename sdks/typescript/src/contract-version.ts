@@ -41,10 +41,9 @@ export const CONTRACT_VERSIONS: readonly string[] = ["1"];
  *
  * Aliasing them would make adding a major silently widen every manifest that predates the field:
  * a connector that never declared anything would begin claiming the new version it was written
- * before. That is not hypothetical bookkeeping — §7's second refusal cause obliges a connector's
- * hello to equal its own declaration, so a runtime that announced `CONTRACT_VERSIONS` for a
- * manifest that declared nothing would announce a `declaration-mismatch` the day this SDK learns
- * a second major.
+ * before. A silent manifest does not handshake (§4, RFC-0023), so §7 never refuses it; but a
+ * runtime that announced `CONTRACT_VERSIONS` for one anyway would claim, the day this SDK learns
+ * a second major, a version that manifest never promised.
  *
  * Exported so `src/server.ts` announces this set rather than {@link CONTRACT_VERSIONS} when the
  * manifest is silent, and deliberately **not** re-exported from `src/index.ts` — the same
@@ -104,6 +103,9 @@ function isGreaterVersion(a: string, b: string): boolean {
  * — unfiltered — and a declared non-array comes back as a one-element array holding it, so the
  * malformed value reaches {@link negotiateContractVersion} and is refused there. Dropping it
  * instead would silently promote a malformed manifest to a valid v1 one.
+ *
+ * The `["1"]` default is the declared set for evaluation only. It does not mean the manifest
+ * handshakes: an absent field means no handshake (contract-version.md §4, RFC-0023).
  */
 export function manifestContractVersions(manifest: unknown): readonly unknown[] {
   const record: Record<string, unknown> =

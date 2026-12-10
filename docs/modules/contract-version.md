@@ -40,7 +40,10 @@ unrelated.
 
 ## Declaring what you speak
 
-`contractVersions` on the manifest is optional. Omitting it means `["1"]`:
+`contractVersions` on the manifest is optional. Omitting it means `["1"]` for any evaluation that
+needs a declared set, **and** that the connector does not take part in the handshake: a host sends it
+no hello and expects none, and the connector must not write one. Declaring the field, even as
+`["1"]`, opts in ([RFC-0023](../rfcs/0023-absent-contract-versions-no-handshake.md)):
 
 ```ts
 import type { ExtensionManifest } from "@nimbus-dev/sdk";

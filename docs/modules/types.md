@@ -26,8 +26,8 @@ describes your connector.
 - **`rawMeta` is metadata, not content.** It is a place for identifiers and structural
   hints, not for the body of the thing you indexed.
 
-`contractVersions?` — the contract majors the connector speaks. Optional; absence means `["1"]`.
-Distinct from `minNimbusVersion`, which is a product floor. See
+`contractVersions?` — the contract majors the connector speaks. Optional; absence still declares `["1"]` for evaluation, but a manifest that omits it does not take
+part in the handshake (contract-version.md §4, RFC-0023). Distinct from `minNimbusVersion`, which is a product floor. See
 [`contract-version.md`](./contract-version.md).
 
 ## Example

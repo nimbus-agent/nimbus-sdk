@@ -3,7 +3,7 @@
 - **Status:** accepted
 - **Opened:** 2026-12-10
 - **Landed:** 2026-12-10, this document and the normative spec
-- **Affects:** `docs/spec/negotiation/v1/contract-version.md` §4 (new rule), §5 and §7 (cross-references), `docs/modules/contract-version.md`, and the JSDoc / docstrings of `NimbusExtensionServer.handshake()`, `performHandshake` and `manifestContractVersions` in the three bindings
+- **Affects:** `docs/spec/negotiation/v1/contract-version.md` §4 (new rule), §5 and §7 (cross-references), `docs/modules/contract-version.md`, `docs/modules/types.md`, the `ExtensionManifest.contractVersions` JSDoc in `sdks/typescript/src/types.ts`, and the JSDoc / docstrings of `NimbusExtensionServer.handshake()`, `performHandshake` and `manifestContractVersions` in the three bindings
 - **Pillars:** 1 (the contract), 2 (polyglot SDKs)
 - **Builds on:** [RFC-0005](./0005-contract-version-negotiation.md), which made `contractVersions` optional with an absence default, and [RFC-0006](./0006-empty-vs-invalid-negotiation.md), which pinned the algorithm's validation order
 
@@ -64,8 +64,9 @@ No exported signature, schema, rule id, corpus case or reason token changes. The
 gain a sentence on three declarations each — `handshake()` (TypeScript only, since it is the only
 binding with that class), `performHandshake` / `perform_handshake` / `PerformHandshake`, and
 `manifestContractVersions` / `manifest_contract_versions` / `ManifestContractVersions` — pointing
-at the rule. `NimbusExtensionServer.handshake()` states that callers **MUST NOT** invoke it for a
-manifest that omits the field. The bindings do not enforce this: `performHandshake` takes a
+at the rule. Only `NimbusExtensionServer.handshake()` states that callers **MUST NOT** invoke it for
+a manifest that omits the field; the other declarations say to call it only for a manifest that
+declares the field, or that the default is for evaluation only. The bindings do not enforce this: `performHandshake` takes a
 stream, not a manifest, so it has nothing to check, and adding a manifest parameter would be a
 signature change this RFC does not make.
 
@@ -109,8 +110,8 @@ for a problem that adding one sentence solves.
 
 **Make `performHandshake` take the manifest and refuse to run on an absent field.** Rejected:
 it changes an exported signature across three bindings, and the function's job is to exchange
-frames over a stream, not to interpret a manifest. The JSDoc `MUST NOT` puts the obligation on
-the caller, which already holds the manifest.
+frames over a stream, not to interpret a manifest. The `handshake()` JSDoc `MUST NOT`, with the
+pointer on `performHandshake`, puts the obligation on the caller, which already holds the manifest.
 
 **Add a conformance case.** Rejected for now: the corpus kinds (`negotiate`, `hello`,
 `declaration`) are pure functions of their inputs, and "no frame is written" is not an output of

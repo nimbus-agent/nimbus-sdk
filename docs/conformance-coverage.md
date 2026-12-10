@@ -20,14 +20,14 @@ under `docs/spec/conformance/v1/`. The declaration is held **complete** by
 | `icalendar` | 59 | 59 | 59 | 59 |
 | `item` | 6 | 6 | — | — |
 | `jmap` | 61 | 61 | 61 | 61 |
-| `manifest` | 41 | 41 | — | — |
+| `manifest` | 61 | 61 | — | — |
 | `manifest-signature` | 63 | 63 | 63 | 63 |
 | `mcp-server` | 67 | 67 | — | — |
 | `negotiation` | 38 | 38 | 38 | 38 |
 | `predicates` | 33 | 33 | — | — |
 | `sandbox` | 31 | 31 | — | — |
 | `url-resolution` | 28 | 28 | 28 | 28 |
-| **Total** | **644** | **644** | **466** | **466** |
+| **Total** | **664** | **664** | **466** | **466** |
 
 ## What each binding does not run, and why
 

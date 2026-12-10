@@ -23,7 +23,9 @@ MANIFEST: dict[str, Any] = {
     # "python" is a legal runtime only because RFC-0009 widened the enum; before it the
     # contract admitted "bun" and "node" and nothing else.
     "runtime": "python",
-    "permissions": ["read"],
+    # The object form (RFC-0024). An echo connector reaches no host and no path, so it declares
+    # an empty network list; the array form (["read"]) is deprecated and removed at contract v2.
+    "permissions": {"network": []},
     "hitlRequired": [],
     "contractVersions": CONTRACT_VERSIONS,
     "minNimbusVersion": "0.1.0",

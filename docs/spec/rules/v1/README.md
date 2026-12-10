@@ -48,7 +48,10 @@ during evaluation or collect everything and filter afterwards; both conform.
 
 | Rule | Supersedes |
 |------|------------|
-| `manifest.permissions.type` | `manifest.permissions.entry` |
+| `manifest.permissions.type` | `manifest.permissions.entry`, `manifest.permissions.key`, `manifest.permissions.network`, `manifest.permissions.networkentry`, `manifest.permissions.filesystem`, `manifest.permissions.filesystemkey`, `manifest.permissions.paths`, `manifest.permissions.pathentry` |
+| `manifest.permissions.network` | `manifest.permissions.networkentry` |
+| `manifest.permissions.filesystem` | `manifest.permissions.filesystemkey`, `manifest.permissions.paths`, `manifest.permissions.pathentry` |
+| `manifest.permissions.paths` | `manifest.permissions.pathentry` |
 | `manifest.hitlRequired.type` | `manifest.hitlRequired.entry` |
 | `manifest.minNimbusVersion.required` | `manifest.minNimbusVersion.semver` |
 

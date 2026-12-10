@@ -170,6 +170,21 @@ of forward commitment this policy exists to record: the requirement takes effect
 version boundary, never silently within `v1`, and it is written down once, here, rather than
 left implicit in the spec section it is linked from.
 
+## `manifest.permissions` — the object form validates now; the type and the array form follow
+
+[RFC-0024](./rfcs/0024-object-form-permissions.md) lets a manifest declare `permissions` as a
+`{ network, filesystem }` object. Two separate commitments follow, on different clocks, and they
+are recorded separately so neither is mistaken for the other.
+
+- **The `ExtensionManifest.permissions` type widens at `4.0.0`.** `validateManifest` and the JSON
+  Schema accept the object form today, but the TypeScript type still names only the array form:
+  widening a public type breaks consumers that narrow on it, so it waits for a major. Until then
+  an author writing the object form casts, or validates the parsed JSON rather than a typed
+  literal.
+- **The array form is removed at contract `v2`.** It stays valid, with no warning, for the whole
+  of contract `v1`. Nothing is marked `@deprecated` in a way that fails a build; the removal takes
+  effect only at the contract major boundary, never silently within `v1`.
+
 ## Relationship to the RFC process
 
 Removing an export is contract-affecting and takes the RFC path in

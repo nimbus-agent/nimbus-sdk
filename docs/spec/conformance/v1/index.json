@@ -480,7 +480,7 @@
           "path": "/permissions/network/0"
         }
       ],
-      "reason": "The 253-character limit applies to the host part only: a 254-character host is refused even with a :port suffix,."
+      "reason": "The 253-character limit applies to the host part only: a 254-character host is refused even with a :port suffix."
     },
     {
       "file": "manifest/invalid-permissions-filesystem-not-object.json",

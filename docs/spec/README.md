@@ -31,7 +31,7 @@ roadmap targets next.
 
 ### `rules/v1/`
 
-The [manifest rule registry](./rules/v1/) — the sixteen semantic checks
+The [manifest rule registry](./rules/v1/) — the twenty-three semantic checks
 `runContractTests` enforces, as data rather than as English strings inside five TypeScript
 functions. Each rule has a stable id (`manifest.minNimbusVersion.semver`), and a violation
 carries that id plus a JSON Pointer to the location that broke it.

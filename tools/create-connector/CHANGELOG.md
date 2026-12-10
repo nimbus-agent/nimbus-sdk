@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/nimbus-agent/nimbus-sdk/compare/create-connector-v0.3.1...create-connector-v0.4.0) (2026-12-10)
+
+
+### Features
+
+* manifests may declare permissions as a { network, filesystem } object (RFC-0024) ([#307](https://github.com/nimbus-agent/nimbus-sdk/issues/307)) ([d06e4b8](https://github.com/nimbus-agent/nimbus-sdk/commit/d06e4b8773a7451d59af94470a83ccf0e600d035))
+
 ## [0.3.1](https://github.com/nimbus-agent/nimbus-sdk/compare/create-connector-v0.3.0...create-connector-v0.3.1) (2026-08-25)
 
 

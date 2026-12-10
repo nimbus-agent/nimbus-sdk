@@ -49,6 +49,9 @@ export class NimbusExtensionServer<TClient = unknown> {
   /**
    * Perform the contract-version handshake over a caller-supplied stream.
    *
+   * Callers MUST NOT invoke this when the manifest omits `contractVersions`
+   * (contract-version.md §4, RFC-0023): an absent field means no handshake.
+   *
    * A thin delegate to {@link performHandshake}: the logic lives in a free function so both
    * language bindings can be held to it identically, and so this class does not become the
    * only way to reach it.

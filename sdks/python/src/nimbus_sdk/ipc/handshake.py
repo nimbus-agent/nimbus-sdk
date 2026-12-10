@@ -103,6 +103,9 @@ def perform_handshake(
 ) -> HandshakeResult:
     """Announce, listen, agree — or refuse.
 
+    Call it only for a manifest that declares ``contractVersions``; an absent field
+    means no handshake (contract-version.md §4, RFC-0023).
+
     Returns the refusal rather than exiting. The caller owns the process and the exit
     code; :data:`CONTRACT_HANDSHAKE_EXIT` is exported for it.
 

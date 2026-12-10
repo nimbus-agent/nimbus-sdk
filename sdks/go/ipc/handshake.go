@@ -85,6 +85,9 @@ type HandshakeConfig struct {
 
 // PerformHandshake announces, listens, and agrees — or refuses.
 //
+// Call it only for a manifest that declares contractVersions; an absent field means no
+// handshake (contract-version.md §4, RFC-0023).
+//
 // The result is non-nil if and only if err is nil, so err is the only thing to check
 // before the type switch. A refusal is not an error: §7 makes it a defined outcome of a
 // working exchange, and it comes back as HandshakeRefused. An error means the exchange

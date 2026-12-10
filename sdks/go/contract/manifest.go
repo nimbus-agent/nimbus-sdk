@@ -3,6 +3,9 @@ package contract
 // ManifestContractVersions returns the majors a manifest declares, with the
 // absent-field default applied.
 //
+// The default is the declared set for evaluation only; an absent field means the manifest
+// does not handshake (contract-version.md §4, RFC-0023).
+//
 // Elements are any, not string: a manifest is parsed JSON, so its declared type is a
 // claim about a file on disk. A declared array is returned exactly as declared —
 // unfiltered — and a declared non-array is returned as a one-element slice holding it,

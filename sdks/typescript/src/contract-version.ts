@@ -104,6 +104,9 @@ function isGreaterVersion(a: string, b: string): boolean {
  * — unfiltered — and a declared non-array comes back as a one-element array holding it, so the
  * malformed value reaches {@link negotiateContractVersion} and is refused there. Dropping it
  * instead would silently promote a malformed manifest to a valid v1 one.
+ *
+ * The `["1"]` default is the declared set for evaluation only. It does not mean the manifest
+ * handshakes: an absent field means no handshake (contract-version.md §4, RFC-0023).
  */
 export function manifestContractVersions(manifest: unknown): readonly unknown[] {
   const record: Record<string, unknown> =

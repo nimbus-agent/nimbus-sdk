@@ -1,0 +1,16 @@
+{
+  "id": "example-connector",
+  "displayName": "Example Connector",
+  "version": "0.1.0",
+  "description": "A minimal manifest that satisfies every required field.",
+  "author": "Nimbus Contributors",
+  "entrypoint": "./index.ts",
+  "runtime": "bun",
+  "permissions": {
+    "network": [
+      "imap.example.com:993"
+    ]
+  },
+  "hitlRequired": [],
+  "minNimbusVersion": "0.1.0"
+}

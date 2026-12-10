@@ -106,6 +106,11 @@ describe("rules guard — the registry", () => {
       "manifest.contractVersions.entry",
       "manifest.hitlRequired.entry",
       "manifest.permissions.entry",
+      "manifest.permissions.filesystemkey",
+      "manifest.permissions.key",
+      "manifest.permissions.networkentry",
+      "manifest.permissions.pathentry",
+      "manifest.permissions.paths",
     ]);
   });
 });

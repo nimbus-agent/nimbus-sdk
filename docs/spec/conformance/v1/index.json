@@ -331,6 +331,227 @@
       "reason": "A credential entry carries only an env name. A plaintext value key must not validate: secrets live in the Vault, never in a manifest."
     },
     {
+      "file": "manifest/valid-permissions-object.json",
+      "shape": "ExtensionManifest",
+      "expect": "valid",
+      "class": "equivalence",
+      "violations": [],
+      "reason": "The object form with network and filesystem read/write: what the Nimbus gateway requires."
+    },
+    {
+      "file": "manifest/valid-permissions-object-empty.json",
+      "shape": "ExtensionManifest",
+      "expect": "valid",
+      "class": "equivalence",
+      "violations": [],
+      "reason": "An empty object form: every member is optional, so it declares no network and no filesystem access."
+    },
+    {
+      "file": "manifest/valid-permissions-network-port.json",
+      "shape": "ExtensionManifest",
+      "expect": "valid",
+      "class": "equivalence",
+      "violations": [],
+      "reason": "A network entry may carry a :port suffix; 993 matches [1-9][0-9]{0,4} and is at most 65535."
+    },
+    {
+      "file": "manifest/valid-permissions-array-legacy.json",
+      "shape": "ExtensionManifest",
+      "expect": "valid",
+      "class": "equivalence",
+      "violations": [],
+      "reason": "The array form stays valid. It is deprecated, with removal at contract v2, but nothing that validated before stops validating."
+    },
+    {
+      "file": "manifest/valid-permissions-network-only.json",
+      "shape": "ExtensionManifest",
+      "expect": "valid",
+      "class": "equivalence",
+      "violations": [],
+      "reason": "The shape a generated REST connector emits: network without filesystem."
+    },
+    {
+      "file": "manifest/valid-permissions-network-empty.json",
+      "shape": "ExtensionManifest",
+      "expect": "valid",
+      "class": "equivalence",
+      "violations": [],
+      "reason": "An empty network list is valid: a connector that reaches no host."
+    },
+    {
+      "file": "manifest/invalid-permissions-unknown-key.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.key",
+          "path": "/permissions/bogus"
+        }
+      ],
+      "reason": "An object-form key other than network/filesystem is refused, attributed to the key's own pointer."
+    },
+    {
+      "file": "manifest/invalid-permissions-network-not-array.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.network",
+          "path": "/permissions/network"
+        }
+      ],
+      "reason": "network must be an array; the per-entry rule must not also fire."
+    },
+    {
+      "file": "manifest/invalid-permissions-network-wildcard.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.networkentry",
+          "path": "/permissions/network/0"
+        }
+      ],
+      "reason": "Wildcards are not hostnames; * is outside the label alphabet."
+    },
+    {
+      "file": "manifest/invalid-permissions-network-ip.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.networkentry",
+          "path": "/permissions/network/0"
+        }
+      ],
+      "reason": "IP literals are refused: an all-numeric dotted form is excluded even though it is lexically a valid label sequence."
+    },
+    {
+      "file": "manifest/invalid-permissions-network-port-zero.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.networkentry",
+          "path": "/permissions/network/0"
+        }
+      ],
+      "reason": "Port 0 is refused: the port matches [1-9][0-9]{0,4}."
+    },
+    {
+      "file": "manifest/invalid-permissions-network-port-leading-zero.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.networkentry",
+          "path": "/permissions/network/0"
+        }
+      ],
+      "reason": "A leading-zero port is refused."
+    },
+    {
+      "file": "manifest/invalid-permissions-network-port-range.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.networkentry",
+          "path": "/permissions/network/0"
+        }
+      ],
+      "reason": "A port above 65535 is refused although it matches the digit pattern."
+    },
+    {
+      "file": "manifest/invalid-permissions-network-host-too-long.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.networkentry",
+          "path": "/permissions/network/0"
+        }
+      ],
+      "reason": "The 253-character limit applies to the host part only: a 254-character host is refused even with a :port suffix,."
+    },
+    {
+      "file": "manifest/invalid-permissions-filesystem-not-object.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.filesystem",
+          "path": "/permissions/filesystem"
+        }
+      ],
+      "reason": "filesystem must be an object; supersedes the key, paths and path-entry rules."
+    },
+    {
+      "file": "manifest/invalid-permissions-filesystem-unknown-key.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.filesystemkey",
+          "path": "/permissions/filesystem/execute"
+        }
+      ],
+      "reason": "filesystem keys are read and write only."
+    },
+    {
+      "file": "manifest/invalid-permissions-path-not-array.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.paths",
+          "path": "/permissions/filesystem/read"
+        }
+      ],
+      "reason": "filesystem.read must be an array; the per-entry rule must not also fire."
+    },
+    {
+      "file": "manifest/invalid-permissions-path-empty.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.pathentry",
+          "path": "/permissions/filesystem/read/0"
+        }
+      ],
+      "reason": "A path entry must be non-empty."
+    },
+    {
+      "file": "manifest/invalid-permissions-path-dotdot.json",
+      "shape": "ExtensionManifest",
+      "expect": "invalid",
+      "class": "equivalence",
+      "violations": [
+        {
+          "rule": "manifest.permissions.pathentry",
+          "path": "/permissions/filesystem/read/0"
+        },
+        {
+          "rule": "manifest.permissions.pathentry",
+          "path": "/permissions/filesystem/write/0"
+        }
+      ],
+      "reason": "A .. segment is refused whether the separator is / or a backslash; two offending locations are two violations."
+    },
+    {
       "file": "item/valid-minimal.json",
       "shape": "NimbusItem",
       "expect": "valid",

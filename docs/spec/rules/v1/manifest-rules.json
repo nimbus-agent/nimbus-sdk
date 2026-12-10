@@ -53,15 +53,60 @@
     {
       "id": "manifest.permissions.type",
       "field": "permissions",
-      "requires": "an array",
+      "requires": "an object or an array",
       "parameterized": false,
-      "supersedes": ["manifest.permissions.entry"]
+      "supersedes": ["manifest.permissions.entry", "manifest.permissions.key", "manifest.permissions.network", "manifest.permissions.networkentry", "manifest.permissions.filesystem", "manifest.permissions.filesystemkey", "manifest.permissions.paths", "manifest.permissions.pathentry"]
     },
     {
       "id": "manifest.permissions.entry",
       "field": "permissions",
-      "requires": "every entry to be one of the listed values",
+      "requires": "every entry of the array form (deprecated; removed at contract v2) to be one of the listed values",
       "enum": ["read", "write", "delete"],
+      "parameterized": true
+    },
+    {
+      "id": "manifest.permissions.key",
+      "field": "permissions",
+      "requires": "every key of the object form to be network or filesystem",
+      "parameterized": true
+    },
+    {
+      "id": "manifest.permissions.network",
+      "field": "permissions",
+      "requires": "network, when present, to be an array",
+      "parameterized": false,
+      "supersedes": ["manifest.permissions.networkentry"]
+    },
+    {
+      "id": "manifest.permissions.networkentry",
+      "field": "permissions",
+      "requires": "every network entry to be an RFC 1123 hostname (labels of 1 to 63 ASCII letters, digits and inner hyphens; host at most 253 characters; not all-numeric), optionally followed by :port with port matching [1-9][0-9]{0,4} and at most 65535 — no wildcard, no IP literal, no trailing dot",
+      "parameterized": true
+    },
+    {
+      "id": "manifest.permissions.filesystem",
+      "field": "permissions",
+      "requires": "filesystem, when present, to be an object",
+      "parameterized": false,
+      "supersedes": ["manifest.permissions.filesystemkey", "manifest.permissions.paths", "manifest.permissions.pathentry"]
+    },
+    {
+      "id": "manifest.permissions.filesystemkey",
+      "field": "permissions",
+      "requires": "every key of filesystem to be read or write",
+      "parameterized": true
+    },
+    {
+      "id": "manifest.permissions.paths",
+      "field": "permissions",
+      "requires": "filesystem.read and filesystem.write, when present, to be arrays",
+      "parameterized": true,
+      "supersedes": ["manifest.permissions.pathentry"]
+    },
+    {
+      "id": "manifest.permissions.pathentry",
+      "field": "permissions",
+      "requires": "every filesystem path entry to be a non-empty string with no .. segment when split on / and the backslash",
       "parameterized": true
     },
     {

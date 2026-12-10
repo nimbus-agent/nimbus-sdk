@@ -59,8 +59,10 @@ export interface ExtensionManifest {
   /**
    * The contract majors this connector speaks — see `docs/spec/negotiation/v1/`.
    *
-   * Optional, and absence means `["1"]`. Not the same axis as `minNimbusVersion`, which is a
-   * floor on the gateway product. Becomes required at the next contract major.
+   * Optional, and absence means `["1"]` for evaluation — but a manifest that omits the field does
+   * not take part in the handshake (contract-version.md §4, RFC-0023). Not the same axis as
+   * `minNimbusVersion`, which is a floor on the gateway product. Becomes required at the next
+   * contract major.
    */
   contractVersions?: string[];
   minNimbusVersion: string;

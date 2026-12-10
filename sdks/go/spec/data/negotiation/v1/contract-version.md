@@ -91,6 +91,12 @@ for a version this document does not also name.
 - **Absence means `["1"]`.** This default is itself normative: there is no manifest the §6
   algorithm cannot evaluate, and no binding has to invent a behavior for the missing-field
   case.
+- **Absence also means no handshake.** A manifest that omits `contractVersions` does not take
+  part in the §5 handshake: a host **MUST NOT** send it a hello and **MUST NOT** expect one,
+  and a connector whose manifest omits the field **MUST NOT** write one. The `["1"]` default
+  names the declared set for any evaluation that needs one; it does not opt the connector in.
+  **Declaring the field opts in — including `["1"]`.** The distinction is recorded in
+  [RFC-0023](../../../rfcs/0023-absent-contract-versions-no-handshake.md).
 - **When present, it MUST be a non-empty array of unique strings, each matching the §3
   pattern.**
 - **Order is not significant.** `["1", "2"]` and `["2", "1"]` declare the same set; no
@@ -106,6 +112,9 @@ major. That commitment is recorded once, in
 where it could drift out of sync.
 
 ## 5. The handshake
+
+This section applies only to a connector whose manifest declares `contractVersions`; a manifest
+that omits it does not handshake (§4).
 
 Both peers announce **unprompted** — neither waits to be asked first.
 [`framing.md`](../../wire/v1/framing.md) §2 defines a stream as one direction, so this rule is
@@ -236,6 +245,9 @@ The length-then-characters rule needs neither a numeric type nor a length limit,
 same few lines in every language.
 
 ## 7. Refusal
+
+Only a connector whose manifest declares `contractVersions` can be refused, because only it
+handshakes (§4). A manifest that omits the field is never refused here.
 
 The handshake is refused when any of the following holds:
 

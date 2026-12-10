@@ -33,6 +33,7 @@ widening the contract.
 | [0020](./0020-manifest-signing.md) | Manifest signing as a specified, three-language contract | accepted | this document (Shipment S0 of 6) |
 | [0021](./0021-mcp-server-layer.md) | An MCP server layer that serves two protocol eras, in TypeScript only | accepted | this document, the normative spec, the `mcp-server` corpus and `@nimbus-dev/sdk/mcp-server` |
 | [0022](./0022-desktop-distribution-channel.md) | A `desktop` distribution channel, read from a `nimbus-channel` marker | accepted | this document, the normative spec §6, the `distribution-channel` corpus and its three bindings |
+| [0023](./0023-absent-contract-versions-no-handshake.md) | An absent `contractVersions` means the connector does not handshake | accepted | this document and the normative spec |
 | [0024](./0024-object-form-permissions.md) | Object-form `permissions` in the manifest, alongside the deprecated array | accepted | this document, the rule registry, the manifest JSON Schema and the `manifest` corpus |
 
 ## Statuses

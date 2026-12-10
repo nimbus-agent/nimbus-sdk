@@ -3,7 +3,7 @@
 - **Status:** accepted
 - **Opened:** 2026-12-10
 - **Landed:** 2026-12-10, this document and the normative spec
-- **Affects:** `docs/spec/negotiation/v1/contract-version.md` §4 (new rule), §5 and §7 (cross-references), `docs/modules/contract-version.md`, `docs/modules/types.md`, the `ExtensionManifest.contractVersions` JSDoc in `sdks/typescript/src/types.ts`, and the JSDoc / docstrings of `NimbusExtensionServer.handshake()`, `performHandshake` and `manifestContractVersions` in the three bindings
+- **Affects:** `docs/spec/negotiation/v1/contract-version.md` §4 (new rule), §5 and §7 (cross-references), `docs/modules/contract-version.md`, `docs/modules/types.md`, `docs/modules/server.md`, the `ExtensionManifest.contractVersions` JSDoc in `sdks/typescript/src/types.ts`, and the JSDoc / docstrings of `NimbusExtensionServer.handshake()`, `performHandshake` and `manifestContractVersions` in the three bindings
 - **Pillars:** 1 (the contract), 2 (polyglot SDKs)
 - **Builds on:** [RFC-0005](./0005-contract-version-negotiation.md), which made `contractVersions` optional with an absence default, and [RFC-0006](./0006-empty-vs-invalid-negotiation.md), which pinned the algorithm's validation order
 

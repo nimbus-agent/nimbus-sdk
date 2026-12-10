@@ -347,6 +347,14 @@
       "reason": "An empty object form: every member is optional, so it declares no network and no filesystem access."
     },
     {
+      "file": "manifest/valid-permissions-object-all-empty.json",
+      "shape": "ExtensionManifest",
+      "expect": "valid",
+      "class": "equivalence",
+      "violations": [],
+      "reason": "Every member present and every list empty: the full object form, declaring no access. An empty list is a valid member, not a missing one."
+    },
+    {
       "file": "manifest/valid-permissions-network-port.json",
       "shape": "ExtensionManifest",
       "expect": "valid",

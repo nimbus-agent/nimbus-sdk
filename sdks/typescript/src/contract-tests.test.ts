@@ -543,6 +543,32 @@ describe("validateManifest — object-form permissions (RFC-0024)", () => {
       { rule: "manifest.permissions.filesystemkey", path: "/permissions/filesystem/execute" },
     ]);
   });
+
+  // validateManifest never throws. An entry whose toString is not callable makes String()
+  // throw, and parsed JSON can carry one: {"toString": null} is a plain object.
+  test("reports an entry String() cannot convert, rather than throwing", () => {
+    const hostile = JSON.parse('{"toString":null}') as unknown;
+    expect(perms({ network: [hostile], filesystem: { read: [hostile] } })).toEqual([
+      { rule: "manifest.permissions.networkentry", path: "/permissions/network/0" },
+      { rule: "manifest.permissions.pathentry", path: "/permissions/filesystem/read/0" },
+    ]);
+    expect(perms([hostile])).toEqual([
+      { rule: "manifest.permissions.entry", path: "/permissions/0" },
+    ]);
+    const cv = validateManifest({ ...base(), contractVersions: [hostile] });
+    expect(cv.map((v) => v.path)).toEqual(["/contractVersions/0"]);
+    expect(cv[0]?.message).toBe("invalid manifest.contractVersions entry: an object");
+  });
+
+  // Spreading one violation per entry into push() passes every one as an argument, and the
+  // engine's argument limit is far below what a parsed list can hold: Node throws RangeError
+  // near 150,000, Bun near 1,000,000. Sized to fail on Bun; network reaches validateManifest's
+  // own append, filesystem.read the pathentry rule's too.
+  test("reports every entry of a very long list, rather than throwing", () => {
+    const many = Array.from({ length: 1_000_000 }, () => "");
+    expect(perms({ network: many })).toHaveLength(1_000_000);
+    expect(perms({ filesystem: { read: many } })).toHaveLength(1_000_000);
+  });
 });
 
 describe("the rule table", () => {

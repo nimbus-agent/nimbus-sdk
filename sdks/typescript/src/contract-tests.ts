@@ -41,6 +41,31 @@ function isNonBlankString(v: unknown): v is string {
 }
 
 /**
+ * An invalid entry, spelled for a violation message, without throwing.
+ *
+ * Not `String(entry)`: parsed JSON can hand over `{"toString": null}`, a plain object whose
+ * conversion throws, and `validateManifest` promises never to. Objects are named by kind — their
+ * contents are the manifest's, already reachable through the violation's `path`.
+ */
+function describeEntry(entry: unknown): string {
+  if (typeof entry === "object" && entry !== null) {
+    return Array.isArray(entry) ? "an array" : "an object";
+  }
+  return typeof entry === "function" ? "a function" : String(entry);
+}
+
+/**
+ * Append without spreading. `push(...items)` passes every item as an argument, and one violation
+ * per entry of a parsed list can exceed the engine's argument limit (near 150,000 on Node), which
+ * would turn a report into a RangeError.
+ */
+function appendAll<T>(target: T[], items: readonly T[]): void {
+  for (const item of items) {
+    target.push(item);
+  }
+}
+
+/**
  * Trim the blank set from both ends, in one linear scan per end.
  *
  * Spelled as a scan rather than the obvious `/^BLANK+|BLANK+$/g` replace because that
@@ -145,7 +170,7 @@ function arrayEntryRule(field: string, allowed: ReadonlySet<string>): ManifestRu
         violations.push({
           rule,
           path: `/${field}/${i}`,
-          message: `invalid manifest.${field} entry: ${String(entry)}`,
+          message: `invalid manifest.${field} entry: ${describeEntry(entry)}`,
         });
       }
       return violations;
@@ -231,7 +256,7 @@ function entryViolations(
       violations.push({
         rule,
         path: `${base}/${i}`,
-        message: `invalid ${label}: ${String(entry)}`,
+        message: `invalid ${label}: ${describeEntry(entry)}`,
       });
     }
   }
@@ -399,8 +424,9 @@ const PERMISSIONS_PATH_ENTRY: ManifestRule = {
     for (const key of PATH_LISTS) {
       const list = value[key];
       if (Array.isArray(list)) {
-        violations.push(
-          ...entryViolations(
+        appendAll(
+          violations,
+          entryViolations(
             "manifest.permissions.pathentry",
             list,
             `/permissions/filesystem/${key}`,
@@ -517,7 +543,7 @@ const CONTRACT_VERSIONS_ENTRY: ManifestRule = {
         violations.push({
           rule: "manifest.contractVersions.entry",
           path: `/contractVersions/${i}`,
-          message: `invalid manifest.contractVersions entry: ${String(entry)}`,
+          message: `invalid manifest.contractVersions entry: ${describeEntry(entry)}`,
         });
         continue;
       }
@@ -575,7 +601,7 @@ export function validateManifest(manifest: unknown): ManifestViolation[] {
     typeof manifest === "object" && manifest !== null ? (manifest as Record<string, unknown>) : {};
   const violations: ManifestViolation[] = [];
   for (const rule of MANIFEST_RULES) {
-    violations.push(...rule.check(record));
+    appendAll(violations, rule.check(record));
   }
   return violations;
 }

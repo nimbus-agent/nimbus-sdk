@@ -95,8 +95,7 @@ whatever this class happens to do.
   an absent field declares — `["1"]`, frozen for as long as v1-era manifests exist. That is a
   different question from `CONTRACT_VERSIONS`, which is the set this SDK currently speaks and
   which grows with every new major. If `handshake` is called on a silent manifest anyway, it
-  announces the former rather than the latter, because §7's second refusal cause obliges a
-  connector's hello to equal its own declaration: deferring to the latter would, the day a
+  announces the former rather than the latter. Deferring to the latter would, the day a
   second major ships, have every manifest written before the field existed announce a
   version it never promised. That fallback is a guard, not an invitation.
 - **Deliberately not part of `start()`.** `start()` is called with no arguments in the

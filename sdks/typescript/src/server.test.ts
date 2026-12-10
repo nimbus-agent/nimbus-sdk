@@ -179,8 +179,8 @@ describe("NimbusExtensionServer.handshake", () => {
     // discriminate now, and becomes discriminating the moment CONTRACT_VERSIONS grows —
     // which is the only moment the bug it guards can appear. §4 freezes what a silent
     // manifest declares at ["1"] for as long as v1-era manifests exist; announcing what this
-    // SDK happens to speak instead would claim a version the manifest never promised, which
-    // §7's second refusal cause calls a declaration-mismatch.
+    // SDK happens to speak instead would claim a version the manifest never promised. (A
+    // silent manifest must not handshake at all, per §4 / RFC-0023; this pins the guard.)
     const io = recordingIo();
     const server = new NimbusExtensionServer({ manifest });
     expect(manifest.contractVersions).toBeUndefined();

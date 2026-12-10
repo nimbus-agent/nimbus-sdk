@@ -3,7 +3,7 @@
 - **Status:** accepted
 - **Opened:** 2026-12-10
 - **Landed:** pending
-- **Affects:** `docs/spec/rules/v1/manifest-rules.json` and its README, `docs/spec/schemas/v1/extension-manifest.schema.json`, the `manifest` conformance corpus and its `index.schema.json`, and the TypeScript `validateManifest` / `runContractTests`
+- **Affects:** `docs/spec/rules/v1/manifest-rules.json` and its README, `docs/spec/schemas/v1/extension-manifest.schema.json`, the `manifest` conformance corpus and its `index.schema.json`, the TypeScript `validateManifest` / `runContractTests`, a `//` comment on `ExtensionManifest.permissions` in `sdks/typescript/src/types.ts` (the type itself is unchanged), `docs/DEPRECATION-POLICY.md`, and the two `tools/create-connector` templates — the Python one's manifest moves to `{"network": []}`, the TypeScript one keeps its array and gains a comment
 - **Pillars:** 1 (the contract), 2 (polyglot SDKs)
 - **Builds on:** [RFC-0002](./0002-manifest-rule-registry.md), which published the rule registry this RFC extends
 

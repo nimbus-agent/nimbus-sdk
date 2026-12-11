@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.1](https://github.com/nimbus-agent/nimbus-sdk/compare/python-v0.24.0...python-v0.24.1) (2026-12-11)
+
+
+### Documentation
+
+* an absent contractVersions means the connector does not handshake (RFC-0023) ([#306](https://github.com/nimbus-agent/nimbus-sdk/issues/306)) ([659dbf7](https://github.com/nimbus-agent/nimbus-sdk/commit/659dbf71f93bc8900abe9af6a852a5186f626f77))
+
 ## [0.24.0](https://github.com/nimbus-agent/nimbus-sdk/compare/python-v0.23.0...python-v0.24.0) (2026-12-06)
 
 

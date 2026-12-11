@@ -182,15 +182,23 @@ function arrayEntryRule(field: string, allowed: ReadonlySet<string>): ManifestRu
  * Object-form `permissions` (RFC-0024). These three patterns are the JSON Schema's, character
  * for character — `docs/spec/schemas/v1/extension-manifest.schema.json` is the source of truth
  * and `scripts/schema-guard.test.ts` holds the two to the same verdict on every corpus case.
- * ASCII `[0-9]` only: `\d` would match other scripts' digits in some engines.
+ * `\d` in a JavaScript RegExp is ASCII `[0-9]` only (it is the `\p{Nd}` forms that widen), so it
+ * is the same set the schema's `[0-9]` names.
  *
  * The 253-character limit is on the HOST part only (the lookahead stops at the first `:`), so a
  * 253-character host with a `:993` suffix is valid. The all-numeric exclusion is on the whole
  * entry, which is what refuses an IPv4 literal that is lexically a valid label sequence.
  */
-const NETWORK_ENTRY =
-  /^(?=[^:]{1,253}(?::|$))[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(:(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3}))?$/;
-const NETWORK_ALL_NUMERIC = /^[0-9]+(\.[0-9]+)*(:[0-9]*)?$/;
+// The pattern is assembled from named parts so each stays readable; the assembled pattern accepts
+// exactly what the JSON Schema's single literal accepts, which `contract-tests.test.ts` pins against the
+// original single-literal form on a corpus plus a generated sweep.
+const HOST_LABEL = `[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?`;
+const HOST_LENGTH_LOOKAHEAD = `(?=[^:]{1,253}(?::|$))`;
+const PORT_SUFFIX = String.raw`(?::(?:6553[0-5]|655[0-2]\d|65[0-4]\d{2}|6[0-4]\d{3}|[1-5]\d{4}|[1-9]\d{0,3}))?`;
+const NETWORK_ENTRY = new RegExp(
+  `^${HOST_LENGTH_LOOKAHEAD}${HOST_LABEL}(?:\\.${HOST_LABEL})*${PORT_SUFFIX}$`,
+);
+const NETWORK_ALL_NUMERIC = /^\d+(\.\d+)*(:\d*)?$/;
 const PATH_ENTRY = /^(?!(?:[^/\\]*[/\\])*\.\.(?:[/\\]|$))[\s\S]+$/;
 
 const PERMISSION_KEYS: ReadonlySet<string> = new Set(["network", "filesystem"]);

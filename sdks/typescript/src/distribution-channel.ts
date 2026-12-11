@@ -99,7 +99,7 @@ function defaultReadFile(p: string): string | null {
 }
 
 /** U+FEFF, written as a named constant so the invisible character never sits in source. */
-const BOM = String.fromCharCode(0xfeff);
+const BOM = String.fromCodePoint(0xfeff);
 
 function readMarker(
   file: string,
@@ -144,7 +144,7 @@ function dirName(p: string, win: boolean): string {
 }
 
 function joinPath(dir: string, name: string, win: boolean): string {
-  if (isSep(dir[dir.length - 1], win)) return dir + name;
+  if (isSep(dir.at(-1), win)) return dir + name;
   return dir + (win ? "\\" : "/") + name;
 }
 

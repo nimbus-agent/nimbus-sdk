@@ -317,6 +317,27 @@ See [roadmap Phase 3](./ROADMAP.md#phase-3--scale-languages--batteries).
   ([googleapis/release-please#2712](https://github.com/googleapis/release-please/issues/2712),
   open). `sdks/typescript/scripts/release-config-guard.test.ts` pins the key and carries
   the full reasoning.
+- **A release tagged but not published.** A run's release-please step acts on every
+  release PR merged by the time it executes, not only on the push that started the run.
+  Merge release PR B while the run for A is still in flight (by hand, or by
+  `Release Drain` landing two PRs close together) and A's run can cut B's tag and GitHub
+  release while its publish job builds A's commit, where B's version has not been bumped.
+  The version preflight refuses that, correctly; B's own run then finds the tag already
+  cut and publishes nothing. Observed 2026-12-11 with create-connector 0.4.0.
+
+  The publish jobs deliberately build `github.sha` rather than the released commit: npm
+  provenance and PyPI attestations name the commit the run was triggered on, so building
+  any other commit would attest a source the artifact was not built from. To recover, once
+  nothing more is merging:
+
+  1. `gh release delete <tag> --cleanup-tag --yes` (only while the version is not on the
+     registry; a published version is final).
+  2. On B's merged release PR, swap the `autorelease: tagged` label for
+     `autorelease: pending`.
+  3. `gh workflow run release.yml --ref main`. Its release-please step re-cuts the tag and
+     its publish job builds `main`'s head, which carries B's version.
+
+  To avoid it, merge release PRs one at a time and let each `Release` run finish first.
 - **The npm publish machinery is factored into two composite actions**, not a reusable
   workflow: [`npm-publish-preflight`](../.github/actions/npm-publish-preflight/action.yml)
   asserts (before `npm publish` runs) that an OIDC token is present, that npm meets the

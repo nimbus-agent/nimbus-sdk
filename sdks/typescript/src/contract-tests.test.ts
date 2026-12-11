@@ -495,6 +495,57 @@ describe("validateManifest — object-form permissions (RFC-0024)", () => {
     expect(perms({ network: ["a.com:65535", "a1.2b"] })).toEqual([]);
   });
 
+  // The pattern is assembled from named parts. This holds it to the single-literal form it
+  // replaced (the JSON Schema's own text, with `[0-9]`), entry by entry: a corpus of edge cases
+  // plus every string up to length 5 over an alphabet that exercises each branch.
+  test("assembled network pattern gives the same verdict as the original literal", () => {
+    const original =
+      /^(?=[^:]{1,253}(?::|$))[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(:(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3}))?$/;
+    const originalNumeric = /^[0-9]+(\.[0-9]+)*(:[0-9]*)?$/;
+    const accepted = (entry: string): boolean => perms({ network: [entry] }).length === 0;
+    const reference = (entry: string): boolean =>
+      original.test(entry) && !originalNumeric.test(entry);
+    const corpus = [
+      "a",
+      "a.b",
+      "-a",
+      "a-",
+      "a-b.c-d",
+      "a..b",
+      ".a",
+      "a:",
+      "a:0",
+      "a:1",
+      "a:65535",
+      "a:65536",
+      "a:99999",
+      "a:6553",
+      "a:655350",
+      "a:1:2",
+      "1.2.3.4",
+      "1a.2",
+      "a\n",
+      "a.com\n:80",
+      "٣.com",
+      "a.٣",
+      "a.com:٣",
+      `${"a".repeat(63)}`,
+      `${"a".repeat(64)}`,
+      `a${"-".repeat(61)}a`,
+      `a${"-".repeat(62)}a`,
+    ];
+    for (const entry of corpus) expect([entry, accepted(entry)]).toEqual([entry, reference(entry)]);
+    const alphabet = ["a", "Z", "0", "5", "-", ".", ":", "6", "\n"];
+    let frontier = [""];
+    for (let len = 1; len <= 5; len++) {
+      frontier = frontier.flatMap((prefix) => alphabet.map((c) => prefix + c));
+      for (const entry of frontier) {
+        if (accepted(entry) !== reference(entry))
+          throw new Error(`verdicts differ on ${JSON.stringify(entry)}`);
+      }
+    }
+  });
+
   test("applies the 253-character limit to the host part only", () => {
     const host = (n: number) => `${"a".repeat(63)}.`.repeat(3) + "a".repeat(n - 192);
     expect(host(253)).toHaveLength(253);

@@ -87,6 +87,7 @@ runs:
           rm -f "$node_stderr"
           if [ "$declared" != "$EXPECTED_VERSION" ]; then
             echo "::error::package.json declares $declared but release-please released $EXPECTED_VERSION."
+            echo "::error::If that release PR merged while this run was in flight, see docs/RELEASING.md, 'A release tagged but not published'."
             exit 1
           fi
           echo "preflight ok: OIDC token present, npm $have >= $need, version $declared"

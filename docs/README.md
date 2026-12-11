@@ -57,9 +57,9 @@ The org ships a **second** scaffolder,
 two do different jobs: this one templates a greenfield project you then write by hand, and is
 the only one that emits Python; that one turns a small JSON spec into a connector in the shape
 the first-party Nimbus connectors already share, and is the one to reach for when wrapping a
-REST API. Converging them is the stated direction, gated on
-[four preconditions](https://github.com/nimbus-agent/create-nimbus-connector/blob/main/docs/CONSOLIDATION.md)
-— neither is deprecated.
+REST API. Both ship, each for its own job: converging them into one was considered and
+[settled as this division of labour](https://github.com/nimbus-agent/create-nimbus-connector/blob/main/docs/CONSOLIDATION.md)
+on 2026-12-11 — neither is deprecated.
 
 ### Supported versions
 

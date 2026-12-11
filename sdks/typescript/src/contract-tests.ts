@@ -196,7 +196,7 @@ const HOST_LABEL = `[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?`;
 const HOST_LENGTH_LOOKAHEAD = `(?=[^:]{1,253}(?::|$))`;
 const PORT_SUFFIX = String.raw`(?::(?:6553[0-5]|655[0-2]\d|65[0-4]\d{2}|6[0-4]\d{3}|[1-5]\d{4}|[1-9]\d{0,3}))?`;
 const NETWORK_ENTRY = new RegExp(
-  `^${HOST_LENGTH_LOOKAHEAD}${HOST_LABEL}(?:\\.${HOST_LABEL})*${PORT_SUFFIX}$`,
+  String.raw`^${HOST_LENGTH_LOOKAHEAD}${HOST_LABEL}(?:\.${HOST_LABEL})*${PORT_SUFFIX}$`,
 );
 const NETWORK_ALL_NUMERIC = /^\d+(\.\d+)*(:\d*)?$/;
 const PATH_ENTRY = /^(?!(?:[^/\\]*[/\\])*\.\.(?:[/\\]|$))[\s\S]+$/;

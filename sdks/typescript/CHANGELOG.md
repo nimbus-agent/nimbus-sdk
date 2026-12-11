@@ -1,5 +1,12 @@
 # @nimbus-dev/sdk — Changelog
 
+## [3.1.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v3.0.0...typescript-v3.1.0) (2026-12-10)
+
+
+### Features
+
+* manifests may declare permissions as a { network, filesystem } object (RFC-0024) ([#307](https://github.com/nimbus-agent/nimbus-sdk/issues/307)) ([d06e4b8](https://github.com/nimbus-agent/nimbus-sdk/commit/d06e4b8773a7451d59af94470a83ccf0e600d035))
+
 ## [3.0.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v2.3.0...typescript-v3.0.0) (2026-12-06)
 
 

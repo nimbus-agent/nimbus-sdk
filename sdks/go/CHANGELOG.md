@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/nimbus-agent/nimbus-sdk/compare/sdks/go/v0.25.0...sdks/go/v0.26.0) (2026-12-11)
+
+
+### Features
+
+* manifests may declare permissions as a { network, filesystem } object (RFC-0024) ([#307](https://github.com/nimbus-agent/nimbus-sdk/issues/307)) ([d06e4b8](https://github.com/nimbus-agent/nimbus-sdk/commit/d06e4b8773a7451d59af94470a83ccf0e600d035))
+
 ## [0.25.0](https://github.com/nimbus-agent/nimbus-sdk/compare/sdks/go/v0.24.0...sdks/go/v0.25.0) (2026-12-06)
 
 

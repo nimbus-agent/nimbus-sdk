@@ -3,14 +3,16 @@
 
 # `agents`
 
-The wire shapes of twelve of Nimbus's built-in read-only agents — their names, their brief
-types, the runtime guards that recognize a brief, and the factory those guards are built
-from.
+The wire shapes of eighteen of Nimbus's built-in agents — their names, their brief types,
+the runtime guards that recognize a brief, and the factory those guards are built from.
 
-**Twelve is this package's coverage, not Nimbus's roster.** The gateway also serves
-`premortem` and `negotiate` over `agents.*`; neither has a brief type or a guard here, so
-`AGENT_NAMES` is not a list of what Nimbus can do and a picker or router built from it would
-silently omit those two. See `AGENT_NAMES`' own doc comment for why the lag is deliberate.
+**Eighteen is this package's coverage, not Nimbus's roster.** As of gateway 12.7.4 it is
+every agent that emits a brief over `agents.*`; the one `agents.*` method left out is
+`whyPeek`, which answers with a `WhyPeek` rather than a brief. But the gateway adds agents
+on its own clock, and a name joins `AGENT_NAMES` only once its brief type, guard and fixture
+exist here, so `AGENT_NAMES` is not a list of what Nimbus can do and a picker or router built
+from it will silently omit the next one. See `AGENT_NAMES`' own doc comment for why the lag is
+deliberate.
 
 ## When you reach for it
 
@@ -28,7 +30,7 @@ shape of your own.
 - **An agent's name is not its brief's `kind`.** The `conflicts` agent emits
   `kind: "conflict"` (singular). `AGENT_KIND` maps one to the other; deriving one from the
   other by string manipulation rejects every valid conflicts brief.
-- **The twelve shipped guards are strict.** All of them pass `requireQuery: true`, matching
+- **The eighteen shipped guards are strict.** All of them pass `requireQuery: true`, matching
   the gateway that emits the briefs and therefore defines the wire. `requireQuery` defaults
   to `false` in the factory, so a guard of your own is laxer than the shipped ones unless
   you opt in.
@@ -50,8 +52,13 @@ shape of your own.
 - **Pure.** Guards are total functions over `unknown`; they never throw and never read
   ambient state — see the
   [inclusion policy](../INCLUSION-POLICY.md#2-pure--hidden-ambient-state-is-forbidden-substitutable-effects-are-seamed).
-- **Read-only.** These briefs describe findings. Nothing here mutates anything, so nothing
-  here goes through the human-in-the-loop gate.
+- **The types are inert; one agent is not.** These briefs describe findings, and nothing in
+  this module mutates anything or goes through the human-in-the-loop gate. Seventeen of the
+  agents behind them are pure reads, but building a `premortem` brief writes on the gateway:
+  a paused `watcher` row and a tombstone per proposed watcher, and a `repropose` request
+  deletes the epic's tombstones first. `PremortemBrief`'s JSDoc says so. Membership in
+  `AGENT_NAMES` is decided by the brief-type/guard/fixture rule, not by purity, so a consumer
+  that requests a `premortem` brief should tell its user it writes.
 
 ## Example
 
@@ -128,23 +135,40 @@ Signatures live in [`api-surface.md`](../api-surface.md) — the generated snaps
 published contract. They are not repeated here, so there is only ever one copy to keep
 correct. The five claimed modules divide up as follows.
 
-- **`agents/agent-names`** — `AGENT_NAMES` (the twelve names, `as const`), the `AgentName`
+- **`agents/agent-names`** — `AGENT_NAMES` (the eighteen names, `as const`), the `AgentName`
   union derived from it, and `AGENT_KIND` mapping each name to its brief's discriminant.
 - **`agents/brief-types`** — the leaf shapes the gateway's analysis produces:
   `AgentBriefBase`, `Evidence`, `GapNote`/`GapCategory`, `ExpertFinding`, `ImpactFinding`,
   `CatchupItem`/`CatchupSection`, `ConflictType`, `JanitorPeerTouch`,
-  `PreflightDownstream`, `WhyFinding`/`WhyLane`/`WhySubject`/`WhyChangeSubject`, and — for
-  the three newest briefs — `GlossaryEntry`/`GlossaryMatchedVia`/`GlossaryDefinitionSource`/
+  `PreflightDownstream`, `WhyFinding`/`WhyLane`/`WhySubject`/`WhyChangeSubject`, then
+  `GlossaryEntry`/`GlossaryMatchedVia`/`GlossaryDefinitionSource`/
   `GlossarySourceRef` for `glossary`; `DecisionsEntry`/`DecisionEvidence`/
   `DecisionsExplainTerm`/`EvidenceKind`/`ExtractionSource`/`ServiceMatchRoute` for
-  `decisions`; `OwnershipOwner`/`OwnershipCoverage`/`OwnershipTargetView` for `ownership`;
-  and `SynthesisProvenance`/`SynthesisDiscardReason`/`NimbusPersonaToml`/`PersonaTone`/
+  `decisions`; `OwnershipOwner`/`OwnershipCoverage`/`OwnershipTargetView`/
+  `OwnershipServiceAnswer`/`OwnershipCodeownersAnswer` for `ownership`;
+  `ChangelogRow`/`ChangelogCounts` for `changelog`; `StandupRow`/`StandupTimeBasis`/
+  `StandupCounts`/`StandupIdentity`/`SelfPersonSource` for `standup`; `OncallIncident`/
+  `OncallOtherIncident`/`OncallSyncFreshness`/`OncallDeployment`/`OncallChange`/
+  `OncallCiRun`/`OncallMessage`/`OncallPriorIncident`/`OncallCounts`/`OncallSelection`/
+  `OncallServiceBinding`/`OncallNowShift`/`OncallOnCallNow` for `oncall`;
+  `ExcellenceService`/`ExcellenceLane`/`ExcellenceChangeRow`/`ExcellenceDoraMetricRow`/
+  `ExcellenceDoraServiceRow`/`ExcellenceFlagsSummary`/`ExcellenceIncidentRow`/
+  `CatalogSourced`/`CatalogServiceSource` (shared with `ownership`) for `excellence`;
+  `NegotiateSubject`/`NegotiateCoverage`/`NegotiateEvidence`/`NegotiateEvidenceRef`/`NegotiateAgentActions`/
+  `NegotiateAuthoredPrs`/`NegotiateReviewedPrs`/`NegotiateIncidents`/`NegotiateTickets`/
+  `NegotiateOwnership`/`NegotiateDecisions`/`NegotiateWriting` for `negotiate`;
+  `PremortemEpicView`/`PremortemCohortCandidate`/`PremortemCohortResult`/`PremortemRisk`/
+  `PremortemRiskKind`/`PremortemTheme`/`PremortemWatcherProposal`/
+  `PremortemProposalRiskKind` for `premortem` (the gateway's generic names — `Lane`, `Risk`,
+  `CohortResult` and the like — take their agent's prefix here, and the catalog's `Sourced` a
+  `Catalog` one, because this package exports one flat namespace); and
+  `SynthesisProvenance`/`SynthesisDiscardReason`/`NimbusPersonaToml`/`PersonaTone`/
   `PersonaVoice`, published for wire parity with the gateway's synthesis step even though no
   composite here embeds them yet.
   `WhySubject` and `WhyChangeSubject` are alternatives, not variants: a `why` brief
   asked about a `ref` resolves the first, one asked about a `prUrl` carries the
   second with `subject` left null.
-- **`agents/brief-composites`** — the twelve briefs themselves, the `AgentBrief` union, and
+- **`agents/brief-composites`** — the eighteen briefs themselves, the `AgentBrief` union, and
   the `BriefFor<A>` lookup that maps an `AgentName` to its brief type. It also holds the
   finding shapes that only appear inside a composite — `ConflictFinding`, `GhostFinding`,
   `HuddleContribution`, `FederatedItemLite`, `ExpertiseRank` — so "leaf shapes live in
@@ -155,6 +179,6 @@ correct. The five claimed modules divide up as follows.
   `agents.whyPeek` result, deliberately outside the `AgentBrief` union because it carries no
   `AgentBriefBase` fields and no gap notes. `BriefReadyPayload<B>` is the envelope a completed
   brief arrives in.
-- **`agents/brief-guards`** — the twelve `is*Brief` guards and `BRIEF_GUARDS`, which indexes
+- **`agents/brief-guards`** — the eighteen `is*Brief` guards and `BRIEF_GUARDS`, which indexes
   them by `AgentName` so you can dispatch without a switch.
-- **`agents/guard-factory`** — `createBriefGuard`, which all twelve are built from.
+- **`agents/guard-factory`** — `createBriefGuard`, which all eighteen are built from.

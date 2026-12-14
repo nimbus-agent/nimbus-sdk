@@ -7,7 +7,7 @@ describe("agent names", () => {
   // because this package cannot import the gateway to ask. Its old name — "all nine agents
   // are listed" — claimed the second thing while doing the first, and stayed green across
   // the five agent additions that made the claim false.
-  test("the modelled subset is exactly these twelve", () => {
+  test("the modelled subset is exactly these eighteen", () => {
     expect([...AGENT_NAMES]).toEqual([
       "expert",
       "impact",
@@ -21,6 +21,12 @@ describe("agent names", () => {
       "glossary",
       "decisions",
       "ownership",
+      "changelog",
+      "standup",
+      "oncall",
+      "excellence",
+      "negotiate",
+      "premortem",
     ]);
   });
 

@@ -178,7 +178,7 @@ export type WhyChangeSubject = {
 export type GlossaryMatchedVia = "exact" | "synonym" | null;
 
 /** Where a term's definition came from. `null` when it has none yet. */
-export type GlossaryDefinitionSource = "llm" | "snippet" | "manual";
+export type GlossaryDefinitionSource = "llm" | "snippet" | "manual" | "agent";
 
 export type GlossarySourceRef = {
   itemId: string;
@@ -211,7 +211,7 @@ export type GlossaryEntry = {
 export type EvidenceKind = "source" | "pr" | "commit" | "migration" | "iac" | "adr";
 
 /** How the decision was extracted from its source. */
-export type ExtractionSource = "llm" | "snippet";
+export type ExtractionSource = "llm" | "snippet" | "agent";
 
 /** Which `--service` route matched, when a service filter applied. */
 export type ServiceMatchRoute = "repo" | "ticket-key";
@@ -293,6 +293,37 @@ export type OwnershipTargetView = {
   truncated: boolean | null;
 };
 
+/**
+ * The service a path's root (or the requested service) rolls up to. Gateway:
+ * `servicecatalog/file-owner-lookup.ts` (`ServiceAnswer`).
+ *
+ * Either one service with its owners, or several ids when the root's repository is bound to
+ * more than one — the gateway never picks the first. `owners` is optional because a gateway
+ * from before the CODEOWNERS answer (Nimbus #2270) sent `{ id }` alone.
+ */
+export type OwnershipServiceAnswer =
+  | { id: string; owners?: CatalogSourced<string>[] }
+  | { ambiguous: string[] };
+
+/**
+ * A path's CODEOWNERS answer. Gateway: `servicecatalog/file-owner-lookup.ts`
+ * (`CodeownersAnswer`). Only `found` names owners; every other status says why there are none,
+ * and none of them means "unowned" except `no_match`.
+ */
+export type OwnershipCodeownersAnswer =
+  | {
+      status: "found";
+      owners: string[];
+      file: string;
+      /** The deciding rule's line. */
+      line: number;
+      /** Every contributing section's rule line, in section order (one entry for GitHub). */
+      lines: number[];
+    }
+  | { status: "no_match"; file: string }
+  | { status: "fetch_failed"; detail: string }
+  | { status: "no_file" | "not_fetched" | "not_bound" | "unsupported_provider" | "no_repo" };
+
 export type PersonaTone = "neutral" | "terse" | "formal" | "casual" | "verbose";
 export type PersonaVoice = "neutral" | "opinionated" | "collective";
 
@@ -305,7 +336,9 @@ export type SynthesisDiscardReason =
   | "contract_violation"
   | "egress_append_failed"
   | "provider_error"
-  | "empty_result";
+  | "empty_result"
+  | "unchanged"
+  | "no_lead";
 
 /**
  * Why a synthesized rewrite was — or was not — used.
@@ -317,7 +350,11 @@ export type SynthesisDiscardReason =
 export type SynthesisProvenance =
   | {
       attempted: false;
-      reason: "disabled" | "no_eligible_provider" | "reserved_extraction_failed";
+      reason:
+        | "disabled"
+        | "no_eligible_provider"
+        | "reserved_extraction_failed"
+        | "nothing_to_rewrite";
     }
   | { attempted: true; used: true; model: string; remote: boolean; persona?: NimbusPersonaToml }
   | {
@@ -328,3 +365,515 @@ export type SynthesisProvenance =
       detail?: string;
       persona?: NimbusPersonaToml;
     };
+
+// --- changelog -------------------------------------------------------------
+// Gateway: `agents/_lib/changelog-types.ts`, `agents/changelog-queries.ts`.
+
+/** One changelog entry, with where its timestamp came from. */
+export type ChangelogRow = {
+  id: string;
+  service: string;
+  title: string;
+  url: string | null;
+  atMs: number;
+  /** `event` = a dedicated event field; `index` = `item.modified_at`, which can be misplaced. */
+  timeSource: "event" | "index";
+};
+
+/**
+ * How many entries the WINDOW held, per category — complete, never the number listed.
+ *
+ * The lists on `ChangelogBrief` are capped; these counts are not, so a category's truncation
+ * is `counts.mergedPrs - mergedPrs.length`. Do not read a count as "shown".
+ */
+export type ChangelogCounts = {
+  mergedPrs: number;
+  deployments: number;
+  incidentsOpened: number;
+  incidentsResolved: number;
+};
+
+// --- standup ---------------------------------------------------------------
+// Gateway: `agents/_lib/standup-types.ts`, `agents/standup-queries.ts`,
+// `agents/_lib/standup-time-basis.ts`, `agents/_lib/self-person.ts`.
+
+/**
+ * Where a standup entry's timestamp came from, and so whether it can sit in the wrong window.
+ *
+ * - `event_field` — a dedicated event timestamp in connector metadata. Cannot be misplaced.
+ * - `event_column` — `item.modified_at` on a row written once per event. Cannot be misplaced
+ *   in practice.
+ * - `last_touch` — `item.modified_at` on a mutable row: when the index last wrote it. CAN be
+ *   misplaced.
+ */
+export type StandupTimeBasis = "event_field" | "event_column" | "last_touch";
+
+export type StandupRow = {
+  id: string;
+  service: string;
+  title: string;
+  url: string | null;
+  atMs: number;
+  timeBasis: StandupTimeBasis;
+};
+
+/**
+ * How the local user was resolved. `unresolved` is the resolver's, and is never on a
+ * `StandupBrief`: the gateway refuses rather than build a standup about nobody.
+ */
+export type SelfPersonSource = "override" | "git" | "os" | "unresolved";
+
+/** Pre-cap totals per lane — what the window HELD, never what is listed. */
+export type StandupCounts = {
+  prsActive: number;
+  prsMerged: number;
+  reviews: number;
+  ticketsOpened: number;
+  incidents: number;
+  messages: number;
+};
+
+/**
+ * Who this standup is about, and how that was decided. `source` says how much to trust an
+ * empty section: `git` is strong, `os` is a heuristic, `override` was never checked at all.
+ */
+export type StandupIdentity = {
+  personId: string;
+  source: SelfPersonSource;
+  /** Null when no `person` row carries a name for this id. */
+  displayName: string | null;
+  /** Whether a `person` row exists for `personId` at all — not derivable from `displayName`. */
+  personRowExists: boolean;
+};
+
+// --- oncall ----------------------------------------------------------------
+// Gateway: `agents/_lib/oncall-types.ts`.
+
+/**
+ * The incident an on-call brief is about, as the index holds it. Every field but `id` and
+ * `title` is nullable because the PagerDuty connector writes them conditionally.
+ */
+export type OncallIncident = {
+  id: string;
+  title: string;
+  url: string | null;
+  /** As PagerDuty last reported it TO THE INDEX — read `OncallSyncFreshness` before trusting it. */
+  status: string | null;
+  /** PagerDuty's priority name (`P1`, `SEV2`, …); null when the incident carried none. */
+  severity: string | null;
+  urgency: string | null;
+  openedAtMs: number | null;
+  pagerdutyServiceId: string | null;
+  assigneeEmails: string[];
+};
+
+/** An active incident the brief did NOT choose; `id` is what `--incident` takes. */
+export type OncallOtherIncident = {
+  id: string;
+  title: string;
+  openedAtMs: number | null;
+};
+
+/** How stale the PagerDuty index is — it qualifies the incident selection itself. */
+export type OncallSyncFreshness = {
+  lastSyncMs: number | null;
+  /** `now - lastSyncMs`, or null when there is no sync time. */
+  ageMs: number | null;
+  /**
+   * Why `lastSyncMs` is absent; null when present. `no_sync_record` = never scheduled;
+   * `never_synced` = scheduled but no run has completed.
+   */
+  reason: "no_sync_record" | "never_synced" | null;
+};
+
+/**
+ * The deployment that most recently started before the incident opened, on its service.
+ * Temporal correlation, never causation.
+ */
+export type OncallDeployment = {
+  id: string;
+  title: string;
+  url: string | null;
+  provider: string;
+  environment: string;
+  sha: string;
+  ref: string;
+  startedAtMs: number;
+  finishedAtMs: number | null;
+  conclusion: string;
+  workflowUrl: string | null;
+  ciRunExternalId: string | null;
+};
+
+/**
+ * The pull request merged into `OncallDeployment`, matched on merge SHA (GitHub only). The
+ * three counts are a diffstat, never a diff.
+ */
+export type OncallChange = {
+  id: string;
+  title: string;
+  url: string | null;
+  service: string;
+  mergedAtMs: number | null;
+  additions: number | null;
+  deletions: number | null;
+  changedFiles: number | null;
+};
+
+/** The CI run behind `OncallDeployment`. */
+export type OncallCiRun = {
+  id: string;
+  title: string;
+  url: string | null;
+  service: string;
+  conclusion: string | null;
+  atMs: number;
+};
+
+/** A chat message naming the affected service inside the window. */
+export type OncallMessage = {
+  id: string;
+  service: string;
+  title: string;
+  url: string | null;
+  atMs: number;
+};
+
+/** An earlier incident on the same PagerDuty service. Carries no resolution narrative. */
+export type OncallPriorIncident = {
+  id: string;
+  title: string;
+  url: string | null;
+  openedAtMs: number | null;
+  /** Null while open, AND for a resolved row written before the key existed — see `closed`. */
+  resolvedAtMs: number | null;
+  /** Whether the status reads resolved (or any non-active state). */
+  closed: boolean;
+  resolvedByEmail: string | null;
+};
+
+/** Pre-cap totals per lane — what the window HELD, never what is listed. */
+export type OncallCounts = {
+  messages: number;
+  priorIncidents: number;
+};
+
+/**
+ * How the incident was chosen: `explicit` (the caller named it), `auto_assigned` (from
+ * incidents assigned to the resolved owner) or `auto_service` (from every active incident on
+ * the named service, whoever is assigned).
+ */
+export type OncallSelection = "explicit" | "auto_assigned" | "auto_service";
+
+/**
+ * Whether the incident's PagerDuty service maps to a configured Nimbus service. With no
+ * mapping, the deployment, change and CI lanes are structurally empty.
+ */
+export type OncallServiceBinding = {
+  nimbusServiceId: string | null;
+  pagerdutyServiceId: string | null;
+};
+
+/** One current or upcoming on-call shift covering the incident's service. */
+export type OncallNowShift = {
+  userName: string;
+  scheduleName: string | null;
+  policyName: string | null;
+  level: number | null;
+  /** Null for a Jira Service Management shift, which carries no times. */
+  endMs: number | null;
+  isMe: boolean;
+  source: "pagerduty" | "jsm";
+};
+
+/**
+ * Who is on call for the incident's service, from indexed shifts. `no_data` (no shift indexed)
+ * and `no_match` (none covers this service) are explicit — an empty list is not "nobody".
+ */
+export type OncallOnCallNow = {
+  status: "ok" | "none_on_call" | "no_match" | "no_data";
+  asOfMs: number;
+  shifts: OncallNowShift[];
+  /** The next shifts after now (at most 3), for `none_on_call`. */
+  next: OncallNowShift[];
+  sources: { source: "pagerduty" | "jsm"; oldestFetchedMs: number | null; stale: boolean }[];
+  /** The query's completeness warnings, shown with the result. */
+  gaps: string[];
+};
+
+// --- excellence ------------------------------------------------------------
+// Gateway: `agents/_lib/excellence-types.ts`, `servicecatalog/service-view.ts`.
+// The gateway's generic names (`Lane`, `ChangeRow`, `DoraMetricRow`, `DoraServiceRow`,
+// `FlagsSummary`, `IncidentRow`) carry an `Excellence` prefix here, and `Sourced` /
+// `ServiceSource` a `Catalog` one, because this package exports one flat namespace.
+
+/** Where a service-catalog fact came from. Shared by `excellence` and `ownership`. */
+export type CatalogServiceSource = "nimbus.toml" | "backstage" | "catalog-info" | "CODEOWNERS";
+
+/** A value with the catalog source that supplied it. */
+export type CatalogSourced<T> = { value: T; source: CatalogServiceSource };
+
+/** A lane's result: its data, or why it could not be computed — never a 0 for "unknown". */
+export type ExcellenceLane<T> = { ok: true; value: T } | { ok: false; reason: string };
+
+export type ExcellenceService = {
+  id: string;
+  declared: boolean;
+  owners: CatalogSourced<string>[];
+};
+
+/**
+ * Recent change of one declared service. `active` counts merged PRs and deploys, a null half
+ * carrying its gap; `quiet` recorded none; `not_measurable` cannot be measured (the gaps say
+ * why). Only `active` services are ranked.
+ */
+export type ExcellenceChangeRow =
+  | {
+      id: string;
+      kind: "active";
+      prs: number | null;
+      prGap: string | null;
+      deploys: number | null;
+      deployGap: string | null;
+      total: number;
+    }
+  | { id: string; kind: "quiet" }
+  | { id: string; kind: "not_measurable"; gaps: string[] };
+
+export type ExcellenceDoraMetricRow = {
+  name: string;
+  value: number | null;
+  unit: string;
+  gap: string | null;
+};
+
+export type ExcellenceDoraServiceRow = { id: string; metrics: ExcellenceDoraMetricRow[] };
+
+export type ExcellenceFlagsSummary =
+  | { kind: "unbound" }
+  | {
+      kind: "counts";
+      stale: number;
+      fresh: number;
+      notJudged: number;
+      archived: number;
+      notApplicable: number;
+      /** Up to 10 stale flags, oldest change first. */
+      staleKeys: string[];
+      /** Bound flag providers that returned no rows and are not synced. */
+      unsynced: string[];
+      /** Bound flag providers that are synced but whose bindings matched no rows. */
+      zeroRows: string[];
+      /** One line per binding whose provider has rows but which itself matches none. */
+      emptyBindings: string[];
+      /** Scoped declared services that bind no feature flags. */
+      unboundServices: string[];
+    };
+
+export type ExcellenceIncidentRow =
+  | {
+      id: string;
+      kind: "count";
+      open: number;
+      capped: boolean;
+      /** Records whose status could not be determined: shown beside `open`, never as 0. */
+      unknown: number;
+      /** Bound incident sources not synced (the count covers the others). */
+      unsynced: string[];
+    }
+  | { id: string; kind: "no_bindings" }
+  | {
+      id: string;
+      /** A bound source has synced, but no incident record exists yet: unknown, never 0. */
+      kind: "no_data";
+      unsynced: string[];
+    }
+  | {
+      id: string;
+      /** Every incident source the service binds is unsynced: no count is honest. */
+      kind: "unsynced";
+      sources: string[];
+    };
+
+// --- negotiate -------------------------------------------------------------
+// Gateway: `agents/_lib/negotiate-types.ts`.
+
+export type NegotiateSubject = {
+  personId: string | null;
+  source: "override" | "git" | "os" | "unresolved" | "explicit";
+  displayName: string | null;
+  /** True when `--person` named someone other than the resolved local user. */
+  isOther: boolean;
+};
+
+/** `total` is what an aggregate SHOULD have covered; `covered` is what it did. */
+export type NegotiateCoverage = {
+  covered: number;
+  total: number;
+};
+
+/** One item behind a lane's count. `url` is null when the connector recorded none. */
+export type NegotiateEvidenceRef = {
+  title: string;
+  url: string | null;
+};
+
+/** A capped evidence list; `total - refs.length` is how many were left out. */
+export type NegotiateEvidence = {
+  refs: NegotiateEvidenceRef[];
+  total: number;
+};
+
+/**
+ * Agent-caused artifacts: `excluded` were removed from the lane's counts; `unmatched` could not
+ * be and may still be counted, so it is a lower bound on agent influence.
+ */
+export type NegotiateAgentActions = {
+  excluded: number;
+  unmatched: number;
+};
+
+/** Docs, notes and messages authored. A zero here is a real zero, not "could not compute". */
+export type NegotiateWriting = {
+  docs: number;
+  notes: number;
+  messages: number;
+  evidence: NegotiateEvidence;
+  agentActions: NegotiateAgentActions;
+};
+
+export type NegotiateDecisions = {
+  authored: number;
+  /** Decisions whose source item has no author — counted, never dropped. */
+  unattributable: number;
+  /** Drawn from `authored` only, never from `unattributable`. */
+  evidence: NegotiateEvidence;
+};
+
+export type NegotiateAuthoredPrs = {
+  count: number;
+  merged: number;
+  mergedCoverage: NegotiateCoverage;
+  evidence: NegotiateEvidence;
+  stats: { additions: number; deletions: number; changedFiles: number } | null;
+  statsCoverage: NegotiateCoverage;
+};
+
+export type NegotiateReviewedPrs = {
+  count: number;
+  approved: number;
+  changesRequested: number;
+  /** `commented`, `dismissed`, or a null state — counted, never dropped. */
+  otherOrUnknown: number;
+  evidence: NegotiateEvidence;
+};
+
+export type NegotiateTickets = {
+  opened: number;
+  closedByAuthoredPr: number;
+  agentActions: NegotiateAgentActions;
+  /** The issues behind `opened`; `closedByAuthoredPr` is deliberately not cited. */
+  evidence: NegotiateEvidence;
+};
+
+/** Ownership aggregated to directory and service level — never files. */
+export type NegotiateOwnership = {
+  services: string[];
+  directories: string[];
+  /** Null when the ownership pass has never run. */
+  lastPassAt: number | null;
+  /** True when the result was clipped. */
+  truncated: boolean;
+  /** `git:`-prefixed person entities in the whole index — never an attribution to the subject. */
+  unmappedIdentitiesInIndex: number;
+};
+
+/**
+ * Incident work attributed to the subject. `unattributable` is a fact about the index
+ * (in-window incidents with no person edge), not about this person.
+ */
+export type NegotiateIncidents = {
+  resolved: number;
+  assigned: number;
+  unattributable: number;
+  /** Sentry error issues assigned to the subject — never summed into incident work. */
+  errorIssuesAssigned: number;
+  evidence: NegotiateEvidence;
+};
+
+// --- premortem -------------------------------------------------------------
+// Gateway: `agents/_lib/premortem-types.ts`, `premortem/cohort.ts`, `premortem/risks.ts`,
+// `premortem/theme-store.ts`, `premortem/watcher-proposals.ts`. The gateway's generic names
+// (`CohortCandidate`, `CohortResult`, `Risk`, `RiskKind`, `WatcherProposal`,
+// `ProposalRiskKind`) carry a `Premortem` prefix here.
+
+export type PremortemEpicView = {
+  itemId: string;
+  /** A Jira key, or a Linear project's slug id (else its name); never a Linear UUID. */
+  key: string;
+  title: string;
+  /** Present only for a Linear project; absent means a Jira epic. */
+  tracker?: "linear";
+};
+
+/** A resolved epic comparable to the target. */
+export type PremortemCohortCandidate = {
+  itemId: string;
+  key: string;
+  title: string;
+  services: string[];
+  /** Null when the sync never recorded one; cycle time skips these. */
+  createdAtMs: number | null;
+  resolvedAtMs: number;
+  statusCategory: "done" | "canceled";
+  childCount: number;
+  score: number;
+};
+
+export type PremortemCohortResult = {
+  members: PremortemCohortCandidate[];
+  scannedCount: number;
+  oldestResolvedAtMs: number | null;
+};
+
+export type PremortemRiskKind =
+  | "cycle_time"
+  | "size_overrun"
+  | "review_drag"
+  | "incident_coupling"
+  | "abandonment";
+
+export type PremortemRisk = {
+  kind: PremortemRiskKind;
+  /** Rendered sentence for the brief. */
+  summary: string;
+  /** Null when the cohort cannot support this risk — the brief prints a named gap. */
+  value: number | null;
+  /** True when the figure is an expectation about a young epic, not a comparison. */
+  expectationOnly: boolean;
+};
+
+export type PremortemTheme = {
+  id: string;
+  service: string;
+  label: string;
+  status: "extracted" | "demoted";
+  confidence: number;
+  evidenceCount: number;
+  lastSeenAt: number;
+};
+
+/** The two kinds of paused watcher pre-mortem proposes per affected service. */
+export type PremortemProposalRiskKind = "incident_coupling" | "deploy_failure";
+
+/**
+ * One watcher pre-mortem proposed. `created` means building the brief WROTE a paused watcher
+ * row and its tombstone; `already_present` means the row existed; `suppressed` means the owner
+ * deleted it earlier and its tombstone kept it from being re-created.
+ */
+export type PremortemWatcherProposal = {
+  watcherId: string;
+  service: string;
+  riskKind: PremortemProposalRiskKind;
+  state: "created" | "already_present" | "suppressed";
+};

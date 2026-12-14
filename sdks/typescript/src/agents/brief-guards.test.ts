@@ -1,7 +1,24 @@
 import { describe, expect, test } from "bun:test";
 import { AGENT_KIND, AGENT_NAMES, type AgentName } from "./agent-names.js";
-import type { AgentBrief, BriefFor, ExpertBrief, WhyBrief } from "./brief-composites.js";
-import { BRIEF_GUARDS, isConflictBrief, isExpertBrief, isWhyBrief } from "./brief-guards.js";
+import type {
+  AgentBrief,
+  BriefFor,
+  DecisionsBrief,
+  ExpertBrief,
+  GlossaryBrief,
+  OwnershipBrief,
+  WhyBrief,
+} from "./brief-composites.js";
+import {
+  BRIEF_GUARDS,
+  isConflictBrief,
+  isDecisionsBrief,
+  isExpertBrief,
+  isGlossaryBrief,
+  isOncallBrief,
+  isOwnershipBrief,
+  isWhyBrief,
+} from "./brief-guards.js";
 
 const base = { agentVersion: 1 as const, generatedAt: 1, latencyMs: 1, gaps: [] };
 
@@ -152,6 +169,130 @@ const FIXTURES: { [A in AgentName]: { brief: BriefFor<A>; distinguishing: string
     },
     distinguishing: ["coverage"],
   },
+  changelog: {
+    brief: {
+      ...base,
+      kind: "changelog",
+      query: { sinceMs: 1, nowMs: 2, service: null },
+      mergedPrs: [],
+      deployments: [],
+      incidentsOpened: [],
+      incidentsResolved: [],
+      counts: { mergedPrs: 0, deployments: 0, incidentsOpened: 0, incidentsResolved: 0 },
+      indexTimedCount: 0,
+      nonGithubMergedPrs: 0,
+      truncatedCount: 0,
+    },
+    distinguishing: ["mergedPrs", "deployments", "incidentsOpened", "incidentsResolved"],
+  },
+  standup: {
+    brief: {
+      ...base,
+      kind: "standup",
+      query: { sinceMs: 1, nowMs: 2 },
+      identity: { personId: "p1", source: "git", displayName: null, personRowExists: true },
+      prsActive: [],
+      prsMerged: [],
+      reviews: [],
+      ticketsOpened: [],
+      incidents: [],
+      messages: [],
+      counts: {
+        prsActive: 0,
+        prsMerged: 0,
+        reviews: 0,
+        ticketsOpened: 0,
+        incidents: 0,
+        messages: 0,
+      },
+      threadCount: 0,
+      approximateCount: 0,
+      nonGithubMergedPrs: 0,
+      truncatedCount: 0,
+    },
+    distinguishing: ["prsActive", "prsMerged", "reviews", "ticketsOpened", "incidents", "messages"],
+  },
+  oncall: {
+    brief: {
+      ...base,
+      kind: "oncall",
+      query: { sinceMs: 1, nowMs: 2 },
+      selection: "explicit",
+      incident: {
+        id: "pagerduty:P1",
+        title: "Checkout 500s",
+        url: null,
+        status: null,
+        severity: null,
+        urgency: null,
+        openedAtMs: null,
+        pagerdutyServiceId: null,
+        assigneeEmails: [],
+      },
+      otherActiveIncidents: [],
+      syncFreshness: { lastSyncMs: null, ageMs: null, reason: "no_sync_record" },
+      onCallNow: null,
+      binding: { nimbusServiceId: null, pagerdutyServiceId: null },
+      deployment: null,
+      change: null,
+      ciRun: null,
+      messages: [],
+      priorIncidents: [],
+      counts: { messages: 0, priorIncidents: 0 },
+      truncatedCount: 0,
+    },
+    distinguishing: ["incident", "messages", "priorIncidents"],
+  },
+  excellence: {
+    brief: {
+      ...base,
+      kind: "excellence",
+      query: { service: null, team: null, windowDays: 30 },
+      services: [],
+      change: { ok: true, value: { rows: [], top: [] } },
+      dora: { ok: true, value: [] },
+      flags: { ok: true, value: { kind: "unbound" } },
+      incidents: { ok: false, reason: "no incident source is bound" },
+    },
+    distinguishing: ["services"],
+  },
+  negotiate: {
+    brief: {
+      ...base,
+      kind: "negotiate",
+      query: { sinceMs: 1 },
+      subject: { personId: null, source: "unresolved", displayName: null, isOther: false },
+      sources: {
+        personalDocsConfigured: false,
+        personalDocsRecognised: [],
+        personalDocsUnrecognised: [],
+        personalDocsConfigKey: "negotiate.personal_sources",
+      },
+      unavailableEvidence: [],
+      authoredPrs: null,
+      reviewedPrs: null,
+      incidents: null,
+      tickets: null,
+      ownership: null,
+      decisions: null,
+      writing: null,
+    },
+    distinguishing: ["subject", "unavailableEvidence"],
+  },
+  premortem: {
+    brief: {
+      ...base,
+      kind: "premortem",
+      query: { epicRef: "PLAT-1", serviceOverrides: null },
+      epic: null,
+      services: [],
+      cohort: { members: [], scannedCount: 0, oldestResolvedAtMs: null },
+      risks: [],
+      themes: [],
+      watchers: [],
+    },
+    distinguishing: ["services", "cohort", "risks", "themes", "watchers"],
+  },
 };
 
 describe("brief guards", () => {
@@ -293,6 +434,93 @@ describe("brief guards", () => {
       };
       for (const brief of [refArm, changeArm, itemArm, unresolved]) {
         expect(isWhyBrief(brief)).toBe(true);
+      }
+    });
+  });
+
+  test("an oncall brief whose incident is an array is rejected", () => {
+    const broken = { ...FIXTURES.oncall.brief, incident: [] };
+    expect(isOncallBrief(broken)).toBe(false);
+  });
+
+  // Shapes gateway 12.7.4 emits that the SDK types once omitted. Typed, so `tsc --noEmit`
+  // proves each is part of the contract; the guard proves none of them is rejected.
+  describe("gateway 12.7.4 shapes", () => {
+    test("glossary: an agent-captured term, and the hidden/agent counts", () => {
+      const brief: GlossaryBrief = {
+        ...FIXTURES.glossary.brief,
+        entries: [
+          {
+            term: "peek",
+            definition: "A one-line blame answer.",
+            definitionSource: "agent",
+            docFreq: 3,
+            score: 1,
+            serviceSpread: 1,
+            firstSeenAt: 1,
+            lastSeenAt: 2,
+            topSources: [],
+            synonyms: [],
+            nearMisses: [],
+          },
+        ],
+        stats: {
+          total: 1,
+          hidden: 2,
+          pending: 0,
+          vetoed: 0,
+          manual: 0,
+          agent: 1,
+          lastPassAt: null,
+          truncatedSources: 0,
+        },
+      };
+      expect(isGlossaryBrief(brief)).toBe(true);
+    });
+
+    test("decisions: an agent-extracted decision", () => {
+      const brief: DecisionsBrief = {
+        ...FIXTURES.decisions.brief,
+        entries: [
+          {
+            id: "d1",
+            statement: "Use SQLite",
+            rationale: null,
+            alternatives: [],
+            confidence: 0.9,
+            decidedAt: 1,
+            hasAdr: false,
+            extractionSource: "agent",
+            evidence: [],
+            explain: [],
+            matchedVia: null,
+          },
+        ],
+      };
+      expect(isDecisionsBrief(brief)).toBe(true);
+    });
+
+    test("ownership: a service with owners, an ambiguous service, and CODEOWNERS", () => {
+      const withOwners: OwnershipBrief = {
+        ...FIXTURES.ownership.brief,
+        service: { id: "pay", owners: [{ value: "@acme/pay", source: "CODEOWNERS" }] },
+        codeowners: {
+          status: "found",
+          owners: ["@acme/pay"],
+          file: ".github/CODEOWNERS",
+          line: 3,
+          lines: [3],
+        },
+      };
+      const ambiguous: OwnershipBrief = {
+        ...FIXTURES.ownership.brief,
+        service: { ambiguous: ["pay", "billing"] },
+        codeowners: { status: "not_fetched" },
+      };
+      // What a gateway from before the CODEOWNERS answer sent: `{ id }`, no `codeowners`.
+      const older: OwnershipBrief = { ...FIXTURES.ownership.brief, service: { id: "pay" } };
+      for (const brief of [withOwners, ambiguous, older]) {
+        expect(isOwnershipBrief(brief)).toBe(true);
       }
     });
   });

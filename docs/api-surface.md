@@ -9,7 +9,7 @@ Every export of every `exports` entry point in `package.json`, as emitted to `di
 
 ## `.`
 
-233 exports.
+235 exports.
 
 ### `AGENT_KIND`
 
@@ -239,6 +239,29 @@ From `./jmap-fastmail/index.js`.
 
 ```ts
 export declare const CORE_CAPABILITY = "urn:ietf:params:jmap:core";
+```
+
+### `CatalogServiceSource` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type CatalogServiceSource = "nimbus.toml" | "backstage" | "catalog-info" | "CODEOWNERS";
+```
+
+### `CatalogSourced` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type CatalogSourced<T> = {
+    value: T;
+    source: CatalogServiceSource;
+};
 ```
 
 ### `CatchupBrief` *(type-only)*
@@ -689,16 +712,14 @@ export type ExcellenceIncidentRow = {
 } | {
     id: string;
     kind: "no_bindings";
-}
-
- | {
+} | {
     id: string;
+
     kind: "no_data";
     unsynced: string[];
-}
-
- | {
+} | {
     id: string;
+
     kind: "unsynced";
     sources: string[];
 };
@@ -730,30 +751,7 @@ From `./agents/brief-types.js`.
 export type ExcellenceService = {
     id: string;
     declared: boolean;
-    owners: ExcellenceSourced<string>[];
-};
-```
-
-### `ExcellenceServiceSource` *(type-only)*
-
-**Stability:** stable
-
-From `./agents/brief-types.js`.
-
-```ts
-export type ExcellenceServiceSource = "nimbus.toml" | "backstage" | "catalog-info" | "CODEOWNERS";
-```
-
-### `ExcellenceSourced` *(type-only)*
-
-**Stability:** stable
-
-From `./agents/brief-types.js`.
-
-```ts
-export type ExcellenceSourced<T> = {
-    value: T;
-    source: ExcellenceServiceSource;
+    owners: CatalogSourced<string>[];
 };
 ```
 
@@ -855,7 +853,7 @@ export interface ExtensionManifest {
 From `./agents/brief-types.js`.
 
 ```ts
-export type ExtractionSource = "llm" | "snippet";
+export type ExtractionSource = "llm" | "snippet" | "agent";
 ```
 
 ### `FLUX_KINDS`
@@ -984,11 +982,16 @@ export type GlossaryBrief = AgentBriefBase & {
     matchedVia: GlossaryMatchedVia;
     suggestions: string[];
     stats: {
+
         total: number;
+
+        hidden?: number;
         pending: number;
         vetoed: number;
 
         manual: number;
+
+        agent?: number;
         lastPassAt: number | null;
 
         truncatedSources: number;
@@ -1003,7 +1006,7 @@ export type GlossaryBrief = AgentBriefBase & {
 From `./agents/brief-types.js`.
 
 ```ts
-export type GlossaryDefinitionSource = "llm" | "snippet" | "manual";
+export type GlossaryDefinitionSource = "llm" | "snippet" | "manual" | "agent";
 ```
 
 ### `GlossaryEntry` *(type-only)*
@@ -1904,10 +1907,37 @@ export type OwnershipBrief = AgentBriefBase & {
 
     target: OwnershipTargetView | null;
     parentDirectory: OwnershipTargetView | null;
-    service: {
-        id: string;
-    } | null;
+
+    service: OwnershipServiceAnswer | null;
+
+    codeowners?: OwnershipCodeownersAnswer | null;
     coverage: OwnershipCoverage;
+};
+```
+
+### `OwnershipCodeownersAnswer` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OwnershipCodeownersAnswer = {
+    status: "found";
+    owners: string[];
+    file: string;
+
+    line: number;
+
+    lines: number[];
+} | {
+    status: "no_match";
+    file: string;
+} | {
+    status: "fetch_failed";
+    detail: string;
+} | {
+    status: "no_file" | "not_fetched" | "not_bound" | "unsupported_provider" | "no_repo";
 };
 ```
 
@@ -1946,6 +1976,21 @@ export type OwnershipOwner = {
     share: number;
 
     resolved: boolean;
+};
+```
+
+### `OwnershipServiceAnswer` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OwnershipServiceAnswer = {
+    id: string;
+    owners?: CatalogSourced<string>[];
+} | {
+    ambiguous: string[];
 };
 ```
 
@@ -2500,7 +2545,7 @@ export interface StorybookStory {
 From `./agents/brief-types.js`.
 
 ```ts
-export type SynthesisDiscardReason = "timeout" | "contract_violation" | "egress_append_failed" | "provider_error" | "empty_result";
+export type SynthesisDiscardReason = "timeout" | "contract_violation" | "egress_append_failed" | "provider_error" | "empty_result" | "unchanged" | "no_lead";
 ```
 
 ### `SynthesisProvenance` *(type-only)*
@@ -2512,7 +2557,7 @@ From `./agents/brief-types.js`.
 ```ts
 export type SynthesisProvenance = {
     attempted: false;
-    reason: "disabled" | "no_eligible_provider" | "reserved_extraction_failed";
+    reason: "disabled" | "no_eligible_provider" | "reserved_extraction_failed" | "nothing_to_rewrite";
 } | {
     attempted: true;
     used: true;

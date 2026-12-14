@@ -144,7 +144,8 @@ correct. The five claimed modules divide up as follows.
   `GlossaryEntry`/`GlossaryMatchedVia`/`GlossaryDefinitionSource`/
   `GlossarySourceRef` for `glossary`; `DecisionsEntry`/`DecisionEvidence`/
   `DecisionsExplainTerm`/`EvidenceKind`/`ExtractionSource`/`ServiceMatchRoute` for
-  `decisions`; `OwnershipOwner`/`OwnershipCoverage`/`OwnershipTargetView` for `ownership`;
+  `decisions`; `OwnershipOwner`/`OwnershipCoverage`/`OwnershipTargetView`/
+  `OwnershipServiceAnswer`/`OwnershipCodeownersAnswer` for `ownership`;
   `ChangelogRow`/`ChangelogCounts` for `changelog`; `StandupRow`/`StandupTimeBasis`/
   `StandupCounts`/`StandupIdentity`/`SelfPersonSource` for `standup`; `OncallIncident`/
   `OncallOtherIncident`/`OncallSyncFreshness`/`OncallDeployment`/`OncallChange`/
@@ -152,15 +153,16 @@ correct. The five claimed modules divide up as follows.
   `OncallServiceBinding`/`OncallNowShift`/`OncallOnCallNow` for `oncall`;
   `ExcellenceService`/`ExcellenceLane`/`ExcellenceChangeRow`/`ExcellenceDoraMetricRow`/
   `ExcellenceDoraServiceRow`/`ExcellenceFlagsSummary`/`ExcellenceIncidentRow`/
-  `ExcellenceSourced`/`ExcellenceServiceSource` for `excellence`; `NegotiateSubject`/
-  `NegotiateCoverage`/`NegotiateEvidence`/`NegotiateEvidenceRef`/`NegotiateAgentActions`/
+  `CatalogSourced`/`CatalogServiceSource` (shared with `ownership`) for `excellence`;
+  `NegotiateSubject`/`NegotiateCoverage`/`NegotiateEvidence`/`NegotiateEvidenceRef`/`NegotiateAgentActions`/
   `NegotiateAuthoredPrs`/`NegotiateReviewedPrs`/`NegotiateIncidents`/`NegotiateTickets`/
   `NegotiateOwnership`/`NegotiateDecisions`/`NegotiateWriting` for `negotiate`;
   `PremortemEpicView`/`PremortemCohortCandidate`/`PremortemCohortResult`/`PremortemRisk`/
   `PremortemRiskKind`/`PremortemTheme`/`PremortemWatcherProposal`/
   `PremortemProposalRiskKind` for `premortem` (the gateway's generic names — `Lane`, `Risk`,
-  `CohortResult` and the like — take their agent's prefix here, because this package exports
-  one flat namespace); and `SynthesisProvenance`/`SynthesisDiscardReason`/`NimbusPersonaToml`/`PersonaTone`/
+  `CohortResult` and the like — take their agent's prefix here, and the catalog's `Sourced` a
+  `Catalog` one, because this package exports one flat namespace); and
+  `SynthesisProvenance`/`SynthesisDiscardReason`/`NimbusPersonaToml`/`PersonaTone`/
   `PersonaVoice`, published for wire parity with the gateway's synthesis step even though no
   composite here embeds them yet.
   `WhySubject` and `WhyChangeSubject` are alternatives, not variants: a `why` brief

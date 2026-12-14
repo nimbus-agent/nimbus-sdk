@@ -178,7 +178,7 @@ export type WhyChangeSubject = {
 export type GlossaryMatchedVia = "exact" | "synonym" | null;
 
 /** Where a term's definition came from. `null` when it has none yet. */
-export type GlossaryDefinitionSource = "llm" | "snippet" | "manual";
+export type GlossaryDefinitionSource = "llm" | "snippet" | "manual" | "agent";
 
 export type GlossarySourceRef = {
   itemId: string;
@@ -211,7 +211,7 @@ export type GlossaryEntry = {
 export type EvidenceKind = "source" | "pr" | "commit" | "migration" | "iac" | "adr";
 
 /** How the decision was extracted from its source. */
-export type ExtractionSource = "llm" | "snippet";
+export type ExtractionSource = "llm" | "snippet" | "agent";
 
 /** Which `--service` route matched, when a service filter applied. */
 export type ServiceMatchRoute = "repo" | "ticket-key";
@@ -293,6 +293,37 @@ export type OwnershipTargetView = {
   truncated: boolean | null;
 };
 
+/**
+ * The service a path's root (or the requested service) rolls up to. Gateway:
+ * `servicecatalog/file-owner-lookup.ts` (`ServiceAnswer`).
+ *
+ * Either one service with its owners, or several ids when the root's repository is bound to
+ * more than one — the gateway never picks the first. `owners` is optional because a gateway
+ * from before the CODEOWNERS answer (Nimbus #2270) sent `{ id }` alone.
+ */
+export type OwnershipServiceAnswer =
+  | { id: string; owners?: CatalogSourced<string>[] }
+  | { ambiguous: string[] };
+
+/**
+ * A path's CODEOWNERS answer. Gateway: `servicecatalog/file-owner-lookup.ts`
+ * (`CodeownersAnswer`). Only `found` names owners; every other status says why there are none,
+ * and none of them means "unowned" except `no_match`.
+ */
+export type OwnershipCodeownersAnswer =
+  | {
+      status: "found";
+      owners: string[];
+      file: string;
+      /** The deciding rule's line. */
+      line: number;
+      /** Every contributing section's rule line, in section order (one entry for GitHub). */
+      lines: number[];
+    }
+  | { status: "no_match"; file: string }
+  | { status: "fetch_failed"; detail: string }
+  | { status: "no_file" | "not_fetched" | "not_bound" | "unsupported_provider" | "no_repo" };
+
 export type PersonaTone = "neutral" | "terse" | "formal" | "casual" | "verbose";
 export type PersonaVoice = "neutral" | "opinionated" | "collective";
 
@@ -305,7 +336,9 @@ export type SynthesisDiscardReason =
   | "contract_violation"
   | "egress_append_failed"
   | "provider_error"
-  | "empty_result";
+  | "empty_result"
+  | "unchanged"
+  | "no_lead";
 
 /**
  * Why a synthesized rewrite was — or was not — used.
@@ -317,7 +350,11 @@ export type SynthesisDiscardReason =
 export type SynthesisProvenance =
   | {
       attempted: false;
-      reason: "disabled" | "no_eligible_provider" | "reserved_extraction_failed";
+      reason:
+        | "disabled"
+        | "no_eligible_provider"
+        | "reserved_extraction_failed"
+        | "nothing_to_rewrite";
     }
   | { attempted: true; used: true; model: string; remote: boolean; persona?: NimbusPersonaToml }
   | {
@@ -567,14 +604,14 @@ export type OncallOnCallNow = {
 // --- excellence ------------------------------------------------------------
 // Gateway: `agents/_lib/excellence-types.ts`, `servicecatalog/service-view.ts`.
 // The gateway's generic names (`Lane`, `ChangeRow`, `DoraMetricRow`, `DoraServiceRow`,
-// `FlagsSummary`, `IncidentRow`, `Sourced`, `ServiceSource`) carry an `Excellence` prefix here,
-// because this package exports one flat namespace.
+// `FlagsSummary`, `IncidentRow`) carry an `Excellence` prefix here, and `Sourced` /
+// `ServiceSource` a `Catalog` one, because this package exports one flat namespace.
 
-/** Where a service-catalog fact came from. */
-export type ExcellenceServiceSource = "nimbus.toml" | "backstage" | "catalog-info" | "CODEOWNERS";
+/** Where a service-catalog fact came from. Shared by `excellence` and `ownership`. */
+export type CatalogServiceSource = "nimbus.toml" | "backstage" | "catalog-info" | "CODEOWNERS";
 
 /** A value with the catalog source that supplied it. */
-export type ExcellenceSourced<T> = { value: T; source: ExcellenceServiceSource };
+export type CatalogSourced<T> = { value: T; source: CatalogServiceSource };
 
 /** A lane's result: its data, or why it could not be computed — never a 0 for "unknown". */
 export type ExcellenceLane<T> = { ok: true; value: T } | { ok: false; reason: string };
@@ -582,7 +619,7 @@ export type ExcellenceLane<T> = { ok: true; value: T } | { ok: false; reason: st
 export type ExcellenceService = {
   id: string;
   declared: boolean;
-  owners: ExcellenceSourced<string>[];
+  owners: CatalogSourced<string>[];
 };
 
 /**
@@ -645,10 +682,18 @@ export type ExcellenceIncidentRow =
       unsynced: string[];
     }
   | { id: string; kind: "no_bindings" }
-  /** A bound source has synced, but no incident record exists yet: unknown, never 0. */
-  | { id: string; kind: "no_data"; unsynced: string[] }
-  /** Every incident source the service binds is unsynced: no count is honest. */
-  | { id: string; kind: "unsynced"; sources: string[] };
+  | {
+      id: string;
+      /** A bound source has synced, but no incident record exists yet: unknown, never 0. */
+      kind: "no_data";
+      unsynced: string[];
+    }
+  | {
+      id: string;
+      /** Every incident source the service binds is unsynced: no count is honest. */
+      kind: "unsynced";
+      sources: string[];
+    };
 
 // --- negotiate -------------------------------------------------------------
 // Gateway: `agents/_lib/negotiate-types.ts`.

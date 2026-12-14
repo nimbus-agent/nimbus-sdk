@@ -60,6 +60,8 @@ export {
 } from "./agents/brief-guards.js";
 export type {
   AgentBriefBase,
+  CatalogServiceSource,
+  CatalogSourced,
   CatchupItem,
   CatchupSection,
   ChangelogCounts,
@@ -77,8 +79,6 @@ export type {
   ExcellenceIncidentRow,
   ExcellenceLane,
   ExcellenceService,
-  ExcellenceServiceSource,
-  ExcellenceSourced,
   ExpertFinding,
   ExtractionSource,
   GapCategory,
@@ -115,8 +115,10 @@ export type {
   OncallSelection,
   OncallServiceBinding,
   OncallSyncFreshness,
+  OwnershipCodeownersAnswer,
   OwnershipCoverage,
   OwnershipOwner,
+  OwnershipServiceAnswer,
   OwnershipTargetView,
   PersonaTone,
   PersonaVoice,

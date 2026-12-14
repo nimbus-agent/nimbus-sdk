@@ -39,7 +39,9 @@ import type {
   OncallSelection,
   OncallServiceBinding,
   OncallSyncFreshness,
+  OwnershipCodeownersAnswer,
   OwnershipCoverage,
+  OwnershipServiceAnswer,
   OwnershipTargetView,
   PreflightDownstream,
   PremortemCohortResult,
@@ -228,11 +230,22 @@ export type GlossaryBrief = AgentBriefBase & {
   matchedVia: GlossaryMatchedVia;
   suggestions: string[];
   stats: {
+    /** Consolidated terms the current source mapping lets the reader see. */
     total: number;
+    /**
+     * Consolidated terms the current source mapping hides — not part of `total`. Optional
+     * because a gateway before source mapping does not send it.
+     */
+    hidden?: number;
     pending: number;
     vetoed: number;
     /** Subset of `total` — authored in `[glossary.terms]`. */
     manual: number;
+    /**
+     * Subset of `total` — captured from an MCP agent. Optional because a gateway before the
+     * MCP capture sink does not send it.
+     */
+    agent?: number;
     lastPassAt: number | null;
     /** Source items indexed with a truncated body, within this brief's window. */
     truncatedSources: number;
@@ -270,7 +283,13 @@ export type OwnershipBrief = AgentBriefBase & {
   /** Null in summary mode, and when a path resolved to no graph entity. */
   target: OwnershipTargetView | null;
   parentDirectory: OwnershipTargetView | null;
-  service: { id: string } | null;
+  /** The service the path's root (or the requested service) rolls up to, with its owners. */
+  service: OwnershipServiceAnswer | null;
+  /**
+   * The path's CODEOWNERS answer; null for a service or summary query. Optional because a
+   * gateway before CODEOWNERS support does not send it.
+   */
+  codeowners?: OwnershipCodeownersAnswer | null;
   coverage: OwnershipCoverage;
 };
 

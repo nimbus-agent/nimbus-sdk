@@ -40,16 +40,22 @@ export type {
 export {
   BRIEF_GUARDS,
   isCatchupBrief,
+  isChangelogBrief,
   isConflictBrief,
   isDecisionsBrief,
+  isExcellenceBrief,
   isExpertBrief,
   isGhostBrief,
   isGlossaryBrief,
   isHuddleBrief,
   isImpactBrief,
   isJanitorBrief,
+  isNegotiateBrief,
+  isOncallBrief,
   isOwnershipBrief,
   isPreflightBrief,
+  isPremortemBrief,
+  isStandupBrief,
   isWhyBrief,
 } from "./agents/brief-guards.js";
 export type {

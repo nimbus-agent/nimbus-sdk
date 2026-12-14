@@ -7,7 +7,7 @@
  * `agentVersion === 1`, `gaps` is an array, and `generatedAt`/`latencyMs` are
  * numbers — plus a connector-supplied `extra` predicate for the brief-specific
  * fields. Some guards additionally require a non-null `query` object; this is
- * opt-in via `requireQuery`. The twelve concrete guards this package exports
+ * opt-in via `requireQuery`. The eighteen concrete guards this package exports
  * (`./brief-guards.ts`) all pass `requireQuery: true`, matching the gateway —
  * which emits the briefs and so defines the wire. The CLI once kept laxer
  * expert/impact/catchup guards that omitted the check; it now consumes the

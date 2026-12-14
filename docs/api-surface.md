@@ -9,7 +9,7 @@ Every export of every `exports` entry point in `package.json`, as emitted to `di
 
 ## `.`
 
-172 exports.
+233 exports.
 
 ### `AGENT_KIND`
 
@@ -31,6 +31,12 @@ export declare const AGENT_KIND: {
     readonly glossary: "glossary";
     readonly decisions: "decisions";
     readonly ownership: "ownership";
+    readonly changelog: "changelog";
+    readonly standup: "standup";
+    readonly oncall: "oncall";
+    readonly excellence: "excellence";
+    readonly negotiate: "negotiate";
+    readonly premortem: "premortem";
 };
 ```
 
@@ -41,7 +47,7 @@ export declare const AGENT_KIND: {
 From `./agents/agent-names.js`.
 
 ```ts
-export declare const AGENT_NAMES: readonly ["expert", "impact", "catchup", "ghost", "conflicts", "huddle", "janitor", "preflight", "why", "glossary", "decisions", "ownership"];
+export declare const AGENT_NAMES: readonly ["expert", "impact", "catchup", "ghost", "conflicts", "huddle", "janitor", "preflight", "why", "glossary", "decisions", "ownership", "changelog", "standup", "oncall", "excellence", "negotiate", "premortem"];
 ```
 
 ### `AgentBrief` *(type-only)*
@@ -51,7 +57,7 @@ export declare const AGENT_NAMES: readonly ["expert", "impact", "catchup", "ghos
 From `./agents/brief-composites.js`.
 
 ```ts
-export type AgentBrief = ExpertBrief | ImpactBrief | CatchupBrief | GhostBrief | ConflictBrief | HuddleBrief | JanitorBrief | PreflightBrief | WhyBrief | GlossaryBrief | DecisionsBrief | OwnershipBrief;
+export type AgentBrief = ExpertBrief | ImpactBrief | CatchupBrief | GhostBrief | ConflictBrief | HuddleBrief | JanitorBrief | PreflightBrief | WhyBrief | GlossaryBrief | DecisionsBrief | OwnershipBrief | ChangelogBrief | StandupBrief | OncallBrief | ExcellenceBrief | NegotiateBrief | PremortemBrief;
 ```
 
 ### `AgentBriefBase` *(type-only)*
@@ -152,6 +158,12 @@ export type BriefFor<A extends AgentName> = {
     glossary: GlossaryBrief;
     decisions: DecisionsBrief;
     ownership: OwnershipBrief;
+    changelog: ChangelogBrief;
+    standup: StandupBrief;
+    oncall: OncallBrief;
+    excellence: ExcellenceBrief;
+    negotiate: NegotiateBrief;
+    premortem: PremortemBrief;
 }[A];
 ```
 
@@ -279,6 +291,69 @@ export type CatchupSection = {
     serviceId: string;
     totalItemsInWindow: number;
     items: CatchupItem[];
+};
+```
+
+### `ChangelogBrief` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-composites.js`.
+
+```ts
+export type ChangelogBrief = AgentBriefBase & {
+    kind: "changelog";
+    query: {
+
+        sinceMs: number;
+        nowMs: number;
+        service: string | null;
+    };
+    mergedPrs: ChangelogRow[];
+    deployments: ChangelogRow[];
+    incidentsOpened: ChangelogRow[];
+    incidentsResolved: ChangelogRow[];
+
+    counts: ChangelogCounts;
+
+    indexTimedCount: number;
+
+    nonGithubMergedPrs: number;
+
+    truncatedCount: number;
+};
+```
+
+### `ChangelogCounts` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ChangelogCounts = {
+    mergedPrs: number;
+    deployments: number;
+    incidentsOpened: number;
+    incidentsResolved: number;
+};
+```
+
+### `ChangelogRow` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ChangelogRow = {
+    id: string;
+    service: string;
+    title: string;
+    url: string | null;
+    atMs: number;
+
+    timeSource: "event" | "index";
 };
 ```
 
@@ -485,6 +560,201 @@ From `./agents/brief-types.js`.
 
 ```ts
 export type EvidenceKind = "source" | "pr" | "commit" | "migration" | "iac" | "adr";
+```
+
+### `ExcellenceBrief` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-composites.js`.
+
+```ts
+export type ExcellenceBrief = AgentBriefBase & {
+    kind: "excellence";
+    query: {
+        service: string | null;
+        team: string | null;
+        windowDays: number;
+    };
+
+    services: ExcellenceService[];
+    change: ExcellenceLane<{
+        rows: ExcellenceChangeRow[];
+        top: string[];
+    }>;
+    dora: ExcellenceLane<ExcellenceDoraServiceRow[]>;
+    flags: ExcellenceLane<ExcellenceFlagsSummary>;
+    incidents: ExcellenceLane<ExcellenceIncidentRow[]>;
+};
+```
+
+### `ExcellenceChangeRow` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceChangeRow = {
+    id: string;
+    kind: "active";
+    prs: number | null;
+    prGap: string | null;
+    deploys: number | null;
+    deployGap: string | null;
+    total: number;
+} | {
+    id: string;
+    kind: "quiet";
+} | {
+    id: string;
+    kind: "not_measurable";
+    gaps: string[];
+};
+```
+
+### `ExcellenceDoraMetricRow` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceDoraMetricRow = {
+    name: string;
+    value: number | null;
+    unit: string;
+    gap: string | null;
+};
+```
+
+### `ExcellenceDoraServiceRow` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceDoraServiceRow = {
+    id: string;
+    metrics: ExcellenceDoraMetricRow[];
+};
+```
+
+### `ExcellenceFlagsSummary` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceFlagsSummary = {
+    kind: "unbound";
+} | {
+    kind: "counts";
+    stale: number;
+    fresh: number;
+    notJudged: number;
+    archived: number;
+    notApplicable: number;
+
+    staleKeys: string[];
+
+    unsynced: string[];
+
+    zeroRows: string[];
+
+    emptyBindings: string[];
+
+    unboundServices: string[];
+};
+```
+
+### `ExcellenceIncidentRow` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceIncidentRow = {
+    id: string;
+    kind: "count";
+    open: number;
+    capped: boolean;
+
+    unknown: number;
+
+    unsynced: string[];
+} | {
+    id: string;
+    kind: "no_bindings";
+}
+
+ | {
+    id: string;
+    kind: "no_data";
+    unsynced: string[];
+}
+
+ | {
+    id: string;
+    kind: "unsynced";
+    sources: string[];
+};
+```
+
+### `ExcellenceLane` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceLane<T> = {
+    ok: true;
+    value: T;
+} | {
+    ok: false;
+    reason: string;
+};
+```
+
+### `ExcellenceService` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceService = {
+    id: string;
+    declared: boolean;
+    owners: ExcellenceSourced<string>[];
+};
+```
+
+### `ExcellenceServiceSource` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceServiceSource = "nimbus.toml" | "backstage" | "catalog-info" | "CODEOWNERS";
+```
+
+### `ExcellenceSourced` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceSourced<T> = {
+    value: T;
+    source: ExcellenceServiceSource;
+};
 ```
 
 ### `ExpertBrief` *(type-only)*
@@ -1065,6 +1335,232 @@ export declare class MockGateway {
 }
 ```
 
+### `NegotiateAgentActions` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateAgentActions = {
+    excluded: number;
+    unmatched: number;
+};
+```
+
+### `NegotiateAuthoredPrs` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateAuthoredPrs = {
+    count: number;
+    merged: number;
+    mergedCoverage: NegotiateCoverage;
+    evidence: NegotiateEvidence;
+    stats: {
+        additions: number;
+        deletions: number;
+        changedFiles: number;
+    } | null;
+    statsCoverage: NegotiateCoverage;
+};
+```
+
+### `NegotiateBrief` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-composites.js`.
+
+```ts
+export type NegotiateBrief = AgentBriefBase & {
+    kind: "negotiate";
+    query: {
+        sinceMs: number;
+    };
+    subject: NegotiateSubject;
+
+    sources: {
+
+        personalDocsConfigured: boolean;
+
+        personalDocsRecognised: string[];
+
+        personalDocsUnrecognised: string[];
+        personalDocsConfigKey: string;
+    };
+
+    unavailableEvidence: string[];
+
+    authoredPrs: NegotiateAuthoredPrs | null;
+    reviewedPrs: NegotiateReviewedPrs | null;
+    incidents: NegotiateIncidents | null;
+    tickets: NegotiateTickets | null;
+    ownership: NegotiateOwnership | null;
+    decisions: NegotiateDecisions | null;
+    writing: NegotiateWriting | null;
+};
+```
+
+### `NegotiateCoverage` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateCoverage = {
+    covered: number;
+    total: number;
+};
+```
+
+### `NegotiateDecisions` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateDecisions = {
+    authored: number;
+
+    unattributable: number;
+
+    evidence: NegotiateEvidence;
+};
+```
+
+### `NegotiateEvidence` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateEvidence = {
+    refs: NegotiateEvidenceRef[];
+    total: number;
+};
+```
+
+### `NegotiateEvidenceRef` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateEvidenceRef = {
+    title: string;
+    url: string | null;
+};
+```
+
+### `NegotiateIncidents` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateIncidents = {
+    resolved: number;
+    assigned: number;
+    unattributable: number;
+
+    errorIssuesAssigned: number;
+    evidence: NegotiateEvidence;
+};
+```
+
+### `NegotiateOwnership` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateOwnership = {
+    services: string[];
+    directories: string[];
+
+    lastPassAt: number | null;
+
+    truncated: boolean;
+
+    unmappedIdentitiesInIndex: number;
+};
+```
+
+### `NegotiateReviewedPrs` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateReviewedPrs = {
+    count: number;
+    approved: number;
+    changesRequested: number;
+
+    otherOrUnknown: number;
+    evidence: NegotiateEvidence;
+};
+```
+
+### `NegotiateSubject` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateSubject = {
+    personId: string | null;
+    source: "override" | "git" | "os" | "unresolved" | "explicit";
+    displayName: string | null;
+
+    isOther: boolean;
+};
+```
+
+### `NegotiateTickets` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateTickets = {
+    opened: number;
+    closedByAuthoredPr: number;
+    agentActions: NegotiateAgentActions;
+
+    evidence: NegotiateEvidence;
+};
+```
+
+### `NegotiateWriting` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type NegotiateWriting = {
+    docs: number;
+    notes: number;
+    messages: number;
+    evidence: NegotiateEvidence;
+    agentActions: NegotiateAgentActions;
+};
+```
+
 ### `NimbusExtensionServer`
 
 **Stability:** stable
@@ -1129,6 +1625,265 @@ From `./crypto/canonical-json.js`.
 export declare class NonIntegerNumberInManifest extends Error {
     readonly name = "NonIntegerNumberInManifest";
 }
+```
+
+### `OncallBrief` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-composites.js`.
+
+```ts
+export type OncallBrief = AgentBriefBase & {
+    kind: "oncall";
+    query: {
+
+        sinceMs: number;
+        nowMs: number;
+    };
+    selection: OncallSelection;
+
+    incident: OncallIncident;
+    otherActiveIncidents: OncallOtherIncident[];
+    syncFreshness: OncallSyncFreshness;
+
+    onCallNow: OncallOnCallNow | null;
+    binding: OncallServiceBinding;
+    deployment: OncallDeployment | null;
+    change: OncallChange | null;
+    ciRun: OncallCiRun | null;
+    messages: OncallMessage[];
+    priorIncidents: OncallPriorIncident[];
+
+    counts: OncallCounts;
+
+    truncatedCount: number;
+};
+```
+
+### `OncallChange` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallChange = {
+    id: string;
+    title: string;
+    url: string | null;
+    service: string;
+    mergedAtMs: number | null;
+    additions: number | null;
+    deletions: number | null;
+    changedFiles: number | null;
+};
+```
+
+### `OncallCiRun` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallCiRun = {
+    id: string;
+    title: string;
+    url: string | null;
+    service: string;
+    conclusion: string | null;
+    atMs: number;
+};
+```
+
+### `OncallCounts` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallCounts = {
+    messages: number;
+    priorIncidents: number;
+};
+```
+
+### `OncallDeployment` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallDeployment = {
+    id: string;
+    title: string;
+    url: string | null;
+    provider: string;
+    environment: string;
+    sha: string;
+    ref: string;
+    startedAtMs: number;
+    finishedAtMs: number | null;
+    conclusion: string;
+    workflowUrl: string | null;
+    ciRunExternalId: string | null;
+};
+```
+
+### `OncallIncident` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallIncident = {
+    id: string;
+    title: string;
+    url: string | null;
+
+    status: string | null;
+
+    severity: string | null;
+    urgency: string | null;
+    openedAtMs: number | null;
+    pagerdutyServiceId: string | null;
+    assigneeEmails: string[];
+};
+```
+
+### `OncallMessage` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallMessage = {
+    id: string;
+    service: string;
+    title: string;
+    url: string | null;
+    atMs: number;
+};
+```
+
+### `OncallNowShift` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallNowShift = {
+    userName: string;
+    scheduleName: string | null;
+    policyName: string | null;
+    level: number | null;
+
+    endMs: number | null;
+    isMe: boolean;
+    source: "pagerduty" | "jsm";
+};
+```
+
+### `OncallOnCallNow` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallOnCallNow = {
+    status: "ok" | "none_on_call" | "no_match" | "no_data";
+    asOfMs: number;
+    shifts: OncallNowShift[];
+
+    next: OncallNowShift[];
+    sources: {
+        source: "pagerduty" | "jsm";
+        oldestFetchedMs: number | null;
+        stale: boolean;
+    }[];
+
+    gaps: string[];
+};
+```
+
+### `OncallOtherIncident` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallOtherIncident = {
+    id: string;
+    title: string;
+    openedAtMs: number | null;
+};
+```
+
+### `OncallPriorIncident` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallPriorIncident = {
+    id: string;
+    title: string;
+    url: string | null;
+    openedAtMs: number | null;
+
+    resolvedAtMs: number | null;
+
+    closed: boolean;
+    resolvedByEmail: string | null;
+};
+```
+
+### `OncallSelection` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallSelection = "explicit" | "auto_assigned" | "auto_service";
+```
+
+### `OncallServiceBinding` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallServiceBinding = {
+    nimbusServiceId: string | null;
+    pagerdutyServiceId: string | null;
+};
+```
+
+### `OncallSyncFreshness` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type OncallSyncFreshness = {
+    lastSyncMs: number | null;
+
+    ageMs: number | null;
+
+    reason: "no_sync_record" | "never_synced" | null;
+};
 ```
 
 ### `OwnershipBrief` *(type-only)*
@@ -1317,6 +2072,154 @@ export type PreflightDownstream = {
 };
 ```
 
+### `PremortemBrief` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-composites.js`.
+
+```ts
+export type PremortemBrief = AgentBriefBase & {
+    kind: "premortem";
+    query: {
+        epicRef: string;
+        serviceOverrides: string[] | null;
+    };
+
+    epic: PremortemEpicView | null;
+
+    services: string[];
+    cohort: PremortemCohortResult;
+
+    risks: PremortemRisk[];
+    themes: PremortemTheme[];
+    watchers: PremortemWatcherProposal[];
+};
+```
+
+### `PremortemCohortCandidate` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type PremortemCohortCandidate = {
+    itemId: string;
+    key: string;
+    title: string;
+    services: string[];
+
+    createdAtMs: number | null;
+    resolvedAtMs: number;
+    statusCategory: "done" | "canceled";
+    childCount: number;
+    score: number;
+};
+```
+
+### `PremortemCohortResult` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type PremortemCohortResult = {
+    members: PremortemCohortCandidate[];
+    scannedCount: number;
+    oldestResolvedAtMs: number | null;
+};
+```
+
+### `PremortemEpicView` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type PremortemEpicView = {
+    itemId: string;
+
+    key: string;
+    title: string;
+
+    tracker?: "linear";
+};
+```
+
+### `PremortemProposalRiskKind` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type PremortemProposalRiskKind = "incident_coupling" | "deploy_failure";
+```
+
+### `PremortemRisk` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type PremortemRisk = {
+    kind: PremortemRiskKind;
+
+    summary: string;
+
+    value: number | null;
+
+    expectationOnly: boolean;
+};
+```
+
+### `PremortemRiskKind` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type PremortemRiskKind = "cycle_time" | "size_overrun" | "review_drag" | "incident_coupling" | "abandonment";
+```
+
+### `PremortemTheme` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type PremortemTheme = {
+    id: string;
+    service: string;
+    label: string;
+    status: "extracted" | "demoted";
+    confidence: number;
+    evidenceCount: number;
+    lastSeenAt: number;
+};
+```
+
+### `PremortemWatcherProposal` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type PremortemWatcherProposal = {
+    watcherId: string;
+    service: string;
+    riskKind: PremortemProposalRiskKind;
+    state: "created" | "already_present" | "suppressed";
+};
+```
+
 ### `PublisherKeyMismatch`
 
 **Deprecated:** since 1.32.0 — use `SignatureError` from `@nimbus-dev/sdk/signing` instead. The detached JWS envelope that replaces the flat `publisher.key` + `signature` shape this error class belongs to has now shipped, specified at `docs/spec/signing/v1/manifest-signature.md`. That surface reports **one** error class carrying a `reason` from §10's closed ten (`SIGNATURE_REASONS`) in place of one class per failure mode, so there is no subclass to catch. This one has no direct counterpart at all: the envelope resolves a key by RFC 7638 thumbprint against a caller-supplied trusted set rather than comparing a key the manifest declares, so the nearest reason is `kid-unknown`. May be removed in 2.0.0, no earlier than the release after next — see docs/DEPRECATION-POLICY.md.
@@ -1400,6 +2303,16 @@ From `./jmap-fastmail/index.js`.
 export declare const SUBMISSION_CAPABILITY = "urn:ietf:params:jmap:submission";
 ```
 
+### `SelfPersonSource` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type SelfPersonSource = "override" | "git" | "os" | "unresolved";
+```
+
 ### `ServiceMatchRoute` *(type-only)*
 
 **Stability:** stable
@@ -1465,6 +2378,102 @@ From `./crypto/verify-signature.js`.
 export declare class SignatureInvalidFormat extends Error {
     readonly name = "SignatureInvalidFormat";
 }
+```
+
+### `StandupBrief` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-composites.js`.
+
+```ts
+export type StandupBrief = AgentBriefBase & {
+    kind: "standup";
+    query: {
+
+        sinceMs: number;
+        nowMs: number;
+    };
+    identity: StandupIdentity;
+
+    prsActive: StandupRow[];
+    prsMerged: StandupRow[];
+    reviews: StandupRow[];
+    ticketsOpened: StandupRow[];
+    incidents: StandupRow[];
+    messages: StandupRow[];
+
+    counts: StandupCounts;
+
+    threadCount: number;
+
+    approximateCount: number;
+
+    nonGithubMergedPrs: number;
+
+    truncatedCount: number;
+};
+```
+
+### `StandupCounts` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type StandupCounts = {
+    prsActive: number;
+    prsMerged: number;
+    reviews: number;
+    ticketsOpened: number;
+    incidents: number;
+    messages: number;
+};
+```
+
+### `StandupIdentity` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type StandupIdentity = {
+    personId: string;
+    source: SelfPersonSource;
+
+    displayName: string | null;
+
+    personRowExists: boolean;
+};
+```
+
+### `StandupRow` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type StandupRow = {
+    id: string;
+    service: string;
+    title: string;
+    url: string | null;
+    atMs: number;
+    timeBasis: StandupTimeBasis;
+};
+```
+
+### `StandupTimeBasis` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type StandupTimeBasis = "event_field" | "event_column" | "last_touch";
 ```
 
 ### `StorybookStory` *(type-only)*
@@ -1961,6 +2970,16 @@ From `./agents/brief-guards.js`.
 export declare const isCatchupBrief: (x: unknown) => x is CatchupBrief;
 ```
 
+### `isChangelogBrief`
+
+**Stability:** stable
+
+From `./agents/brief-guards.js`.
+
+```ts
+export declare const isChangelogBrief: (x: unknown) => x is ChangelogBrief;
+```
+
 ### `isConflictBrief`
 
 **Stability:** stable
@@ -1979,6 +2998,16 @@ From `./agents/brief-guards.js`.
 
 ```ts
 export declare const isDecisionsBrief: (x: unknown) => x is DecisionsBrief;
+```
+
+### `isExcellenceBrief`
+
+**Stability:** stable
+
+From `./agents/brief-guards.js`.
+
+```ts
+export declare const isExcellenceBrief: (x: unknown) => x is ExcellenceBrief;
 ```
 
 ### `isExpertBrief`
@@ -2061,6 +3090,26 @@ From `./item-types.js`.
 export declare function isKnownItemType(v: unknown): v is KnownItemType;
 ```
 
+### `isNegotiateBrief`
+
+**Stability:** stable
+
+From `./agents/brief-guards.js`.
+
+```ts
+export declare const isNegotiateBrief: (x: unknown) => x is NegotiateBrief;
+```
+
+### `isOncallBrief`
+
+**Stability:** stable
+
+From `./agents/brief-guards.js`.
+
+```ts
+export declare const isOncallBrief: (x: unknown) => x is OncallBrief;
+```
+
 ### `isOwnershipBrief`
 
 **Stability:** stable
@@ -2079,6 +3128,26 @@ From `./agents/brief-guards.js`.
 
 ```ts
 export declare const isPreflightBrief: (x: unknown) => x is PreflightBrief;
+```
+
+### `isPremortemBrief`
+
+**Stability:** stable
+
+From `./agents/brief-guards.js`.
+
+```ts
+export declare const isPremortemBrief: (x: unknown) => x is PremortemBrief;
+```
+
+### `isStandupBrief`
+
+**Stability:** stable
+
+From `./agents/brief-guards.js`.
+
+```ts
+export declare const isStandupBrief: (x: unknown) => x is StandupBrief;
 ```
 
 ### `isWhyBrief`

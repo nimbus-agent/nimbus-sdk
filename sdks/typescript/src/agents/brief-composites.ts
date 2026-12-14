@@ -453,7 +453,13 @@ export type AgentBrief =
   | WhyBrief
   | GlossaryBrief
   | DecisionsBrief
-  | OwnershipBrief;
+  | OwnershipBrief
+  | ChangelogBrief
+  | StandupBrief
+  | OncallBrief
+  | ExcellenceBrief
+  | NegotiateBrief
+  | PremortemBrief;
 
 /**
  * `agents.whyPeek` result — a synchronous one-line answer, NOT a brief.
@@ -500,4 +506,10 @@ export type BriefFor<A extends AgentName> = {
   glossary: GlossaryBrief;
   decisions: DecisionsBrief;
   ownership: OwnershipBrief;
+  changelog: ChangelogBrief;
+  standup: StandupBrief;
+  oncall: OncallBrief;
+  excellence: ExcellenceBrief;
+  negotiate: NegotiateBrief;
+  premortem: PremortemBrief;
 }[A];

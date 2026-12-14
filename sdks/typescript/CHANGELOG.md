@@ -1,5 +1,16 @@
 # @nimbus-dev/sdk — Changelog
 
+## [4.0.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v3.1.0...typescript-v4.0.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **agents:** six more briefs join the roster, and the twelve match gateway 12.7.4 ([#315](https://github.com/nimbus-agent/nimbus-sdk/issues/315))
+
+### Features
+
+* **agents:** six more briefs join the roster, and the twelve match gateway 12.7.4 ([#315](https://github.com/nimbus-agent/nimbus-sdk/issues/315)) ([26efc90](https://github.com/nimbus-agent/nimbus-sdk/commit/26efc90450c72dc7d198d9e3717664f98e6f6f81))
+
 ## [3.1.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v3.0.0...typescript-v3.1.0) (2026-12-10)
 
 

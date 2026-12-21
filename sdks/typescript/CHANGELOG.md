@@ -1,5 +1,17 @@
 # @nimbus-dev/sdk — Changelog
 
+## [4.1.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v4.0.0...typescript-v4.1.0) (2026-12-21)
+
+
+### Features
+
+* **agents:** the excellence brief's optional security lane ([#317](https://github.com/nimbus-agent/nimbus-sdk/issues/317)) ([dba4709](https://github.com/nimbus-agent/nimbus-sdk/commit/dba47096d7e53376cb7b9324b2064c4e639fb10b))
+
+
+### Bug Fixes
+
+* **crypto:** signManifest works on Bun 1.5 (import the seed as PKCS[#8](https://github.com/nimbus-agent/nimbus-sdk/issues/8)) ([#318](https://github.com/nimbus-agent/nimbus-sdk/issues/318)) ([6d0d617](https://github.com/nimbus-agent/nimbus-sdk/commit/6d0d61794eb7d36f9fbae256bf6d7634461fa17d))
+
 ## [4.0.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v3.1.0...typescript-v4.0.0) (2026-12-14)
 
 

@@ -9,7 +9,7 @@ Every export of every `exports` entry point in `package.json`, as emitted to `di
 
 ## `.`
 
-235 exports.
+236 exports.
 
 ### `AGENT_KIND`
 
@@ -608,6 +608,8 @@ export type ExcellenceBrief = AgentBriefBase & {
     dora: ExcellenceLane<ExcellenceDoraServiceRow[]>;
     flags: ExcellenceLane<ExcellenceFlagsSummary>;
     incidents: ExcellenceLane<ExcellenceIncidentRow[]>;
+
+    security?: ExcellenceLane<ExcellenceSecurityRow[]>;
 };
 ```
 
@@ -738,6 +740,38 @@ export type ExcellenceLane<T> = {
 } | {
     ok: false;
     reason: string;
+};
+```
+
+### `ExcellenceSecurityRow` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type ExcellenceSecurityRow = {
+    id: string;
+    kind: "counts";
+    critical: number;
+    high: number;
+
+    oldestCritical: {
+        firstSeenMs: number;
+        label: string;
+    } | null;
+
+    shared: string[];
+
+    uncoveredRepos: string[];
+}
+
+ | {
+    id: string;
+    kind: "no_repos";
+} | {
+    id: string;
+    kind: "no_scanner_data";
 };
 ```
 

@@ -169,6 +169,11 @@ export async function verifyManifestSignature(
   if (!ok) throw new SignatureInvalid(); // NOSONAR S1874: throwing this deprecated class is this deprecated function's contract (errorToHardDisableReason maps it)
 }
 
+/** The DER header of an RFC 8410 Ed25519 private key: the 32-byte seed follows it. */
+const ED25519_PKCS8_PREFIX = new Uint8Array([
+  0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+]);
+
 /**
  * Deterministically sign a manifest's canonical bytes with `privkey` (32-byte
  * Ed25519 seed). Returns the 64-byte signature as base64. Any existing
@@ -189,14 +194,14 @@ export async function signManifest(
   privkey: Uint8Array,
 ): Promise<string> {
   if (privkey.length !== 32) throw new SignatureInvalidFormat(); // NOSONAR S1874: throwing this deprecated class is this deprecated function's contract (errorToHardDisableReason maps it)
-  const d = Buffer.from(privkey).toString("base64url");
-  const cryptoKey = await crypto.subtle.importKey(
-    "jwk",
-    { kty: "OKP", crv: "Ed25519", d },
-    { name: "Ed25519" },
-    false,
-    ["sign"],
-  );
+  // The seed goes in as PKCS#8 (RFC 8410), which needs no public half. A JWK would need `x` too:
+  // WebCrypto requires it for an OKP private key, and Bun 1.5 enforces that ("Invalid keyData").
+  const pkcs8 = new Uint8Array(ED25519_PKCS8_PREFIX.length + 32);
+  pkcs8.set(ED25519_PKCS8_PREFIX);
+  pkcs8.set(privkey, ED25519_PKCS8_PREFIX.length);
+  const cryptoKey = await crypto.subtle.importKey("pkcs8", pkcs8, { name: "Ed25519" }, false, [
+    "sign",
+  ]);
   const canonical = canonicalizeManifest(manifest); // NOSONAR S1874: legacy signatures cover the NFC bytes this emits; the replacement's bytes and errors differ
   const sig = await crypto.subtle.sign("Ed25519", cryptoKey, new Uint8Array(canonical));
   return encodeBase64(new Uint8Array(sig)); // NOSONAR S1874: the legacy signature is standard base64; the replacement base64urlEncode emits another alphabet

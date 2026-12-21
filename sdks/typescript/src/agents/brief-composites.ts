@@ -13,6 +13,7 @@ import type {
   ExcellenceFlagsSummary,
   ExcellenceIncidentRow,
   ExcellenceLane,
+  ExcellenceSecurityRow,
   ExcellenceService,
   ExpertFinding,
   GlossaryEntry,
@@ -383,7 +384,7 @@ export type OncallBrief = AgentBriefBase & {
 
 /**
  * Engineering health of a service or a team's services: recent change, DORA metrics, feature
- * flags and open incidents. Each lane is its value or the reason it could not be computed.
+ * flags, open incidents and open security findings. Each lane is its value or the reason it could not be computed.
  * Gateway: `agents/_lib/excellence-types.ts`.
  */
 export type ExcellenceBrief = AgentBriefBase & {
@@ -399,6 +400,12 @@ export type ExcellenceBrief = AgentBriefBase & {
   dora: ExcellenceLane<ExcellenceDoraServiceRow[]>;
   flags: ExcellenceLane<ExcellenceFlagsSummary>;
   incidents: ExcellenceLane<ExcellenceIncidentRow[]>;
+  /**
+   * Open critical and high security findings per declared service. The gateway fills it only for the
+   * owner's local CLI; every other caller gets `{ ok: false, reason }`. Optional because a gateway
+   * before 12.11.0 does not send it.
+   */
+  security?: ExcellenceLane<ExcellenceSecurityRow[]>;
 };
 
 /**

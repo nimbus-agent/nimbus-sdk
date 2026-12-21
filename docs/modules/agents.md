@@ -152,7 +152,7 @@ correct. The five claimed modules divide up as follows.
   `OncallCiRun`/`OncallMessage`/`OncallPriorIncident`/`OncallCounts`/`OncallSelection`/
   `OncallServiceBinding`/`OncallNowShift`/`OncallOnCallNow` for `oncall`;
   `ExcellenceService`/`ExcellenceLane`/`ExcellenceChangeRow`/`ExcellenceDoraMetricRow`/
-  `ExcellenceDoraServiceRow`/`ExcellenceFlagsSummary`/`ExcellenceIncidentRow`/
+  `ExcellenceDoraServiceRow`/`ExcellenceFlagsSummary`/`ExcellenceIncidentRow`/`ExcellenceSecurityRow`/
   `CatalogSourced`/`CatalogServiceSource` (shared with `ownership`) for `excellence`;
   `NegotiateSubject`/`NegotiateCoverage`/`NegotiateEvidence`/`NegotiateEvidenceRef`/`NegotiateAgentActions`/
   `NegotiateAuthoredPrs`/`NegotiateReviewedPrs`/`NegotiateIncidents`/`NegotiateTickets`/

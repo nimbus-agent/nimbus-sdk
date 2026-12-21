@@ -78,6 +78,7 @@ export type {
   ExcellenceFlagsSummary,
   ExcellenceIncidentRow,
   ExcellenceLane,
+  ExcellenceSecurityRow,
   ExcellenceService,
   ExpertFinding,
   ExtractionSource,

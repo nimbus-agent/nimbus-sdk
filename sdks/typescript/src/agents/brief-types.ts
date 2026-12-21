@@ -695,6 +695,28 @@ export type ExcellenceIncidentRow =
       sources: string[];
     };
 
+/**
+ * One declared service's open security findings, deduplicated across scanners. Display-only.
+ * `no_scanner_data` means none of its repositories has a finding of any status, so the index cannot
+ * tell "no scanner" from "a scanner that found nothing": never a 0.
+ */
+export type ExcellenceSecurityRow =
+  | {
+      id: string;
+      kind: "counts";
+      critical: number;
+      high: number;
+      /** The oldest open critical: when it was first seen, and its CVE, advisory id, title, package or rule. */
+      oldestCritical: { firstSeenMs: number; label: string } | null;
+      /** The OTHER declared services that claim one of this service's repositories. */
+      shared: string[];
+      /** This service's repositories with no finding of any status: never folded into the counts. */
+      uncoveredRepos: string[];
+    }
+  /** The service binds no forge repository. */
+  | { id: string; kind: "no_repos" }
+  | { id: string; kind: "no_scanner_data" };
+
 // --- negotiate -------------------------------------------------------------
 // Gateway: `agents/_lib/negotiate-types.ts`.
 

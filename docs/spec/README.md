@@ -485,8 +485,9 @@ the built `dist/`, via `sdks/typescript/scripts/framing-node.mjs` in the cross-O
 matrix: framing bottoms out in `TextDecoder`, whose edge behavior is not identical across
 runtimes, and a corpus other languages are told to trust must not encode one runtime's quirk.
 
-`sdks/typescript/scripts/negotiation-guard.test.ts` asserts the contract-version pattern is
-identical across its one TypeScript spelling and its five copies (the hello schema, the
+`sdks/typescript/scripts/negotiation-guard.test.ts` and
+`sdks/typescript/scripts/negotiation-schema.test.ts` together assert that the contract-version
+pattern is identical across its one TypeScript spelling and its five copies (the hello schema, the
 manifest schema, the rule registry, the spec document's prose, and the negotiation corpus's own
 case schema, which carries the pattern twice); that `hello.schema.json` stays outside any
 version directory, so the frozen-frame rule stays a failing test rather than only a comment;

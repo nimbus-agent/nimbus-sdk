@@ -10,13 +10,13 @@ import { repoRoot } from "./paths.ts";
 /**
  * Gate 4: no live document may deny that anything is deferred, while something is.
  *
- * The gates above check COUNTS and NAMES. This shipment proved a third kind of claim
+ * The gates in `corpus-parity.test.ts` check COUNTS and NAMES. This shipment proved a third kind of claim
  * exists and was gated by nothing: a **mechanism** — "nothing is deferred in either — so
  * a new case in a corpus both claim runs in both languages the moment it is indexed"
  * (`CLAUDE.md`), "every case, nothing deferred" (`docs/README.md`), "That is the same set
  * Python runs" (`docs/ROADMAP.md`, `sdks/go/README.md`). Every one became false the
  * moment `manifest-signature` landed with 38 Python deferrals, and not one of them
- * contains a number, so `COUNT_CLAIMS` could never have fired. They survived two
+ * contains a number, so that file's `COUNT_CLAIMS` could never have fired. They survived two
  * implementers and died only because a reviewer went looking for siblings of the one that
  * was caught.
  *
@@ -25,7 +25,7 @@ import { repoRoot } from "./paths.ts";
  *
  * Deliberately NOT a prose linter. It discovers files rather than reading a table — that
  * is the point, since the sentences it exists for lived in three documents and the tables
- * above name neither `docs/README.md` nor `docs/ROADMAP.md` — but it matches a short,
+ * there name neither `docs/README.md` nor `docs/ROADMAP.md` — but it matches a short,
  * closed list of phrases and nothing else.
  *
  * ONE DIRECTION ONLY. It does not fire when every `deferred` map is empty and the prose
@@ -74,7 +74,7 @@ const DEFERRAL_DENIALS: { pattern: RegExp; why: string }[] = [
 const SKIPPED_DIRS = new Set([".git", ".claude", ".superpowers", "node_modules", "dist"]);
 
 /**
- * Paths excluded for the reason `COUNT_CLAIMS` excludes them: dated records of what was
+ * Paths excluded for the reason `corpus-parity.test.ts` leaves them out of `COUNT_CLAIMS`: dated records of what was
  * true when written. RFC-0016 says "275 of 275 across all eight" and is right to.
  * `sdks/go/spec/data` is the committed mirror of `docs/spec`, already scanned upstream.
  */

@@ -2,21 +2,17 @@
  * Negotiation guard — `docs/spec/negotiation/` cannot drift from the reference implementation,
  * and its corpus cannot pass vacuously.
  *
- * The sixth guard in the family `docs/spec/README.md` documents. Five properties this file owns
- * that no fixture can assert about itself:
+ * The sixth guard in the family `docs/spec/README.md` documents. What the published documents say
+ * on their own, including the frozen frame, is held by `negotiation-schema.test.ts`. The
+ * properties this file owns, which no fixture can assert about itself:
  *
  * **Drift.** The contract-version pattern is spelled in six places — the one TypeScript module,
  * the manifest schema, the rule registry, the hello schema, and twice more inside the negotiation
  * corpus's own case schema (the agreed-version pattern and the parsed-set item pattern). All six
  * must be identical strings, or a binding written from one of them under- or over-accepts.
  *
- * **The frozen frame.** `hello.schema.json` must stay outside any version directory. The
- * frozen-shape rule (spec §5) is exactly the kind of constraint a later maintainer tidies away
- * while making the tree look consistent, so it is a failing test rather than only prose.
- *
- * **The exit code.** The reserved code is stated in the spec, held in a runtime constant, and
- * carried by every refusal case in the corpus. A number in three places drifts unless something
- * compares them.
+ * **The exit code.** Every refusal case in the corpus carries the reserved code the runtime
+ * holds. A number in several places drifts unless something compares them.
  *
  * **Check order.** A corpus that admits both readings of spec §6 — validate-then-intersect, or
  * short-circuit on an empty set — would pass vacuously for a binding that gets it wrong. An

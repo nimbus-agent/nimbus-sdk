@@ -1,4 +1,10 @@
-/** The published negotiation documents exist and the hello schema says what the spec says. */
+/**
+ * The published negotiation documents exist and the hello schema says what the spec says.
+ *
+ * **The frozen frame.** `hello.schema.json` must stay outside any version directory. The
+ * frozen-shape rule (spec §5) is exactly the kind of constraint a later maintainer tidies away
+ * while making the tree look consistent, so it is a failing test rather than only prose.
+ */
 
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -18,6 +24,7 @@ const readText = (path: string): string => readFileSync(join(repoRoot, path), "u
 
 const SPEC_PATH = "docs/spec/negotiation/v1/contract-version.md";
 const NEGOTIATION_DIR = "docs/spec/negotiation";
+
 describe("negotiation guard — the published documents exist", () => {
   test("the normative specification is present", () => {
     expect(existsSync(join(repoRoot, SPEC_PATH)), `${SPEC_PATH} is missing`).toBe(true);

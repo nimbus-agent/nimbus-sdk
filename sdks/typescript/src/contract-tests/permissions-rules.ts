@@ -23,7 +23,7 @@ import {
  * entry, which is what refuses an IPv4 literal that is lexically a valid label sequence.
  */
 // The pattern is assembled from named parts so each stays readable; the assembled pattern accepts
-// exactly what the JSON Schema's single literal accepts, which `contract-tests.test.ts` pins against the
+// exactly what the JSON Schema's single literal accepts, which `permissions-rules.test.ts` pins against the
 // original single-literal form on a corpus plus a generated sweep.
 const HOST_LABEL = `[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?`;
 const HOST_LENGTH_LOOKAHEAD = `(?=[^:]{1,253}(?::|$))`;

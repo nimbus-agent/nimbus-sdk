@@ -30,44 +30,33 @@
  */
 
 import { afterAll, describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import Ajv from "ajv";
 import {
   CONTRACT_HANDSHAKE_EXIT,
   CONTRACT_VERSION_PATTERN,
-  CONTRACT_VERSIONS,
   type ContractNegotiationResult,
   declaredVersionsMatch,
   manifestContractVersions,
   negotiateContractVersion,
 } from "../src/contract-version.ts";
-import {
-  encodeHello,
-  type HelloParseResult,
-  type HelloRefusalReason,
-  parseHello,
-} from "../src/ipc/hello.ts";
+import { type HelloParseResult, type HelloRefusalReason, parseHello } from "../src/ipc/hello.ts";
 import { createRecorder } from "./conformance-report.ts";
+import {
+  GITHUB_RAW_PREFIX,
+  HELLO_SCHEMA,
+  newAjv,
+  readJson,
+  VERSION_PATTERN,
+} from "./negotiation-documents.ts";
 import { repoRoot } from "./paths.ts";
 
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
-const readText = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
-
-const SPEC_PATH = "docs/spec/negotiation/v1/contract-version.md";
-const NEGOTIATION_DIR = "docs/spec/negotiation";
-const HELLO_SCHEMA_PATH = "docs/spec/negotiation/hello.schema.json";
 const MANIFEST_SCHEMA_PATH = "docs/spec/schemas/v1/extension-manifest.schema.json";
 const REGISTRY_PATH = "docs/spec/rules/v1/manifest-rules.json";
 const CORPUS_DIR = "docs/spec/conformance/v1/negotiation";
 const CORPUS_INDEX_PATH = `${CORPUS_DIR}/index.json`;
 const CORPUS_INDEX_SCHEMA_PATH = `${CORPUS_DIR}/index.schema.json`;
 const CASE_SCHEMA_PATH = `${CORPUS_DIR}/case.schema.json`;
-
-const GITHUB_RAW_PREFIX = "https://raw.githubusercontent.com/nimbus-agent/nimbus-sdk/main/";
-
-/** The one normative spelling. Every other copy is compared against this. */
-const VERSION_PATTERN = "^[1-9][0-9]*$";
 
 /**
  * Exhaustive against the union type: an eighth reason added to `HelloRefusalReason` fails
@@ -83,84 +72,11 @@ const ALL_HELLO_REFUSAL_REASONS: Record<HelloRefusalReason, true> = {
   "invalid-version": true,
   "duplicate-version": true,
 };
-
-const HELLO_SCHEMA = readJson(HELLO_SCHEMA_PATH) as Record<string, unknown>;
 const MANIFEST_SCHEMA = readJson(MANIFEST_SCHEMA_PATH) as Record<string, unknown>;
 const REGISTRY = readJson(REGISTRY_PATH) as {
   rules: { id: string; pattern?: string }[];
 };
 const CASE_SCHEMA = readJson(CASE_SCHEMA_PATH) as Record<string, unknown>;
-
-const newAjv = (): Ajv => new Ajv({ allErrors: true, strict: true });
-
-describe("negotiation guard — the published documents exist", () => {
-  test("the normative specification is present", () => {
-    expect(existsSync(join(repoRoot, SPEC_PATH)), `${SPEC_PATH} is missing`).toBe(true);
-  });
-
-  test("the specification states the reserved exit code the runtime holds", () => {
-    expect(readText(SPEC_PATH)).toContain(String(CONTRACT_HANDSHAKE_EXIT));
-  });
-
-  test("the specification states the version pattern verbatim", () => {
-    expect(readText(SPEC_PATH)).toContain(VERSION_PATTERN);
-  });
-
-  test("the spec tree's version directories agree with CONTRACT_VERSIONS", () => {
-    // CONTRACT_VERSIONS and the version the spec tree publishes must agree, so that a future
-    // v2 path cannot land without the runtime noticing. §3 of the normative document claims a one-to-one correspondence between a contract version and a
-    // published docs/spec/<area>/v1/ segment — this is the test that holds that claim to CI. A
-    // new spec-tree major must not land while the runtime's supported set stays behind.
-    const versionDirs = readdirSync(join(repoRoot, NEGOTIATION_DIR), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && /^v[0-9]+$/.test(entry.name))
-      .map((entry) => entry.name)
-      .sort();
-    const expected = [...CONTRACT_VERSIONS].map((v) => `v${v}`).sort();
-    expect(
-      versionDirs,
-      "docs/spec/negotiation/'s version directories and CONTRACT_VERSIONS disagree — §3 claims " +
-        "a one-to-one correspondence between a contract version and a published v<major>/ " +
-        "segment, and a new spec-tree major must not land while the runtime stays behind it.",
-    ).toEqual(expected);
-  });
-});
-
-describe("negotiation guard — the hello schema", () => {
-  test("its $id resolves to its own repository path", () => {
-    expect(HELLO_SCHEMA["$id"]).toBe(`${GITHUB_RAW_PREFIX}${HELLO_SCHEMA_PATH}`);
-  });
-
-  test("is published OUTSIDE any version directory", () => {
-    // Spec §5: a v1-only and a v2-only peer must be able to read each other's hello in order to
-    // discover they share nothing, so the frame's shape outlives every major. A version segment
-    // here would assert the opposite.
-    expect(
-      /\/v[0-9]+\//.test(HELLO_SCHEMA_PATH),
-      `${HELLO_SCHEMA_PATH} has a version segment — the hello frame's shape is frozen across ` +
-        "contract majors and must not be filed under one. See the spec's §5.",
-    ).toBe(false);
-  });
-
-  test("accepts the frame the reference implementation emits", () => {
-    const ajv = newAjv();
-    const validate = ajv.compile(HELLO_SCHEMA);
-    const frame: unknown = JSON.parse(encodeHello(CONTRACT_VERSIONS));
-    expect(validate(frame), ajv.errorsText(validate.errors)).toBe(true);
-  });
-
-  test("requires the discriminator", () => {
-    const ajv = newAjv();
-    const validate = ajv.compile(HELLO_SCHEMA);
-    expect(validate({ contractVersions: ["1"] })).toBe(false);
-    expect(validate({ nimbus: "goodbye", contractVersions: ["1"] })).toBe(false);
-  });
-
-  test("is open — unknown members are ignored, not rejected", () => {
-    const ajv = newAjv();
-    const validate = ajv.compile(HELLO_SCHEMA);
-    expect(validate({ nimbus: "hello", contractVersions: ["1"], extra: 1 })).toBe(true);
-  });
-});
 
 describe("negotiation guard — one pattern, six spellings", () => {
   test("the single TypeScript spelling is the normative one", () => {
@@ -270,6 +186,7 @@ const CASES: { entry: CorpusEntry; body: NegotiationCase }[] = CORPUS_INDEX.case
 
 const casesOfKind = (kind: NegotiationCase["kind"]): typeof CASES =>
   CASES.filter(({ body }) => body.kind === kind);
+afterAll(() => recorder.flush());
 
 const recorder = createRecorder("negotiation", "guard");
 afterAll(() => recorder.flush());

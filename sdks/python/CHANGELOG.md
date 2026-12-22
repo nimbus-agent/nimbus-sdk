@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.2](https://github.com/nimbus-agent/nimbus-sdk/compare/python-v0.24.1...python-v0.24.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **python:** make the test suite run from an unpacked sdist ([#320](https://github.com/nimbus-agent/nimbus-sdk/issues/320)) ([2ce1705](https://github.com/nimbus-agent/nimbus-sdk/commit/2ce1705ef85cb9740653e11b0c5c47ba897fa240))
+
 ## [0.24.1](https://github.com/nimbus-agent/nimbus-sdk/compare/python-v0.24.0...python-v0.24.1) (2026-12-11)
 
 

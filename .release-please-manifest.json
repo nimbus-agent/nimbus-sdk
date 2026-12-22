@@ -1,6 +1,6 @@
 {
   "sdks/typescript": "4.1.0",
-  "sdks/python": "0.24.1",
+  "sdks/python": "0.24.2",
   "tools/create-connector": "0.4.0",
   "sdks/go": "0.26.0"
 }

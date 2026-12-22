@@ -4,8 +4,12 @@
  * @moduleStability experimental
  */
 
-import type { McpRequestId } from "../protocol.js";
-import { isMcpJsonObject, MCP_ERROR_CODES, type McpJsonObject } from "../protocol.js";
+import {
+  isMcpJsonObject,
+  MCP_ERROR_CODES,
+  type McpJsonObject,
+  type McpRequestId,
+} from "../protocol.js";
 import { McpStateError } from "../state.js";
 import { type ConnectionState, idKey, isRequestId, type Session } from "./connection.js";
 import { runHandler } from "./input-rounds.js";

@@ -46,11 +46,13 @@ export function harness(
   return { sent, connection };
 }
 
+const FORM_ELICITATION: McpJsonObject = { elicitation: { form: {} } };
+
 export function modernCall(
   id: number,
   name: string,
   extra: McpJsonObject = {},
-  capabilities: McpJsonObject = { elicitation: { form: {} } },
+  capabilities: McpJsonObject = FORM_ELICITATION,
 ) {
   return {
     jsonrpc: "2.0",

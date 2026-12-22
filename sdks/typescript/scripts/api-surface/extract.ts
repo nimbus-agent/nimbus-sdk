@@ -186,7 +186,9 @@ type Resolved = { declaration: string; deprecated: string | null; stability: Tie
 
 /**
  * The declaration `name` of `file` stands for, followed through the module's own re-exports to
- * the module that declares it. The tier is that module's. `visited` ends a re-export cycle.
+ * the module that declares it. The tier is that module's. `visited` holds the exports already
+ * followed, each as its file and name, and ends a re-export cycle: one chain may pass a module
+ * more than once, under different names.
  */
 function resolveDeclaration(
   file: string,
@@ -199,9 +201,10 @@ function resolveDeclaration(
   const forward = index.forwards.get(name);
   const marker = index.deprecations.get(name) ?? null;
 
-  if (own === undefined && forward !== undefined && !visited.has(file)) {
+  const step = JSON.stringify([file, name]);
+  if (own === undefined && forward !== undefined && !visited.has(step)) {
     const target = resolveSpecifier(file, forward.module);
-    const seen = new Set([...visited, file]);
+    const seen = new Set([...visited, step]);
     const found = resolveDeclaration(target, forward.sourceName, indexOf, seen);
     return { ...found, deprecated: found.deprecated ?? marker };
   }

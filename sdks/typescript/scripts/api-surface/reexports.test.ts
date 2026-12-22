@@ -71,6 +71,21 @@ describe("buildSurface — a module that re-exports from modules of its own", ()
     ).toThrow(/dist\/own\.d\.ts has no @moduleStability tag/);
   });
 
+  test("follows a chain that passes one module twice, under two names", () => {
+    const [only] = surfaceOf({
+      "dist/index.d.ts": 'export { X } from "./a.js";',
+      "dist/a.d.ts": [
+        "/** @moduleStability stable */",
+        'export { Y as X } from "./b.js";',
+        'export { Real as Z } from "./c.js";',
+      ].join("\n"),
+      "dist/b.d.ts": '/** @moduleStability stable */\nexport { Z as Y } from "./a.js";',
+      "dist/c.d.ts": "/** @moduleStability frozen */\nexport interface Real {}",
+    });
+    expect(only?.declaration).toBe("export interface Real {}");
+    expect(only?.stability).toBe("frozen");
+  });
+
   test("ends a re-export cycle as a declaration not found", () => {
     const [only] = surfaceOf({
       "dist/index.d.ts": 'export { a } from "./x.js";',

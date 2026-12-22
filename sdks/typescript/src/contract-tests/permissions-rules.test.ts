@@ -3,7 +3,6 @@
 import { describe, expect, test } from "bun:test";
 import { validateManifest } from "../contract-tests.js";
 import { base } from "../test-support/manifests.js";
-import type { ExtensionManifest } from "../types.js";
 
 describe("validateManifest — object-form permissions (RFC-0024)", () => {
   const perms = (permissions: unknown) =>

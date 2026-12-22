@@ -10,8 +10,10 @@ does not depend on a working build backend.
 
 from __future__ import annotations
 
+import ast
 import io
 import tarfile
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -224,3 +226,26 @@ def test_main_reports_a_refusal_as_a_workflow_error(
     assert capsys.readouterr().out.startswith(
         "::error::dist/ must hold exactly one wheel and one sdist"
     )
+
+
+def test_the_sdist_leaves_out_every_test_of_an_unshipped_script() -> None:
+    """`scripts/` is not in the sdist, so a test importing from it cannot even be
+    collected by a packager running pytest on the unpacked archive."""
+    project = Path(__file__).resolve().parents[1]
+    scripts = {path.stem for path in (project / "scripts").iterdir()} - {"__pycache__"}
+    importers = set()
+    for test in (project / "tests").glob("test_*.py"):
+        for node in ast.walk(ast.parse(test.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom):
+                imported = [node.module or ""]
+            elif isinstance(node, ast.Import):
+                imported = [alias.name for alias in node.names]
+            else:
+                continue
+            if any(name.split(".")[0] in scripts for name in imported):
+                importers.add(f"tests/{test.name}")
+
+    config = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
+    excluded = set(config["tool"]["hatch"]["build"]["targets"]["sdist"]["exclude"])
+    assert importers, "no test imports a script — this guard would pass vacuously"
+    assert importers - excluded == set()

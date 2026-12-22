@@ -64,6 +64,10 @@ _RECORDER = recorder("manifest-signature")
 #: readable from an installed copy.
 _COVERAGE = Path(__file__).resolve().parents[3] / "docs" / "conformance-coverage.json"
 
+#: An sdist has ``PKG-INFO`` at its root and a checkout never does. Asked of the archive
+#: rather than of the file above, so a checkout that has lost that file still fails.
+_UNPACKED_SDIST = (Path(__file__).resolve().parents[1] / "PKG-INFO").is_file()
+
 # Filter the (file, case) PAIRS together — filtering CASES and then zipping FILES back
 # in would misalign every case after the first one a kind excludes.
 PAIRS = list(zip(FILES, CASES, strict=True))
@@ -213,6 +217,7 @@ def test_every_section_ten_token_is_asserted_by_a_verify_case() -> None:
     assert asserted == set(SIGNATURE_REASONS)
 
 
+@pytest.mark.skipif(_UNPACKED_SDIST, reason="not a repository checkout")
 def test_skipped_cases_are_exactly_the_declared_deferrals() -> None:
     """The runner and ``conformance-coverage.json`` must not disagree.
 

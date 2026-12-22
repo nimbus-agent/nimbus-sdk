@@ -49,12 +49,8 @@
 import { checkAggregate } from "./conventional-commit.ts";
 import { encodeAnnotation, out } from "./conventional-commit-guard/output.ts";
 import { fetchCommits } from "./conventional-commit-guard/pull-request.ts";
-import {
-  printCarried,
-  printSurface,
-  surfaceFailuresFor,
-} from "./conventional-commit-guard/report.ts";
-import { surfaceChanges } from "./conventional-commit-guard/surface.ts";
+import { printCarried, printSurface } from "./conventional-commit-guard/report.ts";
+import { surfaceChanges, surfaceFailuresFor } from "./conventional-commit-guard/surface.ts";
 import {
   EXIT_ERROR,
   EXIT_OK,

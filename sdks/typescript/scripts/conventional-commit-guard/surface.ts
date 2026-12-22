@@ -1,8 +1,19 @@
-/** The surface side of the guard: the three goldens base to head, and the RFC a frozen change cites. */
+/** The surface side of the guard: the three goldens base to head, and what they ask of the pull request. */
 
 import { existsSync, readdirSync } from "node:fs";
+import {
+  compareImpact,
+  impactOfSubject,
+  parseConventionalSubject,
+} from "../conventional-commit.ts";
 import { joinRepo } from "../paths.ts";
-import { diffSurfaces, parseSurface, type SurfaceChange } from "../stability-rules.ts";
+import {
+  diffSurfaces,
+  parseSurface,
+  type requiredFor,
+  type SurfaceChange,
+} from "../stability-rules.ts";
+import type { PullRequestRef } from "./pull-request.ts";
 
 /** The three generated goldens the tiered-stability rule diffs. */
 const GOLDENS = [
@@ -92,4 +103,35 @@ export function citesAnExistingRfc(body: string): boolean {
   // that only happens to work from the repo root.
   const present = readdirSync(joinRepo("docs/rfcs"));
   return cited.some((number) => present.some((file) => file.startsWith(`${number}-`)));
+}
+
+/** Why the pull request declares less than its surface diff requires; empty when it does not. */
+export function surfaceFailuresFor(
+  target: PullRequestRef,
+  changes: readonly SurfaceChange[],
+  required: ReturnType<typeof requiredFor>,
+): string[] {
+  const declaredSubject = parseConventionalSubject(target.title);
+  const declared = declaredSubject === null ? "none" : impactOfSubject(declaredSubject);
+  const declaredBreaking = declaredSubject?.breaking ?? false;
+
+  const surfaceFailures: string[] = [];
+  if (compareImpact(declared, required.impact) < 0) {
+    surfaceFailures.push(
+      `the surface diff requires at least "${required.impact}" but the subject declares ` +
+        `"${declared}". Changed: ${changes.map((c) => `${c.name} (${c.kind}, ${c.tier})`).join(", ")}`,
+    );
+  }
+  if (required.breaking && !declaredBreaking) {
+    surfaceFailures.push(
+      "a stable or frozen export was removed, changed or demoted — the subject needs `!`",
+    );
+  }
+  if (required.needsRfc && !citesAnExistingRfc(target.body)) {
+    surfaceFailures.push(
+      "a frozen module's surface changed — the PR body must cite an RFC-NNNN that exists " +
+        "under docs/rfcs/",
+    );
+  }
+  return surfaceFailures;
 }

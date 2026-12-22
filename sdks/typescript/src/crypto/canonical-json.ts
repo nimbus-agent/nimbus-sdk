@@ -97,11 +97,8 @@ export function canonicalize(value: unknown, depth = 0): string {
   }
   if (typeof value === "object") {
     const obj = value as Record<string, unknown>;
-    const keys = Object.keys(obj).sort((a, b) => {
-      if (a < b) return -1;
-      if (a > b) return 1;
-      return 0;
-    });
+    // An object's keys are distinct, so the comparator never sees two equal ones.
+    const keys = Object.keys(obj).sort((a, b) => (a < b ? -1 : 1));
     return (
       "{" +
       keys.map((k) => `${JSON.stringify(k)}:${canonicalize(obj[k], depth + 1)}`).join(",") + // NOSONAR S1874: the deprecated function recursing into itself; the replacement emits different bytes

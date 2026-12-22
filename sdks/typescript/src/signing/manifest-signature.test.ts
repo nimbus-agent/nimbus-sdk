@@ -391,6 +391,16 @@ describe("a misbehaving WebCrypto still answers inside §10's closed set", () =>
     expect((caught as SignatureError).cause).toBe(failure);
   });
 
+  // bun has imported a JWK whose `d` does not match its `x` and signed with `d`; node rejects
+  // the pair at importKey. A runtime of the first kind is caught only by the probe's verify.
+  test("a correspondence probe that does not verify is key-unsupported", async () => {
+    override("verify", (async () => false) as unknown as SubtleCrypto["verify"]);
+    await expect(signManifest(MANIFEST, priv)).rejects.toMatchObject({
+      reason: "key-unsupported",
+      cause: undefined,
+    });
+  });
+
   // The measured case: WebCrypto rejects a key by THROWING from importKey. Signing maps that
   // throw to key-unsupported and verifying maps it to signature-invalid, each keeping it.
   test("a throw from importKey is key-unsupported when signing, with the original as cause", async () => {

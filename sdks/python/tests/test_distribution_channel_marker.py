@@ -76,17 +76,18 @@ def test_a_realpath_raising_anything_yields_the_input_unchanged() -> None:
 
 
 @pytest.mark.parametrize(
-    ("exec_path", "marker"),
+    ("platform", "exec_path", "marker"),
     [
-        ("/nimbus", "/nimbus-channel"),
-        ("/opt//nimbus", "/opt/nimbus-channel"),
-        ("nimbus", "./nimbus-channel"),
+        ("linux", "/nimbus", "/nimbus-channel"),
+        ("win32", "C:\\nimbus.exe", "C:\\nimbus-channel"),
+        ("linux", "/opt///nimbus", "/opt/nimbus-channel"),
+        ("linux", "nimbus", "./nimbus-channel"),
     ],
 )
 def test_the_marker_is_read_from_the_executables_directory(
-    exec_path: str, marker: str
+    platform: str, exec_path: str, marker: str
 ) -> None:
-    # §6.1's dirname: the root is kept, and a doubled separator before the file name is
+    # §6.1's dirname: a root is kept, and a run of separators before the file name is
     # dropped rather than carried into the marker's path.
     assert (
         resolve_distribution_channel(
@@ -94,7 +95,7 @@ def test_the_marker_is_read_from_the_executables_directory(
             exec_path=exec_path,
             realpath=lambda p: p,
             read_file=lambda p: "msi" if p == marker else None,
-            platform="linux",
+            platform=platform,
         )
         == "msi"
     )

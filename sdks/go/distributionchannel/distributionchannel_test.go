@@ -64,3 +64,30 @@ func TestWin32SidecarAbsoluteness(t *testing.T) {
 		}
 	}
 }
+
+// §6.1's dirname at its edges: a binary directly under a root keeps that root as its
+// directory, and a run of separators before the file name is dropped rather than carried
+// into the marker's path.
+func TestTheMarkerIsReadFromTheExecutablesDirectory(t *testing.T) {
+	for _, tc := range []struct{ platform, execPath, marker string }{
+		{"linux", "/nimbus", "/nimbus-channel"},
+		{"win32", `C:\nimbus.exe`, `C:\nimbus-channel`},
+		{"linux", "/opt///nimbus", "/opt/nimbus-channel"},
+		{"linux", "nimbus", "./nimbus-channel"},
+	} {
+		cfg := Config{
+			ExecPath: tc.execPath,
+			Realpath: func(p string) (string, error) { return p, nil },
+			ReadFile: func(p string) (string, error) {
+				if p == tc.marker {
+					return "msi", nil
+				}
+				return "", os.ErrNotExist
+			},
+			Platform: tc.platform,
+		}.WithEnv(map[string]string{})
+		if channel, ok := Resolve(cfg); !ok || channel != MSI {
+			t.Errorf("Resolve(%q) = %q, %v; want the marker at %q", tc.execPath, channel, ok, tc.marker)
+		}
+	}
+}

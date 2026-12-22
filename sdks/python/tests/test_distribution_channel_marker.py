@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from nimbus_sdk.distribution_channel import (
     MARKER_FILENAME,
     resolve_distribution_channel,
@@ -70,4 +72,30 @@ def test_a_realpath_raising_anything_yields_the_input_unchanged() -> None:
             platform="linux",
         )
         == "desktop"
+    )
+
+
+@pytest.mark.parametrize(
+    ("platform", "exec_path", "marker"),
+    [
+        ("linux", "/nimbus", "/nimbus-channel"),
+        ("win32", "C:\\nimbus.exe", "C:\\nimbus-channel"),
+        ("linux", "/opt///nimbus", "/opt/nimbus-channel"),
+        ("linux", "nimbus", "./nimbus-channel"),
+    ],
+)
+def test_the_marker_is_read_from_the_executables_directory(
+    platform: str, exec_path: str, marker: str
+) -> None:
+    # §6.1's dirname: a root is kept, and a run of separators before the file name is
+    # dropped rather than carried into the marker's path.
+    assert (
+        resolve_distribution_channel(
+            env={},
+            exec_path=exec_path,
+            realpath=lambda p: p,
+            read_file=lambda p: "msi" if p == marker else None,
+            platform=platform,
+        )
+        == "msi"
     )

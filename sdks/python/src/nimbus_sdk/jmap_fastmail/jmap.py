@@ -22,6 +22,8 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from nimbus_sdk._whitespace import trim as _trim
+from nimbus_sdk.jmap_fastmail._host import _host_key
+from nimbus_sdk.jmap_fastmail._records import _as_record, _as_string
 
 #: Frozen per RFC-0015's mechanical definition: backed by a normative document under
 #: ``docs/spec/`` -- ``batteries/v1/jmap.md`` -- AND executed by a conformance-corpus
@@ -70,36 +72,6 @@ EMAIL_PROPERTIES: tuple[str, ...] = (
 )
 
 _BODY_PROPERTIES = ["partId", "blobId", "size", "name", "type", "disposition"]
-
-#: §5.2 -- the ports omitted from a host because they are the scheme's default.
-_DEFAULT_PORTS = {"https": 443, "http": 80}
-
-# ---------------------------------------------------------------------------
-# §3 Two primitives
-# ---------------------------------------------------------------------------
-
-
-def _as_record(value: object) -> dict[str, Any] | None:
-    """§3 -- a non-null, non-array object, else an absence.
-
-    ``isinstance(v, dict)`` gets the array exclusion for free; JavaScript needs an
-    explicit ``Array.isArray`` arm because ``typeof [] === "object"`` there.
-    """
-    return value if isinstance(value, dict) else None
-
-
-def _as_string(value: object) -> str | None:
-    """§3 -- a string that is NOT empty, else an absence.
-
-    The empty-string rule is the one §3 predicts will be missed. Throughout this module
-    "absent" and "present but empty" are the same condition for a string field: a
-    binding whose ``as_string`` returned ``""`` would build a session with ``apiUrl=""``
-    and then try to fetch it.
-    """
-    if isinstance(value, str) and value != "":
-        return value
-    return None
-
 
 # ---------------------------------------------------------------------------
 # Shapes
@@ -182,28 +154,6 @@ def parse_session(parsed: object) -> JmapSession | None:
 # ---------------------------------------------------------------------------
 # §5 API URL validation
 # ---------------------------------------------------------------------------
-
-
-def _host_key(split: Any) -> str:
-    """§5.2's host: lowercased, no userinfo, default port omitted, IPv6 brackets kept.
-
-    Spelled out rather than delegated, because the three languages' obvious accessors
-    disagree three ways and a DIFFERENT pair agrees each time (§5.2's table).
-    Specifically for Python: ``.netloc`` carries userinfo and raw case, and a bare
-    ``.hostname`` + ``.port`` compose keeps a default ``:443`` -- which the reference
-    drops -- and strips an IPv6 literal's brackets, yielding ``2001:db8::1:8443`` with
-    nothing to mark where the address ends. Two of those three change the accept/reject
-    VERDICT, not just the string.
-    """
-    host = (split.hostname or "").lower()
-    if ":" in host:
-        # An IPv6 literal. .hostname strips the brackets; the reference keeps them, and
-        # without them the port is not separable from the address.
-        host = f"[{host}]"
-    port = split.port
-    if port is not None and port != _DEFAULT_PORTS.get(split.scheme.lower()):
-        host = f"{host}:{port}"
-    return host
 
 
 def validate_api_url(candidate: str, allowed_base: str) -> str:

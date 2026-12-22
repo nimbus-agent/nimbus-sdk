@@ -215,3 +215,12 @@ def test_main_with_a_valid_dist_returns_0(tmp_path: Path) -> None:
     _write_wheel(tmp_path, names)
     _write_sdist(tmp_path, names)
     assert main([str(tmp_path), VERSION]) == 0
+
+
+def test_main_reports_a_refusal_as_a_workflow_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main([str(tmp_path), VERSION]) == 1
+    assert capsys.readouterr().out.startswith(
+        "::error::dist/ must hold exactly one wheel and one sdist"
+    )

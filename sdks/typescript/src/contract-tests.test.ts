@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
 import type { AuditLogger } from "./audit-logger.js";
-import { base } from "./contract-tests/permissions-rules.test.js";
 import {
   assertV1AuditLoggerShape,
   assertV1HitlRequestGuard,
@@ -10,6 +9,7 @@ import {
   runContractTests,
   validateManifest,
 } from "./contract-tests.js";
+import { base } from "./test-support/manifests.js";
 import type { ExtensionManifest } from "./types.js";
 
 describe("runContractTests", () => {

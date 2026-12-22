@@ -2,20 +2,8 @@
 
 import { describe, expect, test } from "bun:test";
 import { validateManifest } from "../contract-tests.js";
+import { base } from "../test-support/manifests.js";
 import type { ExtensionManifest } from "../types.js";
-
-export const base = (): ExtensionManifest => ({
-  id: "demo.ext",
-  displayName: "Demo",
-  version: "0.1.0",
-  description: "Demo extension",
-  author: "nimbus",
-  entrypoint: "dist/index.js",
-  runtime: "bun",
-  permissions: ["read"],
-  hitlRequired: [],
-  minNimbusVersion: "0.1.0",
-});
 
 describe("validateManifest — object-form permissions (RFC-0024)", () => {
   const perms = (permissions: unknown) =>

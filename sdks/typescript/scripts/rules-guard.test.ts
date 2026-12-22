@@ -72,7 +72,7 @@ describe("rules guard — the registry", () => {
     const implemented = MANIFEST_RULES.map((r) => r.id).sort();
     expect(
       implemented,
-      `${REGISTRY_PATH} and src/contract-tests.ts disagree.\n` +
+      `${REGISTRY_PATH} and src/contract-tests/manifest-rules.ts disagree.\n` +
         `  only in the registry:    ${published.filter((id) => !implemented.includes(id)).join(", ") || "(none)"}\n` +
         `  only in the TypeScript:  ${implemented.filter((id) => !published.includes(id)).join(", ") || "(none)"}`,
     ).toEqual(published);

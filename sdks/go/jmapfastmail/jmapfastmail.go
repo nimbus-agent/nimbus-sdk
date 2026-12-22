@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"net/url"
 	"regexp"
 	"strings"
@@ -43,45 +42,6 @@ func EmailProperties() []string {
 		"textBody", "bodyValues",
 	}
 }
-
-func bodyProperties() []string {
-	return []string{"partId", "blobId", "size", "name", "type", "disposition"}
-}
-
-// §5.2 — the ports omitted from a host because they are the scheme's default.
-var defaultPorts = map[string]string{"https": "443", "http": "80"}
-
-// ---------------------------------------------------------------------------
-// §3 Two primitives
-// ---------------------------------------------------------------------------
-
-// asRecord applies §3 — a non-null, non-array object, else an absence.
-//
-// Decoded JSON gives an object as map[string]any and an array as []any, so the type switch
-// separates them for free. JavaScript needs an explicit Array.isArray arm because
-// `typeof [] === "object"` there.
-func asRecord(v any) map[string]any {
-	if m, ok := v.(map[string]any); ok {
-		return m
-	}
-	return nil
-}
-
-// asString applies §3 — a string that is NOT empty, else an absence.
-//
-// The empty-string rule is the one §3 predicts will be missed: throughout this package
-// "absent" and "present but empty" are the same condition for a string field. The bool is
-// the absence, because Go's zero value for a string is "" and that is a value §3 rejects.
-func asString(v any) (string, bool) {
-	s, ok := v.(string)
-	if !ok || s == "" {
-		return "", false
-	}
-	return s, true
-}
-
-// ptr returns a pointer to v.
-func ptr(v string) *string { return &v }
 
 // ---------------------------------------------------------------------------
 // Shapes
@@ -185,37 +145,6 @@ func ParseSession(parsed any) *Session {
 // apiURLError below carries the message verbatim and reports this sentinel from Is instead.
 var ErrInvalidAPIURL = errors.New("jmapfastmail: invalid JMAP apiUrl")
 
-// apiURLError is a §5 rejection whose Error() is exactly the specified message.
-type apiURLError struct{ msg string }
-
-func (e *apiURLError) Error() string { return e.msg }
-
-// Is reports ErrInvalidAPIURL so errors.Is works, without the sentinel appearing in the
-// message a conformance case compares.
-func (e *apiURLError) Is(target error) bool { return target == ErrInvalidAPIURL }
-
-// hostKey applies §5.2's normalisation: lowercased, no userinfo, default port omitted, IPv6
-// brackets kept.
-//
-// Spelled out rather than delegated, because the three languages' obvious accessors disagree
-// three ways and a DIFFERENT pair agrees each time. Go's own hazard is CASE: url.URL.Host
-// excludes userinfo and keeps brackets already, but does NOT lowercase — measured,
-// https://API.Example.COM/ yields "API.Example.COM" — so a naive comparison rejects a
-// candidate JavaScript and Python accept. Go also keeps a default :443 that the reference
-// drops. Both of those change the accept/reject VERDICT, not merely the string.
-func hostKey(u *url.URL) string {
-	host := strings.ToLower(u.Hostname())
-	if strings.Contains(host, ":") {
-		// An IPv6 literal. Hostname() strips the brackets; without them the port is not
-		// separable from the address.
-		host = "[" + host + "]"
-	}
-	if port := u.Port(); port != "" && port != defaultPorts[strings.ToLower(u.Scheme)] {
-		host += ":" + port
-	}
-	return host
-}
-
 // ValidateAPIURL applies §5, returning the accepted RE-SERIALISED candidate or an error.
 //
 // It guards the one value in this battery chosen by a remote party: the session resource is
@@ -304,19 +233,6 @@ func FormatAddresses(v any) []string {
 		}
 	}
 	return out
-}
-
-// sizeBytes applies §6.2 — the size when it is a finite number, else an absence.
-//
-// Never zero for a non-finite input: §6.2 makes "no size" and "zero bytes" different answers.
-// A JSON bool decodes to Go's bool rather than a number, so unlike Python there is no
-// bool-is-an-int trap here — the type assertion excludes it.
-func sizeBytes(v any) *float64 {
-	f, ok := v.(float64)
-	if !ok || math.IsNaN(f) || math.IsInf(f, 0) {
-		return nil
-	}
-	return &f
 }
 
 // ExtractAttachments applies §6.2 — one entry per element, INCLUDING non-records.
@@ -447,52 +363,6 @@ func ViewEmail(raw any) *EmailView {
 // ---------------------------------------------------------------------------
 // §7 Request builders
 // ---------------------------------------------------------------------------
-
-// emailGetArgs is §7.1's shared Email/get arguments, with the ids reference spliced in.
-func emailGetArgs(accountID string, idsRef map[string]any) map[string]any {
-	args := map[string]any{"accountId": accountID}
-	for k, v := range idsRef {
-		args[k] = v
-	}
-	args["properties"] = EmailProperties()
-	args["fetchTextBodyValues"] = true
-	args["maxBodyValueBytes"] = MaxBodyValueBytes
-	args["bodyProperties"] = bodyProperties()
-	return args
-}
-
-// queryThenGet is §7.2's Email/query → Email/get pair, which list and search both are.
-//
-// Built in one place because the two halves have to agree: "q" is the query's client id AND
-// the resultOf the get resolves against. A rename in one copy that missed the other produces
-// an unresolved-reference error from the server at runtime, against a live account.
-//
-// filter is the only axis of variation, and the list form omits it ENTIRELY — not a null,
-// not an empty object, which is why this takes a nil map rather than an empty one.
-func queryThenGet(accountID string, limit int, filter map[string]any) Request {
-	query := map[string]any{"accountId": accountID}
-	if filter != nil {
-		query["filter"] = filter
-	}
-	query["sort"] = []any{map[string]any{"property": "receivedAt", "isAscending": false}}
-	query["collapseThreads"] = false
-	query["limit"] = limit
-	return Request{
-		Using: []string{CoreCapability, MailCapability},
-		MethodCalls: []MethodCall{
-			{Name: "Email/query", Args: query, ClientID: "q"},
-			{
-				Name: "Email/get",
-				Args: emailGetArgs(accountID, map[string]any{
-					"#ids": map[string]any{
-						"resultOf": "q", "name": "Email/query", "path": "/ids",
-					},
-				}),
-				ClientID: "e",
-			},
-		},
-	}
-}
 
 // BuildListRequest applies §7.2 — the most-recent limit emails, then their views. No filter.
 func BuildListRequest(accountID string, limit int) Request {

@@ -114,7 +114,8 @@ Growth here is deliberately gated by the [inclusion policy](./INCLUSION-POLICY.m
 ### 4. Test harness & IPC
 
 - `sdks/typescript/src/contract-tests.ts` — `runContractTests`, which validates a
-  connector against the v1 contract (e.g. `assertNoRowDataTools`).
+  connector against the v1 contract (e.g. `assertNoRowDataTools`); the manifest rules and
+  the row-data check live in `sdks/typescript/src/contract-tests/`.
 - `sdks/typescript/src/testing/` — `MockGateway` (in-process gateway stub) and the
   sandbox contract / probe utilities.
 - `sdks/typescript/src/ipc/` — the NDJSON line-reader that frames messages between a

@@ -16,6 +16,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
@@ -238,6 +239,78 @@ def test_main_with_an_empty_required_environment_variable_returns_nonzero(
         monkeypatch.setenv(name, "placeholder")
     monkeypatch.setenv("PYPI_ENVIRONMENT", "")
     assert main() == 1
+
+
+# --- verify_artifact's own decisions --------------------------------------------------
+#
+# Signature verification is Sigstore's and runs in the opt-in tests below. What is this
+# module's own is what it does with a verified attestation, so the attestation is stood
+# in for here and the certificate is the real one from the fixture.
+
+
+def _provenance_of(*attestations: object) -> Provenance:
+    bundle = SimpleNamespace(attestations=list(attestations))
+    return cast(Provenance, SimpleNamespace(attestation_bundles=[bundle]))
+
+
+def _verified_attestation() -> object:
+    provenance = Provenance.model_validate_json(FIXTURE.read_bytes())
+    real = provenance.attestation_bundles[0].attestations[0]
+    return SimpleNamespace(
+        verification_material=real.verification_material,
+        verify=lambda _policy, _distribution: ("publish/v1", None),
+    )
+
+
+def _verify(tmp_path: Path, provenance: Provenance, environment: str) -> str:
+    wheel = tmp_path / "nimbus_dev_sdk-0.1.0-py3-none-any.whl"
+    wheel.write_bytes(b"wheel")
+    return verify_artifact(
+        provenance=provenance,
+        artifact=wheel,
+        repository=REPOSITORY,
+        workflow_ref=WORKFLOW_REF,
+        sha=COMMIT_SHA,
+        environment=environment,
+    )
+
+
+def test_a_verified_attestation_from_the_environment_returns_its_predicate(
+    tmp_path: Path,
+) -> None:
+    provenance = _provenance_of(_verified_attestation())
+    assert _verify(tmp_path, provenance, ENVIRONMENT) == "publish/v1"
+
+
+def test_a_certificate_naming_another_environment_is_refused(tmp_path: Path) -> None:
+    provenance = _provenance_of(_verified_attestation())
+    with pytest.raises(VerifyError, match="names environment 'pypi', expected 'test'"):
+        _verify(tmp_path, provenance, "test")
+
+
+def test_a_provenance_without_attestations_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(VerifyError, match="carries no attestations"):
+        _verify(tmp_path, _provenance_of(), ENVIRONMENT)
+
+
+def test_main_reports_a_provenance_without_attestations(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    provenance = tmp_path / "provenance.json"
+    provenance.write_text('{"version": 1, "attestation_bundles": []}', "utf-8")
+    wheel = tmp_path / "nimbus_dev_sdk-0.1.0-py3-none-any.whl"
+    wheel.write_bytes(b"wheel")
+    values = (provenance, wheel, REPOSITORY, WORKFLOW_REF, COMMIT_SHA, ENVIRONMENT)
+    for name, value in zip(REQUIRED_ENV, values, strict=True):
+        monkeypatch.setenv(name, str(value))
+
+    assert main() == 1
+    assert capsys.readouterr().out.startswith(
+        "::error::attestation verification failed: "
+        "provenance document carries no attestations"
+    )
 
 
 # --- Opt-in: these reach Sigstore's TUF trust root over the network ------------------

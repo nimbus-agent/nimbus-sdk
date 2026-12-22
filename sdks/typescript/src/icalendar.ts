@@ -154,7 +154,7 @@ function hasParam(line: string, param: string): boolean {
  * authorised by RFC-0017 §6.1; the corpus case is what found it.
  *
  * The same reasoning, and the same code point, are written out at `foldAscii` in
- * `contract-tests.ts`. Kept local rather than shared: that module is `frozen`, and lifting a
+ * `contract-tests/row-data-tools.ts`. Kept local rather than shared: that module is `frozen`, and lifting a
  * helper out of it is a surface decision this change has no mandate to make.
  */
 function foldAscii(value: string): string {
@@ -326,13 +326,9 @@ export function parseICalendar(ics: string): ParsedEvent[] {
     const results: ParsedEvent[] = [];
 
     for (const block of blocks) {
-      try {
-        const event = parseVEventBlock(block);
-        if (event !== null) {
-          results.push(event);
-        }
-      } catch {
-        // Skip malformed blocks
+      const event = parseVEventBlock(block);
+      if (event !== null) {
+        results.push(event);
       }
     }
 

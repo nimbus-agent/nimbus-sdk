@@ -52,9 +52,11 @@ include = ["src/", "tests/", "README.md", "CHANGELOG.md", "pyproject.toml", "hat
 # out for the same result by another road: it reads the repository's docs/fixtures/.
 exclude = [
   "tests/test_api_surface.py",
+  "tests/test_api_surface_rendering.py",
   "tests/test_gate_dist.py",
   "tests/test_handshake_differential.py",
   "tests/test_stability.py",
+  "tests/test_surface_snapshot_errors.py",
   "tests/test_verify_publish.py",
 ]
 artifacts = ["src/nimbus_sdk/_data/**"]

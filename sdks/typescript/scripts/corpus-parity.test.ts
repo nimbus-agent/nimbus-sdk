@@ -14,11 +14,11 @@
  * matches what the bindings are declared to run, in both directions.
  */
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { corpusNames, corpusNamesByIndexShape, publishedCorpora } from "./conformance-corpora.ts";
 import { LANGUAGES, type LanguageName, readManifest } from "./conformance-manifest.ts";
-import { readFromRepo, repoRoot } from "./paths.ts";
+import { flatten } from "./markdown-prose.ts";
+import { readFromRepo } from "./paths.ts";
 
 /** The corpora more than one binding executes — the basis of the neutrality claim. */
 function dualRunCorpora(): string[] {
@@ -143,57 +143,6 @@ describe("the language-neutrality claim matches the declaration", () => {
   });
 });
 
-describe("CI runs every corpus guard", () => {
-  /**
-   * `ci.yml`'s `conformance` job names the guards it runs in a hand-maintained list. A new
-   * guard left out of it never records, and the reconciler then reports the corpus as
-   * claimed-but-unexecuted — a real failure, but one that only appears in CI, several
-   * minutes after the mistake, in a job whose name gives no hint that a list needs editing.
-   *
-   * This is the same shape as Go's `cmd/main.go` packages list and the test that holds it:
-   * a hand-maintained enumeration is fine, provided something refuses to let it fall behind.
-   */
-  test("every recording guard is in the conformance job's list", () => {
-    // "Corpus guard" is defined by what it DOES, not by its name: a guard that calls
-    // `createRecorder` produces an execution record the reconciler expects to see. Guards
-    // that record nothing — conventional-commit, deprecation, release-config — are not
-    // conformance guards and correctly do not appear in that list.
-    const workflow = readFromRepo(join(".github", "workflows", "ci.yml"));
-    const recording = readdirSync(import.meta.dir)
-      .filter((name) => name.endsWith("-guard.test.ts"))
-      .filter((name) =>
-        readFileSync(join(import.meta.dir, name), "utf8").includes("createRecorder"),
-      )
-      .sort();
-    expect(
-      recording.length,
-      "no recording guards found — this would pass vacuously",
-    ).toBeGreaterThan(0);
-    const missing = recording.filter((name) => !workflow.includes(`scripts/${name}`));
-    expect(missing, "a recording guard CI never runs fails reconciliation, not this suite").toEqual(
-      [],
-    );
-  });
-
-  test("every Python corpus runner is in the conformance job's list", () => {
-    // The same hazard one language along, and it recurred here before this assertion
-    // existed: the TypeScript half of this guard passed while `data-profile`'s Python
-    // runner sat outside `ci.yml`'s pytest list, so the corpus was claimed and never
-    // executed. A guard that covers one of three lists is a guard that teaches you to
-    // trust it further than it goes.
-    const workflow = readFromRepo(join(".github", "workflows", "ci.yml"));
-    const testsDir = join(repoRoot, "sdks", "python", "tests");
-    const runners = readdirSync(testsDir)
-      .filter((name) => name.startsWith("test_") && name.endsWith("_corpus.py"))
-      .sort();
-    expect(runners.length, "no Python runners found — this would pass vacuously").toBeGreaterThan(
-      0,
-    );
-    const missing = runners.filter((name) => !workflow.includes(`tests/${name}`));
-    expect(missing, "a Python corpus runner CI never runs fails reconciliation").toEqual([]);
-  });
-});
-
 /**
  * Gate 3: the PROSE that restates the declaration still matches it.
  *
@@ -261,9 +210,6 @@ function spell(n: number): string {
 }
 
 const capitalize = (word: string): string => `${word[0]?.toUpperCase() ?? ""}${word.slice(1)}`;
-
-/** These documents are hard-wrapped, so a gated sentence can straddle a line break. */
-const flatten = (text: string): string => text.replace(/\s+/g, " ").trim();
 
 const readDoc = (file: string): string => readFromRepo(join(...file.split("/")));
 
@@ -465,129 +411,4 @@ describe("prose that restates the coverage declaration", () => {
       });
     });
   }
-});
-
-/**
- * Gate 4: no live document may deny that anything is deferred, while something is.
- *
- * The gates above check COUNTS and NAMES. This shipment proved a third kind of claim
- * exists and was gated by nothing: a **mechanism** — "nothing is deferred in either — so
- * a new case in a corpus both claim runs in both languages the moment it is indexed"
- * (`CLAUDE.md`), "every case, nothing deferred" (`docs/README.md`), "That is the same set
- * Python runs" (`docs/ROADMAP.md`, `sdks/go/README.md`). Every one became false the
- * moment `manifest-signature` landed with 38 Python deferrals, and not one of them
- * contains a number, so `COUNT_CLAIMS` could never have fired. They survived two
- * implementers and died only because a reviewer went looking for siblings of the one that
- * was caught.
- *
- * A count that drifts misleads a reader. A mechanism that drifts misleads a CONTRIBUTOR,
- * who adds a `verify` case, is told it runs in both languages, and is wrong.
- *
- * Deliberately NOT a prose linter. It discovers files rather than reading a table — that
- * is the point, since the sentences it exists for lived in three documents and the tables
- * above name neither `docs/README.md` nor `docs/ROADMAP.md` — but it matches a short,
- * closed list of phrases and nothing else.
- *
- * ONE DIRECTION ONLY. It does not fire when every `deferred` map is empty and the prose
- * hedges anyway: an over-cautious document is not a lie, and nobody acts to their cost on
- * a qualification that turned out to be unnecessary.
- */
-
-/** Prose spellings of the bindings. A `Record` so a fourth language cannot skip one. */
-const PROSE_NAMES: Record<LanguageName, string> = {
-  typescript: "TypeScript",
-  python: "Python",
-  go: "Go",
-};
-
-/**
- * The phrases that assert the property this shipment falsified.
- *
- * Each was chosen against sentences really written here, and rejected if it also matched
- * a true one. `nothing deferred` on its own is the obvious candidate and is deliberately
- * absent: six live sentences say it truthfully about Go, whose `deferred` map is empty,
- * so gating the bare phrase would fail the build for six correct documents. What is gated
- * is the phrase in a form that cannot be scoped to one binding — `in either`, `in both` —
- * plus the unqualified set-equality that carried the same claim without the word
- * "deferred" at all.
- */
-const DEFERRAL_DENIALS: { pattern: RegExp; why: string }[] = [
-  {
-    pattern: /nothing (?:is )?deferred in (?:either|both)/i,
-    why: "asserts it of more than one binding, so it cannot hold while any binding defers",
-  },
-  {
-    pattern: /every case, nothing deferred/i,
-    why: "'every case' with no owner reads as every binding's cases; name whose",
-  },
-  {
-    // `the same set of corpora` / `the same set of cases` are the fixes, and pass. The
-    // bare form is what misled: true of corpora, false of cases, and it said which only
-    // by implication. Anchored on a binding NAME so `["1","2"] declare the same set` in
-    // the negotiation spec is untouched.
-    pattern: new RegExp(`the same set (?:${Object.values(PROSE_NAMES).join("|")})\\b`),
-    why: "set-equality with no unit; write 'the same set of corpora' or 'of cases'",
-  },
-];
-
-/** Directory names that never hold a claim about the CURRENT tree. */
-const SKIPPED_DIRS = new Set([".git", ".claude", ".superpowers", "node_modules", "dist"]);
-
-/**
- * Paths excluded for the reason `COUNT_CLAIMS` excludes them: dated records of what was
- * true when written. RFC-0016 says "275 of 275 across all eight" and is right to.
- * `sdks/go/spec/data` is the committed mirror of `docs/spec`, already scanned upstream.
- */
-const DATED_RECORDS = [
-  join("docs", "rfcs"),
-  join("docs", "superpowers"),
-  join("sdks", "go", "spec", "data"),
-];
-
-function liveMarkdown(dir = ""): string[] {
-  const found: string[] = [];
-  for (const entry of readdirSync(join(repoRoot, dir), { withFileTypes: true })) {
-    const rel = dir === "" ? entry.name : join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (SKIPPED_DIRS.has(entry.name) || DATED_RECORDS.includes(rel)) continue;
-      found.push(...liveMarkdown(rel));
-    } else if (entry.name.endsWith(".md") && entry.name !== "CHANGELOG.md") {
-      found.push(rel);
-    }
-  }
-  return found;
-}
-
-describe("prose that denies a deferral the declaration records", () => {
-  test("no live document claims nothing is deferred while something is", () => {
-    const files = liveMarkdown();
-    expect(
-      files.length,
-      "the markdown walk found nothing — this would pass vacuously",
-    ).toBeGreaterThan(5);
-
-    const manifest = readManifest();
-    const deferring = LANGUAGES.filter(
-      (language) => Object.keys(manifest.languages[language].deferred).length > 0,
-    );
-    // Nothing is deferred anywhere, so every one of these sentences would be true.
-    if (deferring.length === 0) return;
-
-    const offences: string[] = [];
-    for (const file of files) {
-      const text = flatten(readFileSync(join(repoRoot, file), "utf8"));
-      for (const { pattern, why } of DEFERRAL_DENIALS) {
-        const hit = pattern.exec(text);
-        if (hit === null) continue;
-        const from = Math.max(0, hit.index - 70);
-        offences.push(
-          `${file} — ${why}\n      "…${text.slice(from, hit.index + hit[0].length + 70)}…"`,
-        );
-      }
-    }
-    expect(
-      offences,
-      `${deferring.join(" and ")} defer cases (see docs/conformance-coverage.json), so no document may say otherwise`,
-    ).toEqual([]);
-  });
 });

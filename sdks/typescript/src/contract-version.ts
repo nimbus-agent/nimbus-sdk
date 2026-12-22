@@ -19,7 +19,7 @@
  * `\d` is ASCII, Python's and Rust's are Unicode-aware, so a binding transcribing `\d` accepts
  * "١" — a version this implementation rejects — while passing every other case in the corpus.
  *
- * Exported so `src/ipc/hello.ts` and `src/contract-tests.ts` share it rather than each keeping a
+ * Exported so `src/ipc/hello.ts` and `src/contract-tests/runtime-rules.ts` share it rather than each keeping a
  * copy, and deliberately **not** re-exported from `src/index.ts`: a regex is not contract, its
  * behavior is, and the same treatment keeps `MANIFEST_RULES` off the published surface. The three
  * JSON copies cannot import it, so `scripts/negotiation-guard.test.ts` compares them to

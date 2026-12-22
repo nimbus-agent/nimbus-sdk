@@ -13,7 +13,7 @@ describe("smoke call coverage", () => {
     const uncovered = [...modules.keys()].filter((key) => !called.has(key)).sort();
     expect(
       uncovered,
-      `these modules have no entry in scripts/smoke-calls.mjs: ${uncovered.join(", ")} — ` +
+      `these modules have no entry in the tables under scripts/smoke-calls/: ${uncovered.join(", ")} — ` +
         "a module with no smoke call is never executed against the built dist/, which is " +
         "exactly how a require() inside a function body shipped undetected.",
     ).toEqual([]);

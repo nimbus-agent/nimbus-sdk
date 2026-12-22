@@ -85,6 +85,12 @@ that export's own JSDoc (used by exactly one export today: `resolveUrlWithBase`,
 `frozen` inside the otherwise-`experimental` `connector-kit/fetch-bearer-json.js`).
 There is **no default tier** — `api-surface.ts` throws, naming the module, if a reachable
 module has neither tag, which is what makes the rule load-bearing rather than aspirational.
+A published module may be divided into a folder of its own name, leaving the original path as
+a facade of named re-exports (`contract-tests.ts`, `mcp-server/server.ts`,
+`diagnostics/event.ts`, `agents/brief-types.ts`). The barrels keep naming the facade, so the
+golden, the capability pages and the smoke calls do not change; `api-surface.ts` follows the
+facade's re-exports and takes each tier from the module that **declares** the export, so every
+file in the folder needs its own tag. `export *` is not followed.
 `bun run api:surface` projects the resolved tier into `docs/api-surface.md` as its own
 `**Stability:** <tier>` line under each export's heading — not the inline
 `` — **tier** — from `<module>` `` form Python's and Go's goldens use (see below); the
@@ -737,7 +743,8 @@ go -C sdks/go run ./internal/apisurface/cmd        # regenerate docs/api-surface
     one trips neither. It needs a `docs/modules/*.md` page claiming it in a
     `<!-- covers: -->` comment (`scripts/docs-coverage.test.ts`, which resolves the
     surface's modules and requires each to be claimed by exactly one page), **and** an
-    entry in `sdks/typescript/scripts/smoke-calls.mjs`, enforced by
+    entry in one of the tables under `sdks/typescript/scripts/smoke-calls/`, which
+    `scripts/smoke-calls.mjs` joins, enforced by
     `scripts/smoke-calls.test.ts`, which executes every entry against the built `dist/`.
   - **A fenced `ts` block** trips a fourth: `scripts/docs-snippets.test.ts` typechecks
     every one against `dist/`. Its reach is narrower than "anything under `docs/`" —
@@ -810,7 +817,7 @@ go -C sdks/go run ./internal/apisurface/cmd        # regenerate docs/api-surface
   even when the import is elided. This has happened twice:
   - On `src/diagnostics/event.ts` during RFC-0015's implementation. It was fixed by moving
     the tag above the first *export*; the `@moduleStability frozen` line at
-    `sdks/typescript/src/diagnostics/event.ts:22` is that fix.
+    `sdks/typescript/src/diagnostics/event.ts` is that fix.
   - On `diagnostics/emitter.ts`, whose module docblock sat directly on its imports. It
     gained an `../internal/snapshot.js` import, which Biome sorts first and `tsc` elides,
     and `api-surface.ts` threw for `createEmitter` until the tag moved above the first
@@ -819,9 +826,10 @@ go -C sdks/go run ./internal/apisurface/cmd        # regenerate docs/api-surface
 
   One module is still exposed in the same way: `testing/diagnostics-assert.ts`'s docblock
   sits directly on `import type { EmitResult }`, which survives only because `EmitResult`
-  appears in a declaration. `contract-tests.ts`, `agents/brief-composites.ts`,
-  `agents/brief-guards.ts` and `connector-kit/search-filter.ts` keep their tags because a
-  blank line separates each tag from the imports below it.
+  appears in a declaration. `agents/brief-guards.ts` and `connector-kit/search-filter.ts` keep
+  their tags because a blank line separates each tag from the imports below it. A tag that
+  is not in the file's FIRST comment block has been dropped this way even with blank lines
+  around it, so a file with a header comment puts the tag inside that block.
   Prefer placing `@moduleStability` immediately above the module's first export. **This
   is survivable, not silent, only because there is no default tier**: a dropped tag
   makes `api-surface.ts` throw and name the module, rather than the module quietly

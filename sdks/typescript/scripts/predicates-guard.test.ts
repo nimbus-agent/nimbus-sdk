@@ -103,7 +103,7 @@ describe("predicates guard — the published segment set", () => {
     const implemented = [...ROW_DATA_TOOL_SEGMENTS].sort();
     expect(
       implemented,
-      `${SEGMENTS_PATH} and src/contract-tests.ts disagree.\n` +
+      `${SEGMENTS_PATH} and src/contract-tests/row-data-tools.ts disagree.\n` +
         `  only in the published set: ${published.filter((s) => !implemented.includes(s)).join(", ") || "(none)"}\n` +
         `  only in the TypeScript:    ${implemented.filter((s) => !published.includes(s)).join(", ") || "(none)"}`,
     ).toEqual(published);

@@ -810,7 +810,7 @@ go -C sdks/go run ./internal/apisurface/cmd        # regenerate docs/api-surface
   even when the import is elided. This has happened twice:
   - On `src/diagnostics/event.ts` during RFC-0015's implementation. It was fixed by moving
     the tag above the first *export*; the `@moduleStability frozen` line at
-    `sdks/typescript/src/diagnostics/event.ts:22` is that fix.
+    `sdks/typescript/src/diagnostics/event.ts` is that fix.
   - On `diagnostics/emitter.ts`, whose module docblock sat directly on its imports. It
     gained an `../internal/snapshot.js` import, which Biome sorts first and `tsc` elides,
     and `api-surface.ts` threw for `createEmitter` until the tag moved above the first

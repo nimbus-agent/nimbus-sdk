@@ -9,9 +9,10 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import NamedTuple
 
-#: The repository root. `scripts/` sits at `<repo>/sdks/python/scripts`, so three
-#: parents up. Resolved once here rather than as a relative path scattered through the
-#: file — `src/nimbus_sdk/spec.py` uses the same `parents[N]` idiom for the same reason.
+#: The repository root. This file sits at
+#: `<repo>/sdks/python/scripts/surface_snapshot`, so four parents up. Resolved once here
+#: rather than as a relative path scattered through the file —
+#: `src/nimbus_sdk/spec.py` uses the same `parents[N]` idiom for the same reason.
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
@@ -30,7 +31,8 @@ def alias_sources() -> dict[str, str]:
     text.
 
     Read from the SOURCE rather than from the runtime object, and this is the one place
-    that departs from the import-don't-parse rule in the module docstring. It has to:
+    that departs from the import-don't-parse rule in `api_surface.py`'s docstring. It
+    has to:
 
     `from __future__ import annotations` keeps *annotations* as written, which is what
     makes function signatures render identically on 3.11 and 3.14. It does nothing for a
@@ -184,7 +186,7 @@ def _claim_key(path: Path) -> str:
 def defining_modules() -> dict[str, Defining]:
     """Map each module-level name under ``src/nimbus_sdk/`` to the module DEFINING it.
 
-    The second departure from this module's import-don't-parse rule, and narrower than
+    The second departure from that import-don't-parse rule, and narrower than
     the first. That rule exists so rendered *signatures* match what a consumer imports.
     Where a name is defined is not a signature — it is a static fact about the source,
     and the source is the only place it is written down.

@@ -43,7 +43,7 @@ __all__ = [
     "stability_of",
 ]
 
-#: The four published import roots, in the order `CLAUDE.md` lists them. The IPC,
+#: The published import roots, in the order `CLAUDE.md` lists them. The IPC,
 #: diagnostics and connector-kit names are deliberately NOT re-exported from
 #: `nimbus_sdk` — the split mirrors the TypeScript `exports` map, and hoisting them
 #: would erase it.

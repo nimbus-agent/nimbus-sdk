@@ -1,6 +1,8 @@
-/** The cohort, risks and watcher proposals of the pre-mortem brief. */
-
-/** @moduleStability stable */
+/**
+ * The cohort, risks and watcher proposals of the pre-mortem brief.
+ *
+ * @moduleStability stable
+ */
 
 // --- premortem -------------------------------------------------------------
 // Gateway: `agents/_lib/premortem-types.ts`, `premortem/cohort.ts`, `premortem/risks.ts`,

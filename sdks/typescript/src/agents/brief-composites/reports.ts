@@ -1,6 +1,8 @@
-/** The changelog, standup, on-call, excellence, negotiate and pre-mortem briefs. */
-
-/** @moduleStability stable */
+/**
+ * The changelog, standup, on-call, excellence, negotiate and pre-mortem briefs.
+ *
+ * @moduleStability stable
+ */
 
 import type {
   AgentBriefBase,

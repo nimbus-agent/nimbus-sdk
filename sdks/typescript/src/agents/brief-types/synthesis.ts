@@ -1,6 +1,8 @@
-/** The persona in force and why a synthesized rewrite was or was not used. */
-
-/** @moduleStability stable */
+/**
+ * The persona in force and why a synthesized rewrite was or was not used.
+ *
+ * @moduleStability stable
+ */
 
 export type PersonaTone = "neutral" | "terse" | "formal" | "casual" | "verbose";
 export type PersonaVoice = "neutral" | "opinionated" | "collective";

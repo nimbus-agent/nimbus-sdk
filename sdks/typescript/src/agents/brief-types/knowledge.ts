@@ -1,6 +1,8 @@
-/** Glossary entries and decision records. */
-
-/** @moduleStability stable */
+/**
+ * Glossary entries and decision records.
+ *
+ * @moduleStability stable
+ */
 
 /** How a queried term was resolved; `null` when nothing matched. */
 export type GlossaryMatchedVia = "exact" | "synonym" | null;

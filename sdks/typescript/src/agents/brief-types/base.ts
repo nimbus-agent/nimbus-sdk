@@ -1,6 +1,8 @@
-/** What every brief shares: its evidence, its gap notes and its header fields. */
-
-/** @moduleStability stable */
+/**
+ * What every brief shares: its evidence, its gap notes and its header fields.
+ *
+ * @moduleStability stable
+ */
 
 export type Evidence = {
   itemId: string;

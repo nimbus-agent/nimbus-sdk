@@ -1,6 +1,8 @@
-/** The findings and subjects of a `why` brief. */
-
-/** @moduleStability stable */
+/**
+ * The findings and subjects of a `why` brief.
+ *
+ * @moduleStability stable
+ */
 
 export type WhyLane =
   | "authorship"

@@ -1,6 +1,8 @@
-/** The union of every brief, and the shapes that carry or select one. */
-
-/** @moduleStability stable */
+/**
+ * The union of every brief, and the shapes that carry or select one.
+ *
+ * @moduleStability stable
+ */
 
 import type { AgentName } from "../agent-names.js";
 import type { SynthesisProvenance } from "../brief-types.js";

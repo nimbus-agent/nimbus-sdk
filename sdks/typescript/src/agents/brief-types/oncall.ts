@@ -1,6 +1,8 @@
-/** The incident, its surroundings and who is on call. */
-
-/** @moduleStability stable */
+/**
+ * The incident, its surroundings and who is on call.
+ *
+ * @moduleStability stable
+ */
 
 // --- oncall ----------------------------------------------------------------
 // Gateway: `agents/_lib/oncall-types.ts`.

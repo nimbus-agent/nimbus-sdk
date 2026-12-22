@@ -1,6 +1,8 @@
-/** Ownership answers, and the sourced values the service catalog supplies. */
-
-/** @moduleStability stable */
+/**
+ * Ownership answers, and the sourced values the service catalog supplies.
+ *
+ * @moduleStability stable
+ */
 
 export type OwnershipOwner = {
   externalId: string;

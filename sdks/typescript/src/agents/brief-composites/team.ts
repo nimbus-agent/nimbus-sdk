@@ -1,6 +1,8 @@
-/** The expert, impact, catchup, ghost, conflict, huddle, janitor and preflight briefs. */
-
-/** @moduleStability stable */
+/**
+ * The expert, impact, catchup, ghost, conflict, huddle, janitor and preflight briefs.
+ *
+ * @moduleStability stable
+ */
 
 import type {
   AgentBriefBase,

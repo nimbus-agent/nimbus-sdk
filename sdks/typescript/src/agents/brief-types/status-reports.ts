@@ -1,6 +1,8 @@
-/** The rows and counts of the changelog and standup briefs. */
-
-/** @moduleStability stable */
+/**
+ * The rows and counts of the changelog and standup briefs.
+ *
+ * @moduleStability stable
+ */
 
 // --- changelog -------------------------------------------------------------
 // Gateway: `agents/_lib/changelog-types.ts`, `agents/changelog-queries.ts`.

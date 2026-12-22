@@ -1,6 +1,8 @@
-/** The evidence lanes of the negotiation brief. */
-
-/** @moduleStability stable */
+/**
+ * The evidence lanes of the negotiation brief.
+ *
+ * @moduleStability stable
+ */
 
 // --- negotiate -------------------------------------------------------------
 // Gateway: `agents/_lib/negotiate-types.ts`.

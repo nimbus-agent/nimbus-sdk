@@ -1,6 +1,8 @@
-/** The per-service lanes of the engineering-excellence brief. */
-
-/** @moduleStability stable */
+/**
+ * The per-service lanes of the engineering-excellence brief.
+ *
+ * @moduleStability stable
+ */
 
 import type { CatalogSourced } from "./service-catalog.js";
 

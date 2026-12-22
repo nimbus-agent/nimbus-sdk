@@ -1,6 +1,8 @@
-/** The rows of the expert, impact, catchup, janitor, preflight and conflict briefs. */
-
-/** @moduleStability stable */
+/**
+ * The rows of the expert, impact, catchup, janitor, preflight and conflict briefs.
+ *
+ * @moduleStability stable
+ */
 
 import type { Evidence } from "./base.js";
 

@@ -164,7 +164,7 @@ describe("negotiation guard — the hello schema", () => {
 
 describe("negotiation guard — one pattern, six spellings", () => {
   test("the single TypeScript spelling is the normative one", () => {
-    // One constant, imported by src/ipc/hello.ts and src/contract-tests.ts, so the runtime cannot
+    // One constant, imported by src/ipc/hello.ts and src/contract-tests/runtime-rules.ts, so the runtime cannot
     // disagree with itself. The five copies below cannot import it, which is why they are
     // compared here.
     expect(CONTRACT_VERSION_PATTERN.source).toBe(VERSION_PATTERN);

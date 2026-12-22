@@ -1,6 +1,8 @@
-/** The why, glossary, decisions and ownership briefs. */
-
-/** @moduleStability stable */
+/**
+ * The why, glossary, decisions and ownership briefs.
+ *
+ * @moduleStability stable
+ */
 
 import type {
   AgentBriefBase,

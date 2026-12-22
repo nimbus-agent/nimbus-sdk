@@ -1,7 +1,7 @@
 /** From the `exports` map to every entry point's exports, each with its declaration and tier. */
 
 import { dirname, join } from "node:path";
-import { parseBarrel } from "./barrel.ts";
+import { parseBarrel, type ReexportRef, reexportsIn } from "./barrel.ts";
 import {
   collectDeprecations,
   collectStability,
@@ -113,9 +113,13 @@ export function resolveSpecifier(fromFile: string, specifier: string): string {
 // a normal identifier/keyword character and so pass this check.
 const VALID_DECLARATION_START = /^(?:[A-Za-z_$]|\/\/\/|;$)/;
 
-/** Index a module's top-level declarations by the name each introduces. */
-function declarationsOf(text: string, file: string): Map<string, string> {
+/** A module's top-level declarations and forwarded re-exports, each by the name it introduces. */
+function statementsOf(
+  text: string,
+  file: string,
+): { declarations: Map<string, string>; forwards: Map<string, ReexportRef> } {
   const declarations = new Map<string, string>();
+  const forwards = new Map<string, ReexportRef>();
   for (const statement of splitTopLevelStatements(stripComments(normalizeEol(text)))) {
     if (!VALID_DECLARATION_START.test(statement)) {
       throw new Error(
@@ -129,8 +133,9 @@ function declarationsOf(text: string, file: string): Map<string, string> {
     }
     const name = declaredNameOf(statement);
     if (name !== null) declarations.set(name, tidy(statement));
+    for (const ref of reexportsIn(statement) ?? []) forwards.set(ref.name, ref);
   }
-  return declarations;
+  return { declarations, forwards };
 }
 
 /** Trim trailing whitespace per line; interior indentation is kept, and is deterministic. */
@@ -143,7 +148,7 @@ function tidy(statement: string): string {
 
 /**
  * Placeholder declaration text for a re-export whose source name could not be found in
- * its target module — e.g. a two-hop re-export chain this extractor does not follow.
+ * its target module, or in any module that one forwards it to.
  * `buildSurface` degrades to this rather than throwing so a single broken entry does not
  * block inspecting the rest of the surface; the CLI below refuses to ever write it into
  * the committed baseline.
@@ -153,6 +158,7 @@ export const DECLARATION_NOT_FOUND = "(declaration not found)";
 /** One target module's declarations, deprecations, and stability, read once and reused. */
 type ModuleIndex = {
   declarations: Map<string, string>;
+  forwards: Map<string, ReexportRef>;
   deprecations: Map<string, string>;
   stability: ModuleStability;
 };
@@ -174,6 +180,37 @@ function resolveStability(modulePath: string, name: string, stability: ModuleSta
     );
   }
   return resolved;
+}
+
+type Resolved = { declaration: string; deprecated: string | null; stability: Tier };
+
+/**
+ * The declaration `name` of `file` stands for, followed through the module's own re-exports to
+ * the module that declares it. The tier is that module's. `visited` ends a re-export cycle.
+ */
+function resolveDeclaration(
+  file: string,
+  name: string,
+  indexOf: (file: string) => ModuleIndex,
+  visited: ReadonlySet<string> = new Set(),
+): Resolved {
+  const index = indexOf(file);
+  const own = index.declarations.get(name);
+  const forward = index.forwards.get(name);
+  const marker = index.deprecations.get(name) ?? null;
+
+  if (own === undefined && forward !== undefined && !visited.has(file)) {
+    const target = resolveSpecifier(file, forward.module);
+    const seen = new Set([...visited, file]);
+    const found = resolveDeclaration(target, forward.sourceName, indexOf, seen);
+    return { ...found, deprecated: found.deprecated ?? marker };
+  }
+
+  return {
+    declaration: own ?? DECLARATION_NOT_FOUND,
+    deprecated: marker,
+    stability: resolveStability(file, name, index.stability),
+  };
 }
 
 export function buildSurface(entries: EntryPoint[], readFile: ReadFile): EntrySurface[] {
@@ -198,18 +235,23 @@ export function buildSurface(entries: EntryPoint[], readFile: ReadFile): EntrySu
     }
 
     const cache = new Map<string, ModuleIndex>();
-    for (const ref of barrel.reexports) {
-      const target = resolveSpecifier(entry.file, ref.module);
-      let index = cache.get(target);
+    const indexOf = (file: string): ModuleIndex => {
+      let index = cache.get(file);
       if (index === undefined) {
-        const text = readFile(target);
+        const text = readFile(file);
         index = {
-          declarations: declarationsOf(text, target),
+          ...statementsOf(text, file),
           deprecations: collectDeprecations(text),
           stability: collectStability(text),
         };
-        cache.set(target, index);
+        cache.set(file, index);
       }
+      return index;
+    };
+
+    for (const ref of barrel.reexports) {
+      const target = resolveSpecifier(entry.file, ref.module);
+      const found = resolveDeclaration(target, ref.sourceName, indexOf);
       // The source module's own marker wins when both exist. Falling back to the
       // barrel's deprecation map (keyed by the exported/alias name, not the source
       // name) covers a marker placed directly on the re-export clause — otherwise
@@ -219,10 +261,9 @@ export function buildSurface(entries: EntryPoint[], readFile: ReadFile): EntrySu
         name: ref.name,
         typeOnly: ref.typeOnly,
         source: ref.module,
-        declaration: index.declarations.get(ref.sourceName) ?? DECLARATION_NOT_FOUND,
-        deprecated:
-          index.deprecations.get(ref.sourceName) ?? barrelDeprecations.get(ref.name) ?? null,
-        stability: resolveStability(target, ref.sourceName, index.stability),
+        declaration: found.declaration,
+        deprecated: found.deprecated ?? barrelDeprecations.get(ref.name) ?? null,
+        stability: found.stability,
       });
     }
 

@@ -42,6 +42,49 @@ const BARE_EXPORT_MARKER = /^export\s*\{\s*\}\s*;?$/;
 const STATEMENT_START = /^(?:export|import|declare)\b/;
 
 /**
+ * The names one from-clause re-export statement forwards, or null when `statement` is not one.
+ * Throws on a specifier that is not relative.
+ */
+export function reexportsIn(statement: string): ReexportRef[] | null {
+  const clause = FROM_CLAUSE.exec(statement);
+  if (clause === null) return null;
+
+  const clauseIsTypeOnly = clause[1] !== undefined;
+  const body = clause[2] ?? "";
+  const module = clause[3] ?? "";
+
+  // Refused here rather than in resolveSpecifier so the error names the offending
+  // statement and no bogus path is ever read. This package is dependency-free: a
+  // barrel re-exporting from an external module violates a core constraint, it is
+  // not merely a gap in the extractor.
+  if (!module.startsWith(".")) {
+    throw new Error(
+      `re-export from a non-relative specifier is not supported by the API-surface guard: ${statement}\n` +
+        "This package is dependency-free — a barrel must not re-export from an external " +
+        "module. If that ever changes deliberately, extend scripts/api-surface.ts to resolve it.",
+    );
+  }
+
+  const refs: ReexportRef[] = [];
+  for (const raw of body.split(",")) {
+    const specifier = raw.trim();
+    if (specifier.length === 0) continue;
+
+    const inlineType = /^type\s+/.test(specifier);
+    const bare = specifier.replace(/^type\s+/, "").trim();
+    const aliased = ALIASED.exec(bare);
+
+    refs.push({
+      name: aliased !== null ? (aliased[2] ?? bare) : bare,
+      sourceName: aliased !== null ? (aliased[1] ?? bare) : bare,
+      typeOnly: clauseIsTypeOnly || inlineType,
+      module,
+    });
+  }
+  return refs;
+}
+
+/**
  * Parse an entry-point `.d.ts` into its re-exports and its own declarations.
  *
  * Entry barrels in this package are explicit named re-exports, but
@@ -80,39 +123,9 @@ export function parseBarrel(text: string): ParsedBarrel {
       );
     }
 
-    const clause = FROM_CLAUSE.exec(statement);
-    if (clause !== null) {
-      const clauseIsTypeOnly = clause[1] !== undefined;
-      const body = clause[2] ?? "";
-      const module = clause[3] ?? "";
-
-      // Refused here rather than in resolveSpecifier so the error names the offending
-      // statement and no bogus path is ever read. This package is dependency-free: a
-      // barrel re-exporting from an external module violates a core constraint, it is
-      // not merely a gap in the extractor.
-      if (!module.startsWith(".")) {
-        throw new Error(
-          `re-export from a non-relative specifier is not supported by the API-surface guard: ${statement}\n` +
-            "This package is dependency-free — a barrel must not re-export from an external " +
-            "module. If that ever changes deliberately, extend scripts/api-surface.ts to resolve it.",
-        );
-      }
-
-      for (const raw of body.split(",")) {
-        const specifier = raw.trim();
-        if (specifier.length === 0) continue;
-
-        const inlineType = /^type\s+/.test(specifier);
-        const bare = specifier.replace(/^type\s+/, "").trim();
-        const aliased = ALIASED.exec(bare);
-
-        reexports.push({
-          name: aliased !== null ? (aliased[2] ?? bare) : bare,
-          sourceName: aliased !== null ? (aliased[1] ?? bare) : bare,
-          typeOnly: clauseIsTypeOnly || inlineType,
-          module,
-        });
-      }
+    const forwarded = reexportsIn(statement);
+    if (forwarded !== null) {
+      reexports.push(...forwarded);
       continue;
     }
 

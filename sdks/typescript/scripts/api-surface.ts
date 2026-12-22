@@ -130,11 +130,10 @@ if (import.meta.main) {
   }
 
   // A sentinel baked into the committed baseline would silently unguard that export's
-  // signature forever after: `buildSurface` degrades to DECLARATION_NOT_FOUND for a
-  // re-export chain it cannot follow (e.g. an entry point re-exporting a name that
-  // another entry point's barrel itself only re-exports, rather than declares), instead
-  // of throwing — so re-baselining after a CI failure would otherwise freeze the
-  // placeholder in rather than surfacing the gap.
+  // signature forever after: `buildSurface` degrades to DECLARATION_NOT_FOUND for a name
+  // it cannot follow to a declaration (a re-export cycle, an `export *`, a clause naming
+  // something its target does not declare), instead of throwing — so re-baselining after a
+  // CI failure would otherwise freeze the placeholder in rather than surfacing the gap.
   const unresolved = surfaces.flatMap((surface) =>
     surface.exports
       .filter((entry) => entry.declaration === DECLARATION_NOT_FOUND)
@@ -144,9 +143,8 @@ if (import.meta.main) {
     throw new Error(
       `refusing to write ${GOLDEN_PATH}: could not resolve the declaration for:\n` +
         `${unresolved.map((line) => `  ${line}`).join("\n")}\n` +
-        "This extractor does not follow a re-export chain more than one hop. Re-export " +
-        "the underlying declaration directly, or extend scripts/api-surface.ts deliberately " +
-        "— never re-baseline over a placeholder.",
+        "Only declarations and named re-exports from relative modules are followed. Extend " +
+        "scripts/api-surface.ts deliberately — never re-baseline over a placeholder.",
     );
   }
 

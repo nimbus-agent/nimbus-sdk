@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
+#: Unpublished -- no root's ``__all__`` names anything defined here -- but tiered all
+#: the same, as ``_whitespace.py`` is.
+__stability__ = "experimental"
+
 # ---------------------------------------------------------------------------
 # §3 Two primitives
 # ---------------------------------------------------------------------------

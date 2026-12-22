@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
+#: Unpublished -- no root's ``__all__`` names anything defined here -- but tiered all
+#: the same, as ``_whitespace.py`` is.
+__stability__ = "experimental"
+
 #: §5.2 -- the ports omitted from a host because they are the scheme's default.
 _DEFAULT_PORTS = {"https": 443, "http": 80}
 

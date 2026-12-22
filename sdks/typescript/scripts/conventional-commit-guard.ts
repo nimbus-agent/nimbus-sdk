@@ -6,8 +6,9 @@
  * door, under unit test. The parts that need the network, the filesystem and the environment
  * are in `conventional-commit-guard/` — read the event payload, fetch the PR's commits and
  * body, read `docs/rfcs/`, diff the three golden files base → head — and this file runs
- * them in order, prints, and sets the exit code. The two rules compose by both standing: a PR must satisfy whichever demands more,
- * which falls out of running them independently rather than out of any explicit `max`.
+ * them in order, prints, and sets the exit code. The two rules compose by both standing: a
+ * PR must satisfy whichever demands more, which falls out of running them independently
+ * rather than out of any explicit `max`.
  *
  * Carried-commits (`conventional-commit.ts`): the aggregate PR subject that lands on
  * `main` may not declare less release impact than the commits it squashes away.

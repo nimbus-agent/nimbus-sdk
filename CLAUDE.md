@@ -743,7 +743,8 @@ go -C sdks/go run ./internal/apisurface/cmd        # regenerate docs/api-surface
     one trips neither. It needs a `docs/modules/*.md` page claiming it in a
     `<!-- covers: -->` comment (`scripts/docs-coverage.test.ts`, which resolves the
     surface's modules and requires each to be claimed by exactly one page), **and** an
-    entry in `sdks/typescript/scripts/smoke-calls.mjs`, enforced by
+    entry in one of the tables under `sdks/typescript/scripts/smoke-calls/`, which
+    `scripts/smoke-calls.mjs` joins, enforced by
     `scripts/smoke-calls.test.ts`, which executes every entry against the built `dist/`.
   - **A fenced `ts` block** trips a fourth: `scripts/docs-snippets.test.ts` typechecks
     every one against `dist/`. Its reach is narrower than "anything under `docs/`" —

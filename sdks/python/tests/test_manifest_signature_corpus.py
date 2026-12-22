@@ -213,6 +213,7 @@ def test_every_section_ten_token_is_asserted_by_a_verify_case() -> None:
     assert asserted == set(SIGNATURE_REASONS)
 
 
+@pytest.mark.skipif(not _COVERAGE.parent.is_dir(), reason="not a repository checkout")
 def test_skipped_cases_are_exactly_the_declared_deferrals() -> None:
     """The runner and ``conformance-coverage.json`` must not disagree.
 

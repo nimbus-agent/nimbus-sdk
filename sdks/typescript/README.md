@@ -193,8 +193,6 @@ each half with its own test — keep them.
   carries across that round trip tamper-evident. Tools only, no runtime dependency, and it does
   not validate a call's arguments against `inputSchema`.
   `experimental`.
-- **`@nimbus-dev/sdk/sync`** — the sync contract v1, for handing indexable items to the gateway:
-  `SYNC_TOOL_NAME`, the request and response types and `validateSyncResponse`. `experimental`.
 
 Changing an exported type is a semver-relevant change.
 

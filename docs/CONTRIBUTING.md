@@ -167,8 +167,7 @@ are typechecked against the built `dist/` by
 `sdks/typescript/scripts/docs-snippets.test.ts`. Every ` ```ts ` fence must be a complete,
 standalone module that compiles on its own, importing only `@nimbus-dev/sdk`, one of its
 other entry points — `./testing`, `./ipc`, `./connector-kit`, `./diagnostics`,
-`./signing`, `./sync`,
-`./mcp-server` — or `node:` builtins. The allowed set is read from the package's own
+`./signing` — or `node:` builtins. The allowed set is read from the package's own
 `exports` map, so an entry point added there is importable in a snippet the moment it
 exists. Use ` ```text ` for anything that is not meant to compile.
 
@@ -192,8 +191,7 @@ at all is governed by the [inclusion policy](./INCLUSION-POLICY.md).
   narrow with a type guard. Biome enforces the rules in `biome.json`, including
   `noExplicitAny` and `noConsole` in `sdks/typescript/src/`.
 - **Public surface is the `exports` map.** The package exposes `.`, `./testing`,
-  `./ipc`, `./connector-kit`, `./diagnostics`, `./signing`,
-  `./sync`, and `./mcp-server`. Changing an exported type
+  `./ipc`, `./connector-kit`, `./diagnostics`, and `./signing`. Changing an exported type
   is a semver-relevant change — bump accordingly (Conventional Commits drive
   release-please).
 

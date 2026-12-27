@@ -176,7 +176,7 @@ left implicit in the spec section it is linked from.
 `{ network, filesystem }` object. Two separate commitments follow, on different clocks, and they
 are recorded separately so neither is mistaken for the other.
 
-- **The `ExtensionManifest.permissions` type widens at `4.0.0`.** `validateManifest` and the JSON
+- **The `ExtensionManifest.permissions` type widens in a later major.** `validateManifest` and the JSON
   Schema accept the object form today, but the TypeScript type still names only the array form:
   widening a public type breaks consumers that narrow on it, so it waits for a major. Until then
   an author writing the object form casts, or validates the parsed JSON rather than a typed

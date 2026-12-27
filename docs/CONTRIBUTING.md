@@ -209,11 +209,11 @@ at all is governed by the [inclusion policy](./INCLUSION-POLICY.md).
   derives the version bump and changelog from them.
 - `bun run typecheck && bun run lint && bun run build && bun run test` must pass, from
   the repository root. CI runs the same on Linux, macOS and Windows, plus an ESM smoke of
-  the built `dist/` under Node 22 and 24 (Node 24 only on macOS) — see
+  the built `dist/` under Node 22, 24 and 26 (Node 26 only on macOS) — see
   `.github/workflows/ci.yml`.
 - If your change touches `sdks/python/` or `docs/spec/`, the Python commands under
-  [Develop](#develop) must pass too. CI runs them on Python 3.11 to 3.14 on Linux, and on
-  3.11 and 3.14 on macOS and Windows.
+  [Develop](#develop) must pass too. CI runs them on Python 3.11 to 3.15 on Linux, and on
+  3.11 and 3.15 on macOS and Windows.
 - If your change touches `sdks/go/` or `docs/spec/`, the four Go commands under
   [Develop](#develop) must pass too — CI runs them on Go 1.26 and 1.27 on Linux and
   Windows, and on 1.27 on macOS, in its own `go` job.

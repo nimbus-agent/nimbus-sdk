@@ -40,7 +40,7 @@ export interface ExtensionManifest {
   runtime: "bun" | "node" | "python";
   // The array form is deprecated (removed at contract v2). The object form
   // `{ network?: string[]; filesystem?: { read?: string[]; write?: string[] } }` (RFC-0024)
-  // already VALIDATES, but this type widens to include it only at 4.0.0 — see
+  // already VALIDATES, but this type widens to include it only in a later major — see
   // docs/DEPRECATION-POLICY.md. A `//` comment, not JSDoc: JSDoc on this member would
   // change the generated api-surface golden, and the surface guard reads that as an
   // extension of a frozen type.

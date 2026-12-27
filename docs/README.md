@@ -71,10 +71,10 @@ restated here. What CI actually *tests* is a separate claim the generator cannot
 it is not read from any package — so it is recorded here instead, across **Linux, macOS
 and Windows**:
 
-- **Node 22 and 24** — an ESM smoke test that imports the published entry points. macOS
-  runs Node 24 only.
-- **Python 3.11, 3.12, 3.13 and 3.14** on Linux. macOS and Windows run the floor and the
-  newest, 3.11 and 3.14.
+- **Node 22, 24 and 26** — an ESM smoke test that imports the published entry points.
+  macOS runs Node 26 only.
+- **Python 3.11, 3.12, 3.13, 3.14 and 3.15** on Linux. macOS and Windows run the floor and
+  the newest, 3.11 and 3.15.
 - **Go 1.26 and 1.27** — the two most recent stable minors, which is Go's own support
   policy. macOS runs 1.27 only. The `go` directive names the *older* of the two on purpose;
   see [`sdks/go/README.md`](../sdks/go/README.md#supported-go-versions).

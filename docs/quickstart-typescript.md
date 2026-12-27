@@ -102,8 +102,9 @@ what the `scaffold-typescript` CI job asserts.
 gateway depends on these; changing them breaks your connector.
 
 **Yours** — which MCP server you use, what your tools do, how you test them. The SDK has
-no opinion. It ships no server: `@nimbus-dev/sdk` is a dependency-free authoring
-contract, so the template brings its own `@modelcontextprotocol/sdk` and `zod`.
+no opinion. The template uses the upstream MCP SDK (`@modelcontextprotocol/sdk`) and
+`zod`. [`@nimbus-dev/sdk/mcp-server`](./modules/mcp-server.md) is an experimental,
+dependency-free alternative.
 
 ## 4. What to edit first
 

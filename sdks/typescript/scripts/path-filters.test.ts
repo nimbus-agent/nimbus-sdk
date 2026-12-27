@@ -96,6 +96,35 @@ describe("path filters", () => {
     ).toEqual([]);
   });
 
+  test("each filter covers the files outside its own tree that its job's tests read", () => {
+    const couplings: Array<[filter: string, pattern: string, reason: string]> = [
+      ["typescript", "**/*.md", "deferral-prose.test.ts walks the whole tree"],
+      ["typescript", "sdks/python/pyproject.toml", "the stability table reads its floor"],
+      ["typescript", "sdks/go/go.mod", "the stability table reads its floor"],
+      ["typescript", "sdks/python/tests/**", "conformance-ci-lists.test.ts lists it"],
+      ["typescript", "tools/create-connector/**", "build-test typechecks, builds and tests it"],
+      ["typescript", ".github/workflows/**", "tests in build-test read the workflows"],
+      ["typescript", ".github/actions/**", "the publish workflows run these actions"],
+      ["typescript", "release-please-config.json", "release-config-guard.test.ts reads it"],
+      ["typescript", ".release-please-manifest.json", "release-config-guard.test.ts reads it"],
+      ["python", "docs/api-surface-python.md", "test_api_surface.py compares against it"],
+      ["go", "docs/api-surface-go.md", "golden_test.go compares against it"],
+    ];
+    for (const [filter, pattern, reason] of couplings) {
+      expect(filters[filter] ?? [], `${filter} must list ${pattern}: ${reason}`).toContain(pattern);
+    }
+  });
+
+  test("node-smoke does not wait for the three-OS build", () => {
+    const block = workflow.slice(workflow.indexOf("\n  node-smoke:\n"));
+    expect(block.slice(0, block.indexOf("steps:"))).toContain("needs: [changes, dist]");
+  });
+
+  test("ci-complete needs dist", () => {
+    const block = workflow.slice(workflow.indexOf("\n  ci-complete:\n"));
+    expect(block).toMatch(/needs: \[[^\]]*\bdist\b[^\]]*\]/);
+  });
+
   test("every filter a job names exists and is an output of the changes job", () => {
     // `needs.changes.outputs.typescrpit` is not an error in Actions — it is the empty
     // string, which never equals 'true', so the job silently never runs again and CI stays
@@ -129,6 +158,7 @@ describe("path filters", () => {
     // every pull request forever and nothing says so.
     for (const job of [
       "build-test",
+      "dist",
       "node-smoke",
       "python",
       "go",
@@ -155,6 +185,7 @@ describe("path filters", () => {
     // assertion is what stops a future gate being added without it.
     for (const job of [
       "build-test",
+      "dist",
       "node-smoke",
       "python",
       "go",

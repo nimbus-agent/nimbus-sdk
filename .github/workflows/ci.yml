@@ -143,10 +143,50 @@ jobs:
         working-directory: tools/create-connector
         run: bun test src/
 
+  # node-smoke's artifact. Its own job, so that node-smoke does not wait for the macOS and
+  # Windows legs of build-test.
+  dist:
+    needs: changes
+    # `|| push` forces the full matrix on main; see the changes job for why.
+    if: needs.changes.outputs.typescript == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: sdks/typescript
+    timeout-minutes: 10
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            codeload.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            registry.npmjs.org:443
+            bun.sh:443
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
       # One tarball is published and loaded on every OS, so one build is what the
       # smoke jobs must exercise — not a per-OS rebuild the ecosystem never receives.
       - name: Upload dist for the Node smoke jobs
-        if: matrix.os == 'ubuntu-24.04'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
@@ -155,23 +195,25 @@ jobs:
           retention-days: 1
 
   node-smoke:
-    needs: [changes, build-test]
+    needs: [changes, dist]
     # `|| push` forces the full matrix on main; see the changes job for why.
     if: needs.changes.outputs.typescript == 'true' || github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2025]
-        node: ["22", "24"]
-        # macOS runs the newer Node only. This job's claim is that the PUBLISHED
+        node: ["22", "24", "26"]
+        # macOS runs the newest Node, 26, only. This job's claim is that the PUBLISHED
         # tarball loads and decodes correctly on each OS's Node, and one version is
-        # enough to make that claim per OS -- the two-version axis exists to catch a
+        # enough to make that claim per OS -- the version axis exists to catch a
         # Node-version regression, which is OS-independent and still covered twice.
         # macOS queues ~7 min per job against ~1.5 min elsewhere, so a job dropped
         # there is worth four dropped anywhere else.
         exclude:
           - os: macos-15
             node: "22"
+          - os: macos-15
+            node: "24"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -220,23 +262,27 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2025]
-        python: ["3.11", "3.12", "3.13", "3.14"]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         # Every supported version runs on Ubuntu; macOS and Windows run the OLDEST and
         # NEWEST only. The two axes test different things and do not need multiplying:
         # a language-semantics difference between 3.12 and 3.13 is OS-independent, and
         # the OS-dependent behaviour this package has -- urllib's transport, and
         # distribution-channel's path handling -- does not vary by minor version. 3.11
-        # and 3.14 bracket requires-python on every OS, so a version-gated syntax or
+        # and 3.15 bracket requires-python on every OS, so a version-gated syntax or
         # stdlib change still fails on the edge that would ship broken.
         exclude:
           - os: macos-15
             python: "3.12"
           - os: macos-15
             python: "3.13"
+          - os: macos-15
+            python: "3.14"
           - os: windows-2025
             python: "3.12"
           - os: windows-2025
             python: "3.13"
+          - os: windows-2025
+            python: "3.14"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -948,7 +994,7 @@ jobs:
   # dependency fails, the required check would never report, and PRs would hang
   # waiting for a status that never arrives.
   ci-complete:
-    needs: [changes, build-test, node-smoke, python, go, conformance, conformance-report, scaffold-typescript, scaffold-python]
+    needs: [changes, build-test, dist, node-smoke, python, go, conformance, conformance-report, scaffold-typescript, scaffold-python]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -975,4 +1021,4 @@ jobs:
 
       - name: Fail unless every CI job succeeded or was filtered out
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: echo "::error::CI did not fully succeed — changes=${{ needs.changes.result }} build-test=${{ needs.build-test.result }} node-smoke=${{ needs.node-smoke.result }} python=${{ needs.python.result }} go=${{ needs.go.result }} conformance=${{ needs.conformance.result }} conformance-report=${{ needs.conformance-report.result }} scaffold-typescript=${{ needs.scaffold-typescript.result }} scaffold-python=${{ needs.scaffold-python.result }}" && exit 1
+        run: echo "::error::CI did not fully succeed — changes=${{ needs.changes.result }} build-test=${{ needs.build-test.result }} dist=${{ needs.dist.result }} node-smoke=${{ needs.node-smoke.result }} python=${{ needs.python.result }} go=${{ needs.go.result }} conformance=${{ needs.conformance.result }} conformance-report=${{ needs.conformance-report.result }} scaffold-typescript=${{ needs.scaffold-typescript.result }} scaffold-python=${{ needs.scaffold-python.result }}" && exit 1

@@ -85,9 +85,10 @@ every existing pointer still matches.
 
 1. **The array form is removed at the next contract major, `v2`.** Until then it is valid and
    deprecated. This is a statement about the *contract version*.
-2. **The TypeScript type `ExtensionManifest.permissions` widens at SDK package `4.0.0`.** Until
-   then the type is unchanged and the object form validates at runtime without being typed.
-   This is a statement about the *package major*.
+2. **The TypeScript type `ExtensionManifest.permissions` widens in a later SDK package major.** It
+   was planned here for `4.0.0`, which shipped without it. Until then the type is unchanged and the
+   object form validates at runtime without being typed. This is a statement about the *package
+   major*.
 
 They are different axes and do not move together. Neither is brought forward by this RFC.
 
@@ -103,7 +104,7 @@ keeps its file name and still fails `manifest.permissions.type`. The change is a
 |---|---|---|
 | Object form accepted by `validateManifest` and the schema | minor | Connectors that declare it, which the gateway required anyway. |
 | Seven new rule ids | none | A binding that enumerates the registry must add them; the rules guard says which. |
-| `ExtensionManifest.permissions` type | none now; major at `4.0.0` | Typed callers, later. |
+| `ExtensionManifest.permissions` type | none now; a later major | Typed callers, later. |
 
 ## Out of scope
 

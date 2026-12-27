@@ -48,6 +48,7 @@ The case file and its index entry land in the same commit. Always.
 | `conformance/v1/jmap/` | `batteries/v1/jmap.md` | `scripts/jmap-guard.test.ts` | `tests/test_jmap_corpus.py` | `conformance/jmap_test.go` |
 | `conformance/v1/predicates/` | `predicates/v1/README.md` | `scripts/predicates-guard.test.ts` | — TypeScript only | — TypeScript only |
 | `conformance/v1/sandbox/` | `probe/v1/` | `scripts/sandbox-guard.test.ts` (+ `probe-runtime.test.ts`) | — TypeScript only | — TypeScript only |
+| `conformance/v1/mcp-server/` | `mcp-server/v1/mcp-server.md` | `scripts/mcp-server-guard.test.ts` | — TypeScript only | — TypeScript only |
 | `conformance/v1/index.json` → `manifest/`, `item/` | `schemas/v1/` + `rules/v1/` | `scripts/schema-guard.test.ts`, `scripts/rules-guard.test.ts` | — TypeScript only | — TypeScript only |
 
 All TypeScript guard paths are relative to `sdks/typescript/`; all Python test paths to
@@ -98,7 +99,7 @@ deliberately:
 
 | Corpus | `section` pattern | Example |
 |---|---|---|
-| `negotiation` | `^§[0-9]+$` | `"§6"` |
+| `negotiation`, `mcp-server` | `^§[0-9]+$` | `"§6"` |
 | `diagnostics`, `url-resolution`, `canonical-json`, `manifest-signature`, `data-profile`, `distribution-channel`, `icalendar`, `jmap` | `^§[0-9]+(\.[0-9]+)*$` — wider on purpose, because these documents have real subsections (`diagnostics.md`'s §5.1, for one) a chapter-only pattern cannot name | `"§5.1"` |
 | `framing`, `predicates`, `sandbox` | `^[0-9]+$` — bare, no section sign | `"3"` |
 

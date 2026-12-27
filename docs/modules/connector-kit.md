@@ -227,7 +227,7 @@ Stated so they read as decisions, not gaps:
 ## Go binding
 
 `connectorkit` (`sdks/go/connectorkit/`) is the Go binding of this module — **one package
-where Python has six modules**, because Python's own `__all__` already flattens that
+where Python has nine modules**, because Python's own `__all__` already flattens that
 boundary for a caller and Go prefers fewer, larger packages. The file names match Python's
 module names one-for-one so the two read side by side. Shipment 1 gave it the pure core:
 `ResolveURLWithBase` (binding

@@ -18,8 +18,8 @@ Three hard constraints shape every decision here:
 - **Dependency-free at runtime.** The published package declares no
   `dependencies`. If a helper is needed, it is inlined. This keeps the
   supply-chain surface equal to this repo's own source.
-- **No I/O, no credentials.** The SDK never touches the filesystem, network, or
-  environment. Anything that does belongs in the gateway.
+- **No I/O on import, no stored credentials.** Only helpers that a caller invokes touch the
+  filesystem, network or environment. Credential storage belongs in the gateway.
 - **TypeScript strict, no `any`.** External / cross-boundary data enters as
   `unknown` and is narrowed with a type guard. Biome enforces `noExplicitAny` and
   `noConsole` in `sdks/typescript/src/`.

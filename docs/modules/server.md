@@ -84,7 +84,7 @@ literal and TypeScript checks it against the shape above.
 `server.handshake(io)` is a thin delegate to `performHandshake` — see
 [`ipc.md`](./ipc.md) for `HandshakeIo` and the exchange it runs. The server contributes
 nothing but `manifest.contractVersions` as `localVersions`; the negotiation itself lives in
-the free function so both language bindings are held to the same behavior, not to
+the free function so every binding is held to the same behavior, not to
 whatever this class happens to do.
 
 - **Do not call it for a silent manifest.** `contract-version.md` §4 (RFC-0023): a manifest

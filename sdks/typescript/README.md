@@ -6,7 +6,7 @@
 The **MIT-licensed, dependency-free** TypeScript authoring contract for
 [Nimbus](https://github.com/nimbus-agent/Nimbus) **MCP (Model Context Protocol)
 connectors and extensions**. It ships types, small pure helpers, and test
-utilities — no runtime dependencies, no I/O, no credentials.
+utilities — no runtime dependencies, no I/O on import, no stored credentials.
 
 The gateway, Vault, HITL (human-in-the-loop) gate, and connector sandbox all live
 in the [Nimbus](https://github.com/nimbus-agent/Nimbus) monorepo. This package is
@@ -193,6 +193,8 @@ each half with its own test — keep them.
   carries across that round trip tamper-evident. Tools only, no runtime dependency, and it does
   not validate a call's arguments against `inputSchema`.
   `experimental`.
+- **`@nimbus-dev/sdk/sync`** — the sync contract v1, for handing indexable items to the gateway:
+  `SYNC_TOOL_NAME`, the request and response types and `validateSyncResponse`. `experimental`.
 
 Changing an exported type is a semver-relevant change.
 

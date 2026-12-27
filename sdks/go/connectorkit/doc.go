@@ -1,6 +1,6 @@
 // Package connectorkit carries the batteries a hand-rolled Nimbus MCP connector needs:
-// URL resolution, an environment seam, the MCP result shapes and builders, and a search
-// filter.
+// the transport, a tool router, REST tool factories, URL resolution, an environment seam,
+// the MCP result shapes and builders, and a search filter.
 //
 // It is the Go binding of nimbus_sdk.connector_kit and of
 // @nimbus-dev/sdk/connector-kit. Unlike contract, ipc and diagnostics it is batteries
@@ -10,9 +10,10 @@
 // and Python bindings. Everything else here is pinned by unit tests against the Python
 // source.
 //
-// # One package, where Python has six modules
+// # One package, where Python has nine modules
 //
-// Python's errors/urls/env/types/results/search_filter split is flattened here, because
+// Python's split into errors, urls, env, types, results, search_filter, transport, router
+// and rest is flattened here, because
 // its own __all__ already flattens it for a caller and Go prefers fewer, larger
 // packages. The file names match Python's module names one-for-one so the two read
 // side by side.

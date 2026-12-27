@@ -5,7 +5,7 @@
 `@nimbus-dev/sdk` is the **MIT-licensed, dependency-free** TypeScript authoring
 contract that first-party and third-party Nimbus **MCP connectors / extensions**
 compile against. It ships types, small pure helpers, and test utilities — no
-runtime dependencies, no I/O, no credentials. The gateway, Vault, HITL gate, and
+runtime dependencies, no I/O on import, no stored credentials. The gateway, Vault, HITL gate, and
 connector sandbox all live in the [Nimbus](https://github.com/nimbus-agent/Nimbus)
 monorepo, **not** here.
 
@@ -210,7 +210,7 @@ numbers, is declared in
 home for what used to be restated by hand here. **Go claims exactly the corpora Python
 does, and publishes the same capabilities.** Both are narrower than TypeScript by the same
 set: neither binds `agents`, `audit-logger`, `crypto`, `flux-cd`, `hitl-request`,
-`item-types`, `server`, `storybook` or `types`. [`docs/stability-matrix.md`](./docs/stability-matrix.md)
+`item-types`, `mcp-server`, `server`, `storybook`, `sync` or `types`. [`docs/stability-matrix.md`](./docs/stability-matrix.md)
 shows the gaps capability by capability.
 
 **Every module also carries a [stability tier](./docs/rfcs/0015-tiered-stability.md)** —
@@ -246,10 +246,11 @@ exported surface currently holds — it is generated, and the Go equivalent of
 surface is shaped this way, which the generated file, by design, does not:
 
 - `connectorkit` (`sdks/go/connectorkit/`) — the batteries a hand-rolled MCP connector
-  needs, binding Python's `nimbus_sdk.connector_kit` Shipment 1 core: `ResolveURLWithBase`
+  needs, binding Python's `nimbus_sdk.connector_kit`: the transport,
+  tool router and REST factories, `ResolveURLWithBase`
   (the SSRF chokepoint, the one corpus-gated thing here), `RequireEnv`, `MCPTextContent` /
   `MCPToolResult`, `JSONResult` and the `*IfOk` builders, and the search filter. **One
-  package where Python has six modules**, with the file names matching Python's module
+  package where Python has nine modules**, with the file names matching Python's module
   names — Python's `__all__` already flattens that boundary for a caller, and splitting a
   Go package later is breaking where merging one is not. Python's **42** exported names
   become **76**, and the gap is mostly Go spelling one thing as several: a Python class
@@ -446,7 +447,7 @@ export-granularity gate of its own, shipped separately from them: the generated
 walker's live output no longer matches the committed snapshot. A second test in the same
 file asserts the hand-maintained `packages` list in `cmd/main.go` covers every
 non-internal package under `sdks/go`, so the gate cannot silently shrink when a package is
-added. Python still has no equivalent of its own — see the five-checks bullet under
+added. Python has its own too — see the five-checks bullet under
 [Conventions / non-negotiables](#conventions--non-negotiables).
 
 ## How the bindings diverge

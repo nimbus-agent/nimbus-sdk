@@ -58,8 +58,7 @@ Defined in [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 
    Releases are tagged `typescript-vX.Y.Z`. Tags of the form `sdk-vX.Y.Z` are historical,
    frozen at `sdk-v1.10.0` — the last release cut before the SDK moved to `sdks/typescript/`
-   and its release-please component was renamed from `sdk` to `typescript`. The bare
-   `vX.Y.Z` tags are older still, ending at `v0.20.0`, and predate the component prefix.
+   and its release-please component was renamed from `sdk` to `typescript`.
 2. **Publish** (only when `ts_released == 'true'`, the `typescript` component's own
    release flag — the npm job is gated per-component, not on the release-please run
    as a whole), with `id-token: write`:
@@ -228,7 +227,7 @@ path moves.
 ### Go takes no bootstrap tag
 
 `git tag --list` shows `create-connector-v0.0.0`, pushed deliberately when that component
-was added, and `.release-please-manifest.json` seeds `"sdks/go": "0.0.0"` by the same
+was added, and `.release-please-manifest.json` was seeded with `"sdks/go": "0.0.0"` by the same
 pattern. **Do not complete the pattern.** A `sdks/go/v0.0.0` tag is not a local
 bookkeeping marker the way an npm one is: the moment anything resolves it,
 `proxy.golang.org` caches `github.com/nimbus-agent/nimbus-sdk/sdks/go@v0.0.0` and

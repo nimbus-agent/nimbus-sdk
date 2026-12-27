@@ -2,7 +2,7 @@
 
 `@nimbus-dev/sdk` is a **dependency-free**, MIT-licensed library: the authoring
 contract that Nimbus MCP connectors and extensions compile against. It holds no
-credentials, makes no network calls, and has no runtime dependencies. This
+credentials, has no runtime dependencies, and does I/O only in helpers a caller invokes. This
 document covers both the SDK's security posture **today** and how that posture
 extends as the SDK grows into a multi-language, third-party-friendly foundation
 (see the [roadmap](./ROADMAP.md)).
@@ -31,8 +31,8 @@ agree on.
 
 - **No runtime dependencies.** The published package declares no `dependencies`,
   so its supply-chain surface is limited to this repo's own source.
-- **No secrets, no I/O.** The SDK does not read the filesystem, environment, or
-  network. Credential handling, the HITL gate, and connector sandboxing all live in
+- **No secrets, no I/O on import.** Only helpers that a caller invokes read files, the
+  environment or the network. Credential handling, the HITL gate, and connector sandboxing all live in
   the gateway, not here. Consent is expressed as a returned `HitlRequest` **value**,
   never as a side effect the SDK performs. See [ARCHITECTURE.md](./ARCHITECTURE.md).
 - **Data-minimizing helpers.** The batteries are built to touch as little as

@@ -38,12 +38,12 @@ opinion.
 | `tests/test_handlers.py`                      | Unit tests for your logic.                                                   |
 | `tests/test_handshake.py`                     | Acceptance tests for the wire behaviour. Keep these.                         |
 
-## There is no Python `connector-kit`
+## The Python `connector-kit`
 
 The TypeScript template imports `createRegisterSimpleTool` and `mcpJsonResult` from
-`@nimbus-dev/sdk/connector-kit`. `nimbus-dev-sdk` publishes no equivalent, so the few lines that
-kit would absorb — `_on_list_tools`, `_on_call_tool`, and the JSON result helper — sit inline in
-`main.py`. That is deliberate: a scaffold is not where a new published surface gets designed.
+`@nimbus-dev/sdk/connector-kit`. This template uses `ToolRouter` and `json_result` from
+`nimbus_sdk.connector_kit`; `_on_list_tools` and `_on_call_tool` in `main.py` only turn the
+router's wire shapes into `mcp`'s types.
 
 ## Read this before you restructure `main.py`
 
@@ -81,7 +81,7 @@ Do not delete either.
 
 1. Write the function in `handlers.py` and a test for it in `tests/test_handlers.py`.
 2. Add its name and description to `TOOLS` in `manifest.py`.
-3. Give it a JSON Schema next to `ECHO_INPUT_SCHEMA` and dispatch to it in `_on_call_tool`.
+3. Give it a JSON Schema next to `ECHO_INPUT_SCHEMA` and register it with `ROUTER.add` in `main.py`.
 
 Keep tool names free of row-data segments. A connector indexes metadata; record bodies stay on
 the system they came from.

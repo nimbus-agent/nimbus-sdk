@@ -142,6 +142,6 @@ languages. The SDK supplies primitives, never keys or trust decisions.
 ## Where things live
 
 - **This repo (`nimbus-sdk`)** — the contract, the batteries, the test harness, the
-  spec. MIT, dependency-free, no I/O.
+  spec. MIT, dependency-free, no I/O on import.
 - **[Nimbus monorepo](https://github.com/nimbus-agent/Nimbus)** — the runtime:
   gateway, Vault, HITL gate, sandbox, and the first-party connectors.

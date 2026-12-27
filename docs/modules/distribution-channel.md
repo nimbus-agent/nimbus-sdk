@@ -83,11 +83,11 @@ correct.
 ## Python binding
 
 `nimbus_sdk.distribution_channel` (`sdks/python/src/nimbus_sdk/distribution_channel/`)
-publishes **3** names — `DistributionChannel`, `resolve_distribution_channel`,
-`channel_upgrade_hint` — and runs the full corpus of
+publishes **4** names — `DistributionChannel`, `MARKER_FILENAME`,
+`resolve_distribution_channel`, `channel_upgrade_hint` — and runs the full corpus of
 [`batteries/v1/distribution-channel.md`](../spec/batteries/v1/distribution-channel.md).
 
-`DistributionChannel` is a `Literal` rather than a `str`, so `mypy --strict` rejects an eighth
+`DistributionChannel` is a `Literal` rather than a `str`, so `mypy --strict` rejects any other
 value at the call site. That is what "closed set" has to mean in a typed binding; §1 states
 the set and the type enforces it.
 
@@ -98,8 +98,8 @@ be" pins nothing — and would answer differently on each of CI's three operatin
 
 ## Go binding
 
-`distributionchannel` (`sdks/go/distributionchannel/`) publishes **16** declarations, and the
-gap from Python's 3 is entirely Go spelling a `Config` struct and its members as separate
+`distributionchannel` (`sdks/go/distributionchannel/`) publishes **15** declarations, and the
+gap from Python's 4 is entirely Go spelling a `Config` struct and its members as separate
 names.
 
 Two things it does that the obvious Go does not:

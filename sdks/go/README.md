@@ -421,7 +421,7 @@ Track the rest in the
 ## Supported Go versions
 
 **The two most recent stable minors**, which is Go's own support policy. Today that is
-**1.26 and 1.27**, and CI runs both across Linux, macOS, and Windows.
+**1.26 and 1.27**, and CI runs both on Linux and Windows, and 1.27 alone on macOS.
 
 `go.mod`'s `go` directive names the **older** of the two, deliberately: CI runs with
 `GOTOOLCHAIN=local` so the job needs no module-proxy egress at all, and under that

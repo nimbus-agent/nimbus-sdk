@@ -24,8 +24,8 @@ from nimbus_sdk._whitespace import trim as _trim
 #: re-exports it.
 __stability__ = "frozen"
 
-#: §1's closed set. A ``Literal`` rather than a ``str``, so ``mypy --strict`` rejects any
-#: other value at the call site -- which is what "closed" has to mean in a typed
+#: §1's closed set. A ``Literal`` rather than a ``str``, so ``mypy --strict`` rejects
+#: any other value at the call site -- which is what "closed" has to mean in a typed
 #: binding.
 DistributionChannel = Literal[
     "homebrew", "scoop", "winget", "apt", "yum", "msi", "pkg", "desktop"

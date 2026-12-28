@@ -1,5 +1,12 @@
 # @nimbus-dev/sdk — Changelog
 
+## [4.2.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v4.1.0...typescript-v4.2.0) (2026-12-28)
+
+
+### Features
+
+* **agents:** the standup brief names the pull requests the owner reviewed ([#341](https://github.com/nimbus-agent/nimbus-sdk/issues/341)) ([bebc2ec](https://github.com/nimbus-agent/nimbus-sdk/commit/bebc2ec76c48a946148a00e669dfe5d142ed0993))
+
 ## [4.1.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v4.0.0...typescript-v4.1.0) (2026-12-21)
 
 

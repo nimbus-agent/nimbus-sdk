@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.3](https://github.com/nimbus-agent/nimbus-sdk/compare/python-v0.24.2...python-v0.24.3) (2026-12-28)
+
+
+### Documentation
+
+* correct 28 statements the code no longer matches ([#335](https://github.com/nimbus-agent/nimbus-sdk/issues/335)) ([d4cc2bb](https://github.com/nimbus-agent/nimbus-sdk/commit/d4cc2bb50de15c2c8e8eccd5a16df0027f613af9))
+
 ## [0.24.2](https://github.com/nimbus-agent/nimbus-sdk/compare/python-v0.24.1...python-v0.24.2) (2026-12-22)
 
 

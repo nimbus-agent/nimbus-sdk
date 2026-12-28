@@ -1,11 +1,11 @@
 /** No live document may deny that anything is deferred, while something is. */
 
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES, type LanguageName, readManifest } from "./conformance-manifest.ts";
 import { flatten } from "./markdown-prose.ts";
-import { repoRoot } from "./paths.ts";
+import { readFromRepo, repoRoot } from "./paths.ts";
 
 /**
  * Gate 4: no live document may deny that anything is deferred, while something is.
@@ -115,7 +115,7 @@ describe("prose that denies a deferral the declaration records", () => {
 
     const offences: string[] = [];
     for (const file of files) {
-      const text = flatten(readFileSync(join(repoRoot, file), "utf8"));
+      const text = flatten(readFromRepo(file));
       for (const { pattern, why } of DEFERRAL_DENIALS) {
         const hit = pattern.exec(text);
         if (hit === null) continue;

@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { CONTRACT_HANDSHAKE_EXIT, CONTRACT_VERSIONS } from "../src/contract-version.ts";
 import { encodeHello } from "../src/ipc/hello.ts";
@@ -15,12 +15,10 @@ import {
   GITHUB_RAW_PREFIX,
   HELLO_SCHEMA,
   HELLO_SCHEMA_PATH,
-  newAjv,
   VERSION_PATTERN,
 } from "./negotiation-documents.ts";
-import { repoRoot } from "./paths.ts";
-
-const readText = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
+import { readFromRepo, repoRoot } from "./paths.ts";
+import { newAjv } from "./strict-ajv.ts";
 
 const SPEC_PATH = "docs/spec/negotiation/v1/contract-version.md";
 const NEGOTIATION_DIR = "docs/spec/negotiation";
@@ -31,11 +29,11 @@ describe("negotiation guard — the published documents exist", () => {
   });
 
   test("the specification states the reserved exit code the runtime holds", () => {
-    expect(readText(SPEC_PATH)).toContain(String(CONTRACT_HANDSHAKE_EXIT));
+    expect(readFromRepo(SPEC_PATH)).toContain(String(CONTRACT_HANDSHAKE_EXIT));
   });
 
   test("the specification states the version pattern verbatim", () => {
-    expect(readText(SPEC_PATH)).toContain(VERSION_PATTERN);
+    expect(readFromRepo(SPEC_PATH)).toContain(VERSION_PATTERN);
   });
 
   test("the spec tree's version directories agree with CONTRACT_VERSIONS", () => {

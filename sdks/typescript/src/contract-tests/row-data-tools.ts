@@ -4,6 +4,7 @@
  * @moduleStability frozen
  */
 
+import { foldAscii } from "../internal/ascii.js";
 import { ExtensionContractError } from "./contract-error.js";
 
 /**
@@ -47,28 +48,9 @@ export interface RowDataToolCandidate {
   readonly description?: string;
 }
 
-/**
- * Case folding, spelled out in ASCII.
- *
- * `toLowerCase` is the most locale- and Unicode-table-dependent operation this check could
- * perform, and published as contract it is a trap: Java's is locale-sensitive by default
- * (under a Turkish locale "QUERIES" folds to "querıes", which segments as `quer`+`es` and
- * misses the offender), and Go's uses *simple* case mapping where JavaScript, Python, and
- * Rust use *full* (so U+0130 becomes "i" there and "i"+U+0307 here).
- *
- * Mapping only U+0041–U+005A needs no tables, has no locale, and admits no
- * simple-versus-full question. A scan of U+0080–U+10FFFF finds exactly two code points
- * whose lowercase mapping reaches ASCII — U+0130 and U+212A — so that is the entire
- * difference, and only U+212A is behaviorally reachable. See `docs/spec/predicates/v1/`.
- */
-function foldAscii(name: string): string {
-  // `codePointAt`/`fromCodePoint` rather than the `charCode` pair purely to keep the
-  // surrogate-unsafe APIs out of the file. The match is `[A-Z]`, so the argument is always
-  // one ASCII code unit and the two spellings are identical here.
-  return name.replace(/[A-Z]/g, (c) => String.fromCodePoint((c.codePointAt(0) ?? 0) + 32));
-}
-
 function toolNameSegments(name: string): string[] {
+  // An ASCII fold, as `docs/spec/predicates/v1/` specifies. Of the two code points it leaves alone
+  // and `toLowerCase` does not, only U+212A could change an answer here.
   return foldAscii(name)
     .split(/[^a-z0-9]+/)
     .filter((s) => s.length > 0);

@@ -12,7 +12,7 @@
  * order, or with a different terminator, does not conform.
  */
 import { afterAll, describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import Ajv from "ajv";
 import {
@@ -21,11 +21,9 @@ import {
   type ParsedEvent,
   parseICalendar,
 } from "../src/icalendar.ts";
+import { utf8Length } from "./bytes.mjs";
 import { createRecorder } from "./conformance-report.ts";
-import { repoRoot } from "./paths.ts";
-
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
-const readText = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
+import { readFromRepo, readJson, repoRoot } from "./paths.ts";
 
 const SPEC_PATH = "docs/spec/batteries/v1/icalendar.md";
 const CORPUS_DIR = "docs/spec/conformance/v1/icalendar";
@@ -102,17 +100,6 @@ const builds = (): { entry: IndexEntry; body: Case }[] =>
 const expectedEvents = (): ExpectedEvent[] =>
   parses().flatMap(({ body }) => body.expect.events ?? []);
 
-/**
- * `TextEncoder`, not `Buffer.byteLength`.
- *
- * No package in this repository declares `@types/node`, and `Buffer` appears in exactly one
- * file — `scripts/framing-corpus.mjs`, which is not typechecked. A `Buffer` reference here
- * would either fail `tsc` or pass locally by borrowing an ambient type from the parent
- * checkout's `node_modules`, which is the failure mode `docs/contributing/ci-checks.md`
- * records taking down `build-test` on all three operating systems. Every other guard already uses `TextEncoder`.
- */
-const utf8Length = (value: string): number => new TextEncoder().encode(value).length;
-
 /** The whole thirteen-member object, so a comparison cannot miss a member. */
 function toComparable(event: ParsedEvent): ExpectedEvent {
   return {
@@ -134,7 +121,7 @@ function toComparable(event: ParsedEvent): ExpectedEvent {
 
 describe("published artifacts", () => {
   test("the spec document exists and is normative", () => {
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     expect(text).toContain("**Status:** normative");
     expect(text).toContain("RFC 2119");
   });
@@ -260,7 +247,7 @@ describe("the corpus cannot pass vacuously", () => {
   test("every case cites a section the document actually has", () => {
     // Chapters are `## §5`, subsections are `### §5.1`, so match the token after the hashes
     // rather than a literal `"## "` prefix.
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     for (const entry of index.cases) {
       const heading = new RegExp(`^#{2,3} ${entry.section}(\\s|$)`, "m");
       expect(heading.test(text), `${entry.file} cites a missing ${entry.section}`).toBe(true);

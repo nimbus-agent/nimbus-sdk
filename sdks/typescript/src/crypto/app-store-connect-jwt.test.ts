@@ -1,15 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import crypto from "node:crypto";
 
+import { decodeJwtSegment } from "../test-support/jwt-segment.js";
 import { signAppStoreConnectJwt } from "./app-store-connect-jwt.js";
 
 function generateP8Pem(): string {
   const { privateKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
   return privateKey.export({ type: "pkcs8", format: "pem" }).toString();
-}
-
-function decode(segment: string): Record<string, unknown> {
-  return JSON.parse(Buffer.from(segment, "base64url").toString("utf8")) as Record<string, unknown>;
 }
 
 /**
@@ -44,11 +41,17 @@ describe("signAppStoreConnectJwt", () => {
   test("produces a 3-part token with the documented ES256 header", () => {
     const parts = signAppStoreConnectJwt(params, NOW_MS).split(".");
     expect(parts).toHaveLength(3);
-    expect(decode(parts[0] as string)).toEqual({ alg: "ES256", kid: "KEY456", typ: "JWT" });
+    expect(decodeJwtSegment(parts[0] as string)).toEqual({
+      alg: "ES256",
+      kid: "KEY456",
+      typ: "JWT",
+    });
   });
 
   test("payload carries iss/aud and an exp within Apple's 20-min cap", () => {
-    const payload = decode(signAppStoreConnectJwt(params, NOW_MS).split(".")[1] as string);
+    const payload = decodeJwtSegment(
+      signAppStoreConnectJwt(params, NOW_MS).split(".")[1] as string,
+    );
     const nowSec = Math.floor(NOW_MS / 1000);
     expect(payload["iss"]).toBe("issuer-123");
     expect(payload["aud"]).toBe("appstoreconnect-v1");

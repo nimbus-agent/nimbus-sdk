@@ -25,6 +25,7 @@ import {
   signManifest,
   verifyManifestSignature,
 } from "@nimbus-dev/sdk/signing";
+import { fromHex, toHex } from "./bytes.mjs";
 
 // scripts/ -> sdks/typescript/ -> sdks/ -> repo root. Kept as a URL (not paths.ts) because
 // this file is loaded by plain Node, which cannot import the TypeScript helper.
@@ -38,9 +39,6 @@ const CORPUS_DIR = "docs/spec/conformance/v1/manifest-signature";
 
 const readCorpusJson = (relative) =>
   JSON.parse(readFileSync(new URL(relative, CORPUS_URL), "utf8"));
-
-const toHex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-const fromHex = (s) => new Uint8Array((s.match(/../g) ?? []).map((p) => Number.parseInt(p, 16)));
 
 // Inline rather than imported: this file runs under plain `node`, which cannot load the
 // TypeScript recorder. Same envelope, same filename convention — the reconciler unions this

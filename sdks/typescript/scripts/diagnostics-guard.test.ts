@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import Ajv from "ajv";
 import {
@@ -13,10 +13,7 @@ import {
   parseDiagnostic,
 } from "../src/diagnostics/event.ts";
 import { createRecorder } from "./conformance-report.ts";
-import { repoRoot } from "./paths.ts";
-
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
-const readText = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
+import { readFromRepo, readJson, repoRoot } from "./paths.ts";
 
 const SPEC_PATH = "docs/spec/diagnostics/v1/diagnostics.md";
 const EVENT_SCHEMA_PATH = "docs/spec/diagnostics/v1/diagnostic-event.schema.json";
@@ -37,7 +34,7 @@ const CORRELATION_ID_PATTERN = "^[A-Za-z0-9_-]{1,64}$";
 
 describe("published artifacts", () => {
   test("the spec document exists and is normative", () => {
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     expect(text).toContain("**Status:** normative");
     expect(text).toContain("RFC 2119");
   });
@@ -54,7 +51,7 @@ describe("published artifacts", () => {
   test("no published pattern uses a shorthand digit class", () => {
     // `\d` is ASCII-only in JavaScript and Unicode-aware in Python and Rust. A binding
     // transcribing it silently accepts "١٢٣". Spelled classes remove the keystroke.
-    expect(readText(EVENT_SCHEMA_PATH)).not.toContain("\\\\d");
+    expect(readFromRepo(EVENT_SCHEMA_PATH)).not.toContain("\\\\d");
   });
 
   test("the runtime patterns spell every pattern exactly as the spec does", () => {
@@ -392,7 +389,7 @@ describe("diagnostics corpus — execution", () => {
 
 describe("audit-logger deprecation window", () => {
   test("all three exports are marked, and the message survives extraction", () => {
-    const surface = readText("docs/api-surface.md");
+    const surface = readFromRepo("docs/api-surface.md");
     for (const name of ["createScopedAuditLogger", "AuditLogger", "AuditEmit"]) {
       const section = surface.split(`### \`${name}\``)[1] ?? "";
       expect(section).toContain("**Deprecated:**");

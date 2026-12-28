@@ -7,15 +7,12 @@
  * a corpus that reports coverage it does not have.
  */
 import { afterAll, describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import Ajv from "ajv";
 import { resolveUrlWithBase } from "../src/connector-kit/fetch-bearer-json.ts";
 import { createRecorder } from "./conformance-report.ts";
-import { repoRoot } from "./paths.ts";
-
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
-const readText = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
+import { readFromRepo, readJson, repoRoot } from "./paths.ts";
 
 const SPEC_PATH = "docs/spec/connector-kit/v1/url-resolution.md";
 const CORPUS_DIR = "docs/spec/conformance/v1/url-resolution";
@@ -48,7 +45,7 @@ afterAll(() => recorder.flush());
 
 describe("published artifacts", () => {
   test("the spec document exists and is normative", () => {
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     expect(text).toContain("**Status:** normative");
     expect(text).toContain("RFC 2119");
   });
@@ -103,7 +100,7 @@ describe("the corpus cannot pass vacuously", () => {
   });
 
   test("every case cites a section the document actually has", () => {
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     for (const entry of index.cases) {
       expect(text.includes(`## ${entry.section}`), `${entry.file} cites a missing section`).toBe(
         true,

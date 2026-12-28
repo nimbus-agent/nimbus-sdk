@@ -15,7 +15,7 @@
  * are not comparable across bindings.
  */
 import { afterAll, describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import Ajv from "ajv";
 import {
@@ -37,11 +37,9 @@ import {
   validateApiUrl,
   viewEmail,
 } from "../src/jmap-fastmail/index.ts";
+import { utf8Length } from "./bytes.mjs";
 import { createRecorder } from "./conformance-report.ts";
-import { repoRoot } from "./paths.ts";
-
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
-const readText = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
+import { readFromRepo, readJson, repoRoot } from "./paths.ts";
 
 const SPEC_PATH = "docs/spec/batteries/v1/jmap.md";
 const CORPUS_DIR = "docs/spec/conformance/v1/jmap";
@@ -116,16 +114,13 @@ afterAll(() => recorder.flush());
 const ofKind = (kind: (typeof KINDS)[number]): { entry: IndexEntry; body: Case }[] =>
   cases.filter(({ body }) => body.kind === kind);
 
-/** `TextEncoder`, never `Buffer` — no package in this repository declares `@types/node`. */
-const utf8Length = (value: string): number => new TextEncoder().encode(value).length;
-
 /** A lone surrogate — ill-formed UTF-16, and not encodable as UTF-8 by any consumer. */
 const hasLoneSurrogate = (s: string): boolean =>
   /[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(s) || /(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(s);
 
 describe("published artifacts", () => {
   test("the spec document exists and is normative", () => {
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     expect(text).toContain("**Status:** normative");
     expect(text).toContain("RFC 2119");
   });
@@ -269,7 +264,7 @@ describe("the corpus cannot pass vacuously", () => {
   });
 
   test("every case cites a section the document actually has", () => {
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     for (const entry of index.cases) {
       const heading = new RegExp(`^#{2,3} ${entry.section}(\\s|$)`, "m");
       expect(heading.test(text), `${entry.file} cites a missing ${entry.section}`).toBe(true);

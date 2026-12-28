@@ -16,13 +16,9 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import Ajv from "ajv";
 import { MANIFEST_RULES } from "../src/contract-tests.ts";
-import { repoRoot } from "./paths.ts";
-
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
+import { readJson } from "./paths.ts";
+import { newAjv } from "./strict-ajv.ts";
 
 const RULES_DIR = "docs/spec/rules/v1";
 const REGISTRY_PATH = `${RULES_DIR}/manifest-rules.json`;
@@ -53,7 +49,7 @@ const FIXTURES = (readJson(INDEX_PATH) as { fixtures: { violations?: { rule: str
 
 describe("rules guard — the registry", () => {
   test("validates against its own schema", () => {
-    const ajv = new Ajv({ allErrors: true, strict: true });
+    const ajv = newAjv();
     const validate = ajv.compile(REGISTRY_SCHEMA);
     expect(validate(REGISTRY), `${REGISTRY_PATH}: ${ajv.errorsText(validate.errors)}`).toBe(true);
   });

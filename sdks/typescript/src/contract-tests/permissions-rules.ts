@@ -4,6 +4,8 @@
  * @moduleStability frozen
  */
 
+import { escapePointerToken } from "../internal/json-pointer.js";
+import { isRecord } from "../internal/narrow.js";
 import {
   appendAll,
   describeEntry,
@@ -38,15 +40,6 @@ const PERMISSION_KEYS: ReadonlySet<string> = new Set(["network", "filesystem"]);
 const PATH_LISTS = ["read", "write"] as const;
 const FILESYSTEM_KEYS: ReadonlySet<string> = new Set(["read", "write"]);
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/** RFC 6901 escaping of one reference token. */
-function pointerToken(key: string): string {
-  return key.replaceAll("~", "~0").replaceAll("/", "~1");
-}
-
 function isNetworkEntry(entry: unknown): boolean {
   return typeof entry === "string" && NETWORK_ENTRY.test(entry) && !NETWORK_ALL_NUMERIC.test(entry);
 }
@@ -58,13 +51,13 @@ function isPathEntry(entry: unknown): boolean {
 /** The object form's `permissions`, or undefined when it is absent or not an object. */
 function permissionsObject(manifest: Record<string, unknown>): Record<string, unknown> | undefined {
   const value = manifest["permissions"];
-  return isPlainObject(value) ? value : undefined;
+  return isRecord(value) ? value : undefined;
 }
 
 /** The object form's `filesystem`, or undefined when it is absent or not an object. */
 function filesystemObject(manifest: Record<string, unknown>): Record<string, unknown> | undefined {
   const value = permissionsObject(manifest)?.["filesystem"];
-  return isPlainObject(value) ? value : undefined;
+  return isRecord(value) ? value : undefined;
 }
 
 function unknownKeyViolations(
@@ -78,7 +71,7 @@ function unknownKeyViolations(
     .filter((key) => !allowed.has(key))
     .map((key) => ({
       rule,
-      path: `${base}/${pointerToken(key)}`,
+      path: `${base}/${escapePointerToken(key)}`,
       message: `unknown ${label} key: ${key}`,
     }));
 }
@@ -120,7 +113,7 @@ export const PERMISSIONS_TYPE: ManifestRule = {
   ],
   check: (manifest) => {
     const value = manifest["permissions"];
-    return Array.isArray(value) || isPlainObject(value)
+    return Array.isArray(value) || isRecord(value)
       ? []
       : [
           {
@@ -194,7 +187,7 @@ export const PERMISSIONS_FILESYSTEM: ManifestRule = {
   ],
   check: (manifest) => {
     const value = permissionsObject(manifest)?.["filesystem"];
-    return value === undefined || isPlainObject(value)
+    return value === undefined || isRecord(value)
       ? []
       : [
           {

@@ -38,14 +38,9 @@ import {
 } from "../src/contract-version.ts";
 import { type HelloParseResult, type HelloRefusalReason, parseHello } from "../src/ipc/hello.ts";
 import { createRecorder } from "./conformance-report.ts";
-import {
-  GITHUB_RAW_PREFIX,
-  HELLO_SCHEMA,
-  newAjv,
-  readJson,
-  VERSION_PATTERN,
-} from "./negotiation-documents.ts";
-import { repoRoot } from "./paths.ts";
+import { GITHUB_RAW_PREFIX, HELLO_SCHEMA, VERSION_PATTERN } from "./negotiation-documents.ts";
+import { readJson, repoRoot } from "./paths.ts";
+import { newAjv } from "./strict-ajv.ts";
 
 const MANIFEST_SCHEMA_PATH = "docs/spec/schemas/v1/extension-manifest.schema.json";
 const REGISTRY_PATH = "docs/spec/rules/v1/manifest-rules.json";

@@ -4,6 +4,8 @@
  * @moduleStability frozen
  */
 
+import { escapePointerToken } from "../../internal/json-pointer.js";
+import { isRecord } from "../../internal/narrow.js";
 import { snapshot } from "../../internal/snapshot.js";
 import {
   DIAGNOSTIC_CORRELATION_ID_PATTERN,
@@ -34,9 +36,6 @@ const MEMBER_ORDER = [
 ] as const;
 
 const KNOWN_MEMBERS: ReadonlySet<string> = new Set(MEMBER_ORDER);
-
-export const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 export const no = (reason: DiagnosticEncodeReason, path: string): EncodeResult => ({
   ok: false,
@@ -76,18 +75,6 @@ export const no = (reason: DiagnosticEncodeReason, path: string): EncodeResult =
  * `validateFields`' `validated`), so the null prototype is confined to the inert copy
  * that validation reads from.
  */
-
-/**
- * RFC 6901 §3 token-escaping for a JSON Pointer segment: `~` becomes `~0` and `/` becomes
- * `~1`, `~` first so the `~0` it introduces is never re-escaped by the second pass. Applied
- * uniformly to every caller-controlled key that lands in a `path` — a member literally
- * named `a/b` must render as `/a~1b`, never `/a/b`, which reads as a nested member that was
- * never sent. Field keys can't themselves contain either character once validated, but the
- * escaping runs before that validation succeeds or fails, so it applies here too rather than
- * being reasoned about per call site.
- */
-const escapePointerToken = (token: string): string =>
-  token.replaceAll("~", "~0").replaceAll("/", "~1");
 
 /**
  * Orders two `fields` keys by code point, which is what §4's key-ordering rule requires

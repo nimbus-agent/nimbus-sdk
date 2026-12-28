@@ -3,11 +3,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { normalizeEol } from "./api-surface.ts";
 import { MODULES_DIR } from "./docs-modules.ts";
-import { packageRoot, repoRoot } from "./paths.ts";
+import { packageRoot, readFromRepo, repoRoot } from "./paths.ts";
 import { type MatrixIO, renderMatrix } from "./stability-matrix.ts";
 
 const io: MatrixIO = {
-  readRepo: (path) => readFileSync(join(repoRoot, path), "utf8"),
+  readRepo: readFromRepo,
   readPackage: (path) => readFileSync(join(packageRoot, path), "utf8"),
   pages: () =>
     readdirSync(join(repoRoot, MODULES_DIR))

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import crypto from "node:crypto";
 
+import { decodeJwtSegment } from "../test-support/jwt-segment.js";
 import {
   type FetchLike,
   mintGoogleAccessToken,
@@ -14,10 +15,6 @@ function generateRsa(): { privateKey: string; publicKey: string } {
     privateKey: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
     publicKey: publicKey.export({ type: "spki", format: "pem" }).toString(),
   };
-}
-
-function decode(segment: string): Record<string, unknown> {
-  return JSON.parse(Buffer.from(segment, "base64url").toString("utf8")) as Record<string, unknown>;
 }
 
 const NOW_MS = 1_700_000_000_000;
@@ -59,8 +56,8 @@ describe("signServiceAccountAssertion", () => {
 
   test("RS256 header, iss/scope/aud claims, and a 1-hour exp", () => {
     const [h, p] = signServiceAccountAssertion(sa, NOW_MS).split(".");
-    expect(decode(h as string)).toEqual({ alg: "RS256", typ: "JWT" });
-    const payload = decode(p as string);
+    expect(decodeJwtSegment(h as string)).toEqual({ alg: "RS256", typ: "JWT" });
+    const payload = decodeJwtSegment(p as string);
     const nowSec = Math.floor(NOW_MS / 1000);
     expect(payload["iss"]).toBe(sa.clientEmail);
     expect(payload["scope"]).toBe("https://www.googleapis.com/auth/cloud-platform");
@@ -70,7 +67,7 @@ describe("signServiceAccountAssertion", () => {
   });
 
   test("honours a custom scope", () => {
-    const payload = decode(
+    const payload = decodeJwtSegment(
       signServiceAccountAssertion(
         sa,
         NOW_MS,

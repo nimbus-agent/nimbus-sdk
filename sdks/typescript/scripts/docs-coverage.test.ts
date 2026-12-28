@@ -8,15 +8,13 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { buildSurface, collectEntryPoints, normalizeEol } from "./api-surface.ts";
 import type { Binding } from "./docs-modules.ts";
 import { MODULES_DIR, modulesInSurface, parseCovers, unclaimedModules } from "./docs-modules.ts";
-import { packageRoot, readFromPackage, repoRoot } from "./paths.ts";
+import { packageRoot, readFromPackage, readFromRepo, repoRoot } from "./paths.ts";
 import { claimKeysIn } from "./surface-claims.ts";
-
-const readFromRoot = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
 
 const INDEX_PATH = "docs/README.md";
 const PY_GOLDEN = "docs/api-surface-python.md";
@@ -60,7 +58,7 @@ describe("doc coverage", () => {
 
     const claimedBy = new Map<string, string>();
     for (const file of pageFiles()) {
-      const claims = parseCovers(readFromRoot(`${MODULES_DIR}/${file}`));
+      const claims = parseCovers(readFromRepo(`${MODULES_DIR}/${file}`));
       expect(
         claims,
         `${MODULES_DIR}/${file} has no "<!-- covers: ... -->" comment — every module page ` +
@@ -97,13 +95,13 @@ describe("doc coverage", () => {
     const modules = modulesInSurface(entries, buildSurface(entries, readFromPackage));
     const published: Record<Binding, Set<string>> = {
       typescript: new Set(modules.keys()),
-      python: claimKeysIn(readFromRoot(PY_GOLDEN), PY_GOLDEN),
-      go: claimKeysIn(readFromRoot(GO_GOLDEN), GO_GOLDEN),
+      python: claimKeysIn(readFromRepo(PY_GOLDEN), PY_GOLDEN),
+      go: claimKeysIn(readFromRepo(GO_GOLDEN), GO_GOLDEN),
     };
 
     const stale: string[] = [];
     for (const file of pageFiles()) {
-      const claims = parseCovers(readFromRoot(`${MODULES_DIR}/${file}`));
+      const claims = parseCovers(readFromRepo(`${MODULES_DIR}/${file}`));
       for (const binding of ["typescript", "python", "go"] as const) {
         for (const claim of claims?.[binding] ?? []) {
           if (!published[binding].has(claim)) stale.push(`${file} claims "${binding}:${claim}"`);
@@ -122,14 +120,14 @@ describe("doc coverage", () => {
 
   test("every Python module and Go file is claimed by exactly one page", () => {
     const published: Record<Exclude<Binding, "typescript">, Set<string>> = {
-      python: claimKeysIn(readFromRoot(PY_GOLDEN), PY_GOLDEN),
-      go: claimKeysIn(readFromRoot(GO_GOLDEN), GO_GOLDEN),
+      python: claimKeysIn(readFromRepo(PY_GOLDEN), PY_GOLDEN),
+      go: claimKeysIn(readFromRepo(GO_GOLDEN), GO_GOLDEN),
     };
 
     for (const binding of ["python", "go"] as const) {
       const claimedBy = new Map<string, string>();
       for (const file of pageFiles()) {
-        const claims = parseCovers(readFromRoot(`${MODULES_DIR}/${file}`));
+        const claims = parseCovers(readFromRepo(`${MODULES_DIR}/${file}`));
         for (const key of claims?.[binding] ?? []) {
           const already = claimedBy.get(key);
           expect(
@@ -154,14 +152,14 @@ describe("doc coverage", () => {
   });
 
   test("each binding contributes a non-empty published set", () => {
-    const python = claimKeysIn(readFromRoot(PY_GOLDEN), PY_GOLDEN);
-    const go = claimKeysIn(readFromRoot(GO_GOLDEN), GO_GOLDEN);
+    const python = claimKeysIn(readFromRepo(PY_GOLDEN), PY_GOLDEN);
+    const go = claimKeysIn(readFromRepo(GO_GOLDEN), GO_GOLDEN);
     expect(python.size, "zero Python files — the guard would pass vacuously").toBeGreaterThan(0);
     expect(go.size, "zero Go files — the guard would pass vacuously").toBeGreaterThan(0);
   });
 
   test("the index links every module page, and every page it links exists", () => {
-    const index = normalizeEol(readFromRoot(INDEX_PATH));
+    const index = normalizeEol(readFromRepo(INDEX_PATH));
     const linked = new Set(
       [...index.matchAll(/\]\(\.\/modules\/([A-Za-z0-9._-]+\.md)\)/g)].map((m) => m[1] ?? ""),
     );

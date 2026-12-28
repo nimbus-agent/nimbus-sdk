@@ -4,9 +4,11 @@
  * Two protocol eras are served. The MODERN era is revision 2026-07-28: stateless, every request
  * carries its protocol version and the client's capabilities in `params._meta`. The LEGACY era is
  * the `initialize` handshake of 2025-11-25 and the three revisions before it.
+ *
+ * @moduleStability experimental
  */
 
-/** @moduleStability experimental */
+import { isRecord } from "../internal/narrow.js";
 
 /** The one revision served statelessly. */
 export const MODERN_PROTOCOL_VERSION = "2026-07-28";
@@ -67,5 +69,5 @@ export type McpOutgoingMessage =
 
 /** True for a JSON object: not null, not an array. */
 export function isMcpJsonObject(value: unknown): value is McpJsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return isRecord(value);
 }

@@ -20,9 +20,7 @@
  */
 
 import { afterAll, describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import Ajv from "ajv";
+import type Ajv from "ajv";
 import { NdjsonLineReader } from "../src/ipc/index.ts";
 import { createRecorder } from "./conformance-report.ts";
 import {
@@ -32,7 +30,8 @@ import {
   loadIndex,
   readCorpusJson,
 } from "./framing-corpus.mjs";
-import { repoRoot } from "./paths.ts";
+import { readFromRepo } from "./paths.ts";
+import { newAjv } from "./strict-ajv.ts";
 
 const INDEX_PATH = `${CORPUS_DIR}/index.json`;
 const INDEX_SCHEMA_PATH = `${CORPUS_DIR}/index.schema.json`;
@@ -72,7 +71,7 @@ const CASE_SCHEMA = schemaAt(CASE_SCHEMA_PATH);
  * which restricts egress, and ajv raises MissingRefError rather than fetching anyway.
  */
 function makeAjv(): Ajv {
-  const ajv = new Ajv({ allErrors: true, strict: true });
+  const ajv = newAjv();
   ajv.addSchema(INDEX_SCHEMA);
   ajv.addSchema(CASE_SCHEMA);
   return ajv;
@@ -122,7 +121,7 @@ describe("framing guard — corpus integrity", () => {
   });
 
   test("every section a case cites exists in the spec", () => {
-    const spec = readFileSync(join(repoRoot, SPEC_PATH), "utf8");
+    const spec = readFromRepo(SPEC_PATH);
     const headings = new Set(
       [...spec.matchAll(/^## (\d+)\./gm)].map((match) => match[1] as string),
     );

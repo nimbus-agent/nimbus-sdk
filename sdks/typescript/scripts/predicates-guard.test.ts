@@ -19,15 +19,13 @@
  */
 
 import { afterAll, describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import Ajv from "ajv";
 import { findRowDataTools, ROW_DATA_TOOL_SEGMENTS } from "../src/contract-tests.ts";
 import { isHitlRequest } from "../src/hitl-request.ts";
 import { createRecorder } from "./conformance-report.ts";
-import { repoRoot } from "./paths.ts";
-
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
+import { readJson, repoRoot } from "./paths.ts";
+import { newAjv } from "./strict-ajv.ts";
 
 const PREDICATES_DIR = "docs/spec/predicates/v1";
 const SEGMENTS_PATH = `${PREDICATES_DIR}/row-data-segments.json`;
@@ -79,8 +77,6 @@ const CASES: { entry: IndexEntry; body: PredicateCase }[] = INDEX.cases.map((ent
 
 const recorder = createRecorder("predicates", "guard");
 afterAll(() => recorder.flush());
-
-const newAjv = (): Ajv => new Ajv({ allErrors: true, strict: true });
 
 describe("predicates guard — the published segment set", () => {
   test("validates against its own schema", () => {

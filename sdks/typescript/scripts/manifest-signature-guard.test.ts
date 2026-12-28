@@ -12,7 +12,7 @@
  * incapable of noticing if they stop.
  */
 import { afterAll, describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import Ajv from "ajv";
 import {
@@ -27,11 +27,9 @@ import {
   signManifest,
   verifyManifestSignature,
 } from "../src/signing/index.ts";
+import { fromHex, toHex } from "./bytes.mjs";
 import { createRecorder } from "./conformance-report.ts";
-import { repoRoot } from "./paths.ts";
-
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
-const readText = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
+import { readFromRepo, readJson, repoRoot } from "./paths.ts";
 
 const SPEC_PATH = "docs/spec/signing/v1/manifest-signature.md";
 const CORPUS_DIR = "docs/spec/conformance/v1/manifest-signature";
@@ -69,11 +67,6 @@ const cases: { entry: IndexEntry; body: Case }[] = index.cases.map((entry) => ({
 
 const recorder = createRecorder("manifest-signature", "guard");
 afterAll(() => recorder.flush());
-
-const toHex = (bytes: Uint8Array): string =>
-  [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-const fromHex = (s: string): Uint8Array =>
-  new Uint8Array((s.match(/../g) ?? []).map((pair) => Number.parseInt(pair, 16)));
 
 /**
  * The outcome a case asserts, as a comparable string.
@@ -131,7 +124,7 @@ async function run(body: Case): Promise<unknown> {
 
 describe("published artifacts", () => {
   test("the spec document exists and is normative", () => {
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     expect(text).toContain("**Status:** normative");
     expect(text).toContain("RFC 2119");
   });
@@ -265,7 +258,7 @@ describe("the corpus cannot pass vacuously", () => {
   });
 
   test("every case cites a section the document actually has", () => {
-    const text = readText(SPEC_PATH);
+    const text = readFromRepo(SPEC_PATH);
     for (const entry of index.cases) {
       expect(text.includes(`## ${entry.section} `), `${entry.file} cites a missing section`).toBe(
         true,

@@ -12,19 +12,15 @@
  * change sets is for.
  */
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { parse } from "yaml";
-import { repoRoot } from "./paths.ts";
+import { readFromRepo } from "./paths.ts";
 
 const FILTERS_PATH = ".github/path-filters.yml";
 const WORKFLOW_PATH = ".github/workflows/ci.yml";
 
-const readRepo = (p: string): string => readFileSync(join(repoRoot, p), "utf8");
-
 /** The anchors expand into nested arrays; flatten and drop the anchor-only keys. */
 function loadFilters(): Record<string, string[]> {
-  const raw = parse(readRepo(FILTERS_PATH)) as Record<string, unknown>;
+  const raw = parse(readFromRepo(FILTERS_PATH)) as Record<string, unknown>;
   const out: Record<string, string[]> = {};
   for (const [name, value] of Object.entries(raw)) {
     if (name === "common" || name === "spec") continue;
@@ -34,7 +30,7 @@ function loadFilters(): Record<string, string[]> {
 }
 
 const filters = loadFilters();
-const workflow = readRepo(WORKFLOW_PATH);
+const workflow = readFromRepo(WORKFLOW_PATH);
 
 describe("path filters", () => {
   test("there are filters at all, and the anchors expanded", () => {
@@ -81,7 +77,7 @@ describe("path filters", () => {
     //
     // Derived from the guard rather than restated, so adding another document to it
     // fails here until the filter learns about it too.
-    const guard = readRepo("sdks/typescript/scripts/corpus-parity.test.ts");
+    const guard = readFromRepo("sdks/typescript/scripts/corpus-parity.test.ts");
     const gated = [...guard.matchAll(/^\s*file: "([^"]+)",$/gm)].map((m) => m[1] as string);
     expect(gated.length, "no gated documents found — this would pass vacuously").toBeGreaterThan(0);
 

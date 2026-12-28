@@ -10,6 +10,8 @@
  * `{ stories: {…} }` shape.
  */
 
+import { asNonEmptyString, asRecord } from "../internal/narrow.js";
+
 /** A single Storybook story entry parsed from `index.json` / `stories.json`. */
 export interface StorybookStory {
   readonly id: string;
@@ -18,16 +20,6 @@ export interface StorybookStory {
   readonly importPath: string | null;
   readonly tags: readonly string[];
   readonly entryType: string | null;
-}
-
-function asRecord(v: unknown): Record<string, unknown> | null {
-  return typeof v === "object" && v !== null && !Array.isArray(v)
-    ? (v as Record<string, unknown>)
-    : null;
-}
-
-function str(v: unknown): string | null {
-  return typeof v === "string" && v !== "" ? v : null;
 }
 
 function tagsOf(v: unknown): string[] {
@@ -39,18 +31,18 @@ function entryToStory(raw: unknown): StorybookStory | null {
   if (r === null) {
     return null;
   }
-  const id = str(r["id"]);
+  const id = asNonEmptyString(r["id"]);
   if (id === null) {
     return null;
   }
   return {
     id,
     // v6 `stories.json` uses `kind` for the component title; v7 uses `title`.
-    title: str(r["title"]) ?? str(r["kind"]),
-    name: str(r["name"]) ?? str(r["story"]),
-    importPath: str(r["importPath"]),
+    title: asNonEmptyString(r["title"]) ?? asNonEmptyString(r["kind"]),
+    name: asNonEmptyString(r["name"]) ?? asNonEmptyString(r["story"]),
+    importPath: asNonEmptyString(r["importPath"]),
     tags: tagsOf(r["tags"]),
-    entryType: str(r["type"]),
+    entryType: asNonEmptyString(r["type"]),
   };
 }
 

@@ -12,6 +12,7 @@
 
 import { buildSurface, collectEntryPoints, normalizeEol, type Tier } from "./api-surface.ts";
 import { type Binding, MODULES_DIR, moduleKeyOf, parseCovers } from "./docs-modules.ts";
+import { readFromRepo } from "./paths.ts";
 import { tiersByFile } from "./surface-claims.ts";
 
 export type MatrixIO = {
@@ -359,7 +360,7 @@ if (import.meta.main) {
   const { packageRoot, repoRoot } = await import("./paths.ts");
 
   const io: MatrixIO = {
-    readRepo: (path) => readFileSync(join(repoRoot, path), "utf8"),
+    readRepo: readFromRepo,
     readPackage: (path) => readFileSync(join(packageRoot, path), "utf8"),
     pages: () =>
       readdirSync(join(repoRoot, MODULES_DIR))

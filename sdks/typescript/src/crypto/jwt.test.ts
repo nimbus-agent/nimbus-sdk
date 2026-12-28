@@ -1,16 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import crypto from "node:crypto";
 
+import { decodeJwtSegment } from "../test-support/jwt-segment.js";
 import { base64UrlJson, signJwt } from "./jwt.js";
-
-function decode(segment: string): Record<string, unknown> {
-  return JSON.parse(Buffer.from(segment, "base64url").toString("utf8")) as Record<string, unknown>;
-}
 
 describe("base64UrlJson", () => {
   test("round-trips a JSON value through base64url", () => {
     const enc = base64UrlJson({ a: 1, b: "x" });
-    expect(decode(enc)).toEqual({ a: 1, b: "x" });
+    expect(decodeJwtSegment(enc)).toEqual({ a: 1, b: "x" });
     // base64url uses no +,/,= characters
     expect(enc).not.toMatch(/[+/=]/);
   });
@@ -26,8 +23,8 @@ describe("signJwt", () => {
       privateKeyPem: pem,
     });
     const [h, p, sig] = token.split(".");
-    expect(decode(h as string)).toEqual({ alg: "RS256", typ: "JWT" });
-    expect(decode(p as string)).toEqual({ iss: "a" });
+    expect(decodeJwtSegment(h as string)).toEqual({ alg: "RS256", typ: "JWT" });
+    expect(decodeJwtSegment(p as string)).toEqual({ iss: "a" });
     const ok = crypto.verify(
       "sha256",
       Buffer.from(`${h}.${p}`, "utf8"),

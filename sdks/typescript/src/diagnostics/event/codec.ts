@@ -4,6 +4,7 @@
  * @moduleStability frozen
  */
 
+import { isRecord } from "../../internal/narrow.js";
 import { IPC_MAX_LINE_BYTES } from "../../ipc/ndjson-line-reader.js";
 import {
   DIAGNOSTIC_LEVELS,
@@ -12,7 +13,7 @@ import {
   type EncodeResult,
   type ParseResult,
 } from "./envelope.js";
-import { byCodePoint, isRecord, no, validateDiagnosticEvent } from "./validate.js";
+import { byCodePoint, no, validateDiagnosticEvent } from "./validate.js";
 
 export function encodeDiagnostic(eventInput: unknown): EncodeResult {
   const validated = validateDiagnosticEvent(eventInput);

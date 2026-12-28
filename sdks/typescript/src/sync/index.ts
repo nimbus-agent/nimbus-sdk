@@ -5,9 +5,11 @@
  * A separate entry point because sync is a separate contract with its own spec area
  * (`docs/spec/sync/v1/`). The gateway does not import this module; it implements the same
  * rules independently, so the spec document is normative and this file is its reference.
+ *
+ * @moduleStability experimental
  */
 
-/** @moduleStability experimental */
+import { isRecord } from "../internal/narrow.js";
 
 /** The sync contract major an extension declares in its manifest's `sync.contract`. */
 export const SYNC_CONTRACT_VERSION = "1";
@@ -67,9 +69,6 @@ export type SyncResponse =
   | { status: "unauthenticated" };
 
 export type SyncValidation = { ok: true; value: SyncResponse } | { ok: false; reason: string };
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
 
 const isNonEmptyString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 

@@ -19,10 +19,9 @@
  */
 
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import Ajv from "ajv";
 import {
   type ProbeResult,
   type ProbeRunner,
@@ -37,9 +36,8 @@ import {
   SANDBOX_PROBES,
 } from "../src/testing/sandbox-protocol.ts";
 import { createRecorder } from "./conformance-report.ts";
-import { repoRoot } from "./paths.ts";
-
-const readJson = (path: string): unknown => JSON.parse(readFileSync(join(repoRoot, path), "utf8"));
+import { readJson, repoRoot } from "./paths.ts";
+import { newAjv } from "./strict-ajv.ts";
 
 const PROTOCOL_DIR = "docs/spec/probe/v1";
 const PROTOCOL_PATH = `${PROTOCOL_DIR}/probe-protocol.json`;
@@ -100,8 +98,6 @@ const classifyCases = CASES.filter(({ body }) => body.kind === "classify");
 
 const recorder = createRecorder("sandbox", "guard");
 afterAll(() => recorder.flush());
-
-const newAjv = (): Ajv => new Ajv({ allErrors: true, strict: true });
 
 const tempDirs: string[] = [];
 afterAll(() => {

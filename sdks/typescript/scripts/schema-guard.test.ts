@@ -11,17 +11,15 @@
  */
 
 import { afterAll, describe, expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import Ajv from "ajv";
+import type Ajv from "ajv";
 import { type ExtensionManifest, runContractTests, validateManifest } from "../src/index.ts";
 import { buildSurface, collectEntryPoints } from "./api-surface.ts";
 import { createRecorder } from "./conformance-report.ts";
-import { packageRoot, readFromPackage, repoRoot } from "./paths.ts";
+import { packageRoot, readFromPackage, readJson, repoRoot } from "./paths.ts";
 import { diffShapes, isEmptyDiff, schemaShapeOf, tsShapeOf } from "./schema-shape.ts";
-
-const readFromRoot = (path: string): string => readFileSync(join(repoRoot, path), "utf8");
-const readJson = (path: string): unknown => JSON.parse(readFromRoot(path));
+import { newAjv } from "./strict-ajv.ts";
 
 /**
  * Narrows a parsed JSON value to an object ajv can register as a schema. `readJson` is
@@ -86,7 +84,7 @@ function declarationOf(name: string): string {
  * which restricts egress.
  */
 function makeAjv(): Ajv {
-  const ajv = new Ajv({ allErrors: true, strict: true });
+  const ajv = newAjv();
   ajv.addSchema(MANIFEST_SCHEMA_JSON);
   ajv.addSchema(ITEM_SCHEMA_JSON);
   ajv.addSchema(readJsonObject(INDEX_SCHEMA_PATH));

@@ -25,3 +25,4 @@ export const joinRepo = (...parts: string[]): string => join(repoRoot, ...parts)
 
 export const readFromPackage = (path: string): string => readFileSync(joinPackage(path), "utf8");
 export const readFromRepo = (path: string): string => readFileSync(joinRepo(path), "utf8");
+export const readJson = (path: string): unknown => JSON.parse(readFromRepo(path));

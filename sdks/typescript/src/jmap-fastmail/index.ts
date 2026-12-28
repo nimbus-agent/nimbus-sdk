@@ -1,3 +1,4 @@
+import { asNonEmptyString, asRecord as recordOrNull } from "../internal/narrow.js";
 import { trim } from "../internal/whitespace.js";
 
 /**
@@ -94,13 +95,11 @@ export interface JmapSession {
 }
 
 export function asRecord(v: unknown): Record<string, unknown> | null {
-  return typeof v === "object" && v !== null && !Array.isArray(v)
-    ? (v as Record<string, unknown>)
-    : null;
+  return recordOrNull(v);
 }
 
 export function asString(v: unknown): string | null {
-  return typeof v === "string" && v !== "" ? v : null;
+  return asNonEmptyString(v);
 }
 
 /** Parse the JMAP session resource → the mail-account api url + account id. */

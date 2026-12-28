@@ -124,9 +124,9 @@ prose — a binding cannot read it from the module.
 
 ## Go binding
 
-`dataprofile` (`sdks/go/dataprofile/`) publishes **9** declarations. Python's 7 become 9
-because Go spells one thing as several: a type plus its exported members counts separately in
-the surface walker.
+`dataprofile` (`sdks/go/dataprofile/`) publishes **9** declarations. The two more than
+Python's 7 are `ParquetMetadata` and `ParquetSchemaElement`: Go names the types of the footer
+that `ParquetColumnsFromMetadata` reads, and Python's parameter is a plain `object`.
 
 Three things it does that the obvious Go does not:
 

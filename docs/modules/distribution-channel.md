@@ -98,9 +98,10 @@ be" pins nothing — and would answer differently on each of CI's three operatin
 
 ## Go binding
 
-`distributionchannel` (`sdks/go/distributionchannel/`) publishes **15** declarations, and the
-gap from Python's 4 is entirely Go spelling a `Config` struct and its members as separate
-names.
+`distributionchannel` (`sdks/go/distributionchannel/`) publishes **15** declarations to Python's
+4. The eleven more are the eight channel values, each a constant of its own where Python has one
+`Literal`; `EnvVar`, which Python keeps private as `_ENV_VAR`; and `Config` with its `WithEnv`
+method, where Python has function parameters. A type counts once: its fields are not counted.
 
 Two things it does that the obvious Go does not:
 

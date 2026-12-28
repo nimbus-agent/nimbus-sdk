@@ -139,11 +139,12 @@ policy and there is no `[dev]` extra here. The `".[dev]"` form in `ci.yml` belon
 and the hash-pinned `verify-requirements.txt`, as `docs/CONTRIBUTING.md`'s Develop section
 explains; without them `pytest` fails while collecting tests.)
 
-Without the reinstall, `pytest` reads the *previous* snapshot and **passes while
+Without the reinstall, a corpus test reads the *previous* snapshot and **passes while
 executing none of your new cases**. CI never hits this — it installs into a clean
-checkout — which is exactly what makes it dangerous: the trap only ever fires as a false
-green on your machine. The warning is repeated inline at the top of
-`tests/test_negotiation_corpus.py` and in `CLAUDE.md`.
+checkout — so the false green appears only on your machine. `tests/test_spec_snapshot.py`
+is the one test that catches it (for the JSON files, not the `.md` documents), so run the
+whole suite after a spec change, not only the corpus you touched. The corpus tests and
+`CLAUDE.md` repeat the warning.
 
 ---
 

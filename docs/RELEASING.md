@@ -289,6 +289,19 @@ See [roadmap Phase 3](./ROADMAP.md#phase-3--scale-languages--batteries).
 - **`release-please-config.json` grows one component per language SDK**; each tracks
   its own version in `.release-please-manifest.json` and maintains its own
   `CHANGELOG`.
+- **release-please assigns a commit to a component by the PATHS it touches, not by its
+  scope.** A squashed pull request titled `fix(go):` that also edits one file under
+  `sdks/python/` cuts a *Python* patch release whose changelog entry reads `**go:** …` —
+  observed on [#155](https://github.com/nimbus-agent/nimbus-sdk/pull/155), which corrected a
+  docstring in `sdks/python/src/nimbus_sdk/ipc/ndjson.py` and released `nimbus-dev-sdk`
+  0.8.1 for it. Keep a change that spans packages in separate pull requests, or accept that
+  every package it touches releases under that one subject line.
+- **One such span cannot currently be avoided.** `sdks/typescript/scripts/stability-rules.test.ts`
+  pins the export count of all three API-surface goldens, so a Python or Go surface change
+  must also edit that TypeScript file. Under a releasing type it therefore cuts a TypeScript
+  release too, with a changelog entry naming the other binding: `@nimbus-dev/sdk` 1.28.0 and
+  1.29.0 list `nimbus_sdk.jmap_fastmail` (#239) and Go's `jmapfastmail` (#244). Decoupling
+  the pins is a [recorded follow-up](./ROADMAP.md#recorded-follow-ups).
 - **Draining a queue of release PRs: run the `Release Drain` workflow.** Because every
   component's version lives in the *same* `.release-please-manifest.json`, merging one
   release PR leaves the others based on a stale `main`, and GitHub shows them as

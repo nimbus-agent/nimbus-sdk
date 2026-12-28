@@ -43,8 +43,8 @@ __all__ = [
     "stability_of",
 ]
 
-#: The published import roots, in the order `CLAUDE.md` lists them. The IPC,
-#: diagnostics and connector-kit names are deliberately NOT re-exported from
+#: The published import roots. `docs/contributing/python-surface.md` describes each one.
+#: The IPC, diagnostics and connector-kit names are deliberately NOT re-exported from
 #: `nimbus_sdk` — the split mirrors the TypeScript `exports` map, and hoisting them
 #: would erase it.
 IMPORT_ROOTS: tuple[str, ...] = (

@@ -73,8 +73,9 @@ export function corpusNames(): string[] {
 /**
  * The published corpora split by index shape — the two kinds this module's header describes.
  *
- * Exported for the prose gate in `corpus-parity.test.ts`, which holds `CLAUDE.md`'s "ten
- * carry their own `index.json`" to what is actually on disk. Deriving it there by re-reading
+ * Exported for the prose gate in `corpus-parity.test.ts`, which holds the count of corpora
+ * that "carry their own `index.json`" in `docs/contributing/go-surface.md` to what is
+ * actually on disk. Deriving it there by re-reading
  * the tree would put a third reader of the layout outside this module, which is the one
  * thing the header promises does not happen.
  */

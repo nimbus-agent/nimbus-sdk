@@ -260,20 +260,20 @@ describe("prose that restates the coverage declaration", () => {
     expected: () => string;
   }[] = [
     {
-      file: "CLAUDE.md",
+      file: "docs/contributing/go-surface.md",
       what: "the published-vs-executed paragraph's opening claim",
       near: "corpora are published, and no binding but TypeScript runs them all",
       expected: () =>
         `**${capitalize(spell(corpusNames().length))} corpora are published, and no binding but TypeScript runs them all.** ${capitalize(spell(corpusNamesByIndexShape().ownIndex.length))} carry their own \`index.json\``,
     },
     {
-      file: "CLAUDE.md",
+      file: "docs/contributing/go-surface.md",
       what: "the count of corpora Go does not claim",
       near: "does not claim are exactly those two plus",
       expected: () => `The ${spell(unclaimedCount("go"))} Go does not claim`,
     },
     {
-      file: "CLAUDE.md",
+      file: "docs/contributing/go-surface.md",
       what: "what GOVERNANCE criterion 1 asks of the Go binding",
       near: "is nevertheless what GOVERNANCE criterion 1 asks of this binding",
       expected: () =>
@@ -291,9 +291,9 @@ describe("prose that restates the coverage declaration", () => {
       // This entry exists because the sentence had already drifted once, unnoticed:
       // `canonical-json` added a directory and a group and bumped neither number, so by
       // the time this was written the file said eleven and twelve where the tree held
-      // twelve and thirteen. Nothing was checking it — the four entries around this one
-      // gate CLAUDE.md and GOVERNANCE.md, and `docs/spec/README.md` was gated only for
-      // the corpus NAMES it lists, never for its counts.
+      // twelve and thirteen. Nothing was checking it — the entries around this one gate
+      // the Go surface page and GOVERNANCE.md, and `docs/spec/README.md` was gated only
+      // for the corpus NAMES it lists, never for its counts.
       expected: () =>
         `${capitalize(spell(corpusNamesByIndexShape().ownIndex.length + 1))} kinds of assertion, across **${spell(corpusNames().length)}** corpus directories`,
     },
@@ -350,7 +350,7 @@ describe("prose that restates the coverage declaration", () => {
     excludes: () => string[];
   }[] = [
     {
-      file: "CLAUDE.md",
+      file: "docs/contributing/go-surface.md",
       what: "the paragraph mapping each corpus Go runs to what it runs against",
       start: "Go executes `negotiation`",
       end: "\n\n",

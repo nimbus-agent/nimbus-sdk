@@ -72,14 +72,14 @@ describe("path filters", () => {
   });
 
   test("the typescript filter covers every document the prose gate reads", () => {
-    // `corpus-parity.test.ts` holds prose in CLAUDE.md, docs/GOVERNANCE.md and
+    // `corpus-parity.test.ts` holds prose in several pages under docs/ and in
     // sdks/go/README.md to docs/conformance-coverage.json. It runs in build-test, which is
     // gated on the `typescript` filter — so a document that filter does not name is a
     // document whose gate SKIPS on the one change that could break it, and `ci-complete`
-    // still reports green. Only docs/GOVERNANCE.md is covered by `docs/**`; the other two
-    // are outside it, and were missed when the gate was written.
+    // still reports green. `docs/**` covers the pages under docs/; sdks/go/README.md is
+    // outside it, and was missed when the gate was written.
     //
-    // Derived from the guard rather than restated, so adding a fourth document to it
+    // Derived from the guard rather than restated, so adding another document to it
     // fails here until the filter learns about it too.
     const guard = readRepo("sdks/typescript/scripts/corpus-parity.test.ts");
     const gated = [...guard.matchAll(/^\s*file: "([^"]+)",$/gm)].map((m) => m[1] as string);

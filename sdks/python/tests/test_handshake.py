@@ -2,8 +2,8 @@
 
 Synchronous by design: Python's standard streams block, so an async variant would buy
 nothing at connector startup. That makes it one of the deliberate behavioural
-differences from TypeScript's async ``performHandshake`` that CLAUDE.md lists; Go's
-handshake is synchronous too.
+differences from TypeScript's async ``performHandshake`` that
+``docs/contributing/binding-divergence.md`` lists; Go's handshake is synchronous too.
 """
 
 from __future__ import annotations

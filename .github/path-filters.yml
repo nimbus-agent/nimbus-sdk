@@ -34,11 +34,10 @@ typescript:
   # requires every published module to be claimed by a docs/modules page.
   - "docs/**"
   - "sdks/typescript/**"
-  # The prose corpus-parity.test.ts gates lives partly OUTSIDE docs/: it reads CLAUDE.md
-  # and sdks/go/README.md as well as docs/GOVERNANCE.md. Without these two, an edit to
-  # either would skip build-test — and so skip the very guard written to catch it, green.
-  # Exactly the silent failure this file's header warns about.
-  - "CLAUDE.md"
+  # The prose corpus-parity.test.ts gates lives partly OUTSIDE docs/: it reads
+  # sdks/go/README.md as well as pages under docs/. The entry "**/*.md" matches that file
+  # too, but path-filters.test.ts checks each gated document by its own name or folder, so
+  # it stays named here.
   - "sdks/go/README.md"
   # deferral-prose.test.ts reads every Markdown file of the repository.
   - "**/*.md"

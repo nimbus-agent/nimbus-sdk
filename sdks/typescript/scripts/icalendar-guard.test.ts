@@ -108,8 +108,8 @@ const expectedEvents = (): ExpectedEvent[] =>
  * No package in this repository declares `@types/node`, and `Buffer` appears in exactly one
  * file — `scripts/framing-corpus.mjs`, which is not typechecked. A `Buffer` reference here
  * would either fail `tsc` or pass locally by borrowing an ambient type from the parent
- * checkout's `node_modules`, which is the failure mode CLAUDE.md records taking down
- * `build-test` on all three operating systems. Every other guard already uses `TextEncoder`.
+ * checkout's `node_modules`, which is the failure mode `docs/contributing/ci-checks.md`
+ * records taking down `build-test` on all three operating systems. Every other guard already uses `TextEncoder`.
  */
 const utf8Length = (value: string): number => new TextEncoder().encode(value).length;
 

@@ -222,7 +222,8 @@ same contract.*
   `@deprecated` in favor of it. **Python ships no emitter**: `createEmitter` /
   `DiagnosticEmitter` have no Python counterpart, so a Python connector encodes and
   parses events but has no built-in helper that writes one to a sink — see
-  `CLAUDE.md` and `sdks/python/README.md`. (Go, which came later, has one:
+  [How the bindings diverge](./contributing/binding-divergence.md) and
+  `sdks/python/README.md`. (Go, which came later, has one:
   `diagnostics.NewEmitter`.)
 - [x] **Automated Python releases via release-please** — add a `python` component to
   `release-please-config.json` so merged Conventional Commits open a release PR and

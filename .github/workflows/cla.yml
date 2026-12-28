@@ -12,13 +12,11 @@ permissions: {}
 
 # Accounts exempt from signing, passed to contributor-assistant as its `allowlist`.
 #
-# PR #39 removed the `bot*` entry, reasoning that GitHub App logins are suffixed
-# (`nimbus-release-bot[bot]`) so a prefix glob could never match. The reasoning was wrong:
-# release PR #35 passed the CLA check with `bot*` present and release PR #41 failed without
-# it, with nothing else changed. Both forms are kept here so the check does not depend on
-# knowing which one the action honours.
+# The action turns an entry with a `*` into an UNANCHORED pattern, so `bot*` would also exempt
+# people whose login contains "bot", such as `robot`. No login can contain `[bot]`. The release
+# bot is listed with and without that suffix, because GitHub's APIs name it both ways.
 env:
-  CLA_ALLOWLIST: 'bot*,*[bot],nimbus-release-bot[bot],asafgolombek,claude'
+  CLA_ALLOWLIST: '*[bot],nimbus-release-bot[bot],nimbus-release-bot,asafgolombek,claude'
 
 # Keyed by head SHA for push events, so two commits pushed in quick succession do not
 # contend: previously both shared one group, and on PR #38 the newer commit's run was

@@ -26,3 +26,27 @@ test("the job that checks signatures reports as the required `cla` check", () =>
   );
   expect(job?.if).toContain("pull_request_target");
 });
+
+test("the allowlist exempts the release bot, but nobody whose login merely contains `bot`", () => {
+  const { env } = parse(readFromRepo(".github/workflows/cla.yml")) as {
+    env: { CLA_ALLOWLIST: string };
+  };
+  // The action's own matching (`checkAllowList.ts`): exact, or an unanchored pattern with `*`.
+  const exempt = (login: string): boolean =>
+    env.CLA_ALLOWLIST.split(",").some((entry) =>
+      entry.includes("*")
+        ? new RegExp(
+            entry
+              .split("*")
+              .map((part) => part.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&"))
+              .join(".*"),
+          ).test(login)
+        : entry === login,
+    );
+  for (const login of ["nimbus-release-bot[bot]", "nimbus-release-bot", "asafgolombek", "claude"]) {
+    expect(exempt(login), login).toBe(true);
+  }
+  for (const login of ["robot", "bot", "botanist", "nimbus-release-bot2", "someone"]) {
+    expect(exempt(login), login).toBe(false);
+  }
+});

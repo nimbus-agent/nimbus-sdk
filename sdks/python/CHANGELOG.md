@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.4](https://github.com/nimbus-agent/nimbus-sdk/compare/python-v0.24.3...python-v0.24.4) (2026-12-28)
+
+
+### Documentation
+
+* shorten the agent guide and give its background one page per subject ([#338](https://github.com/nimbus-agent/nimbus-sdk/issues/338)) ([61b747c](https://github.com/nimbus-agent/nimbus-sdk/commit/61b747cfd06d0ab0b1765aa4182e78d3764c1d50))
+
 ## [0.24.3](https://github.com/nimbus-agent/nimbus-sdk/compare/python-v0.24.2...python-v0.24.3) (2026-12-28)
 
 

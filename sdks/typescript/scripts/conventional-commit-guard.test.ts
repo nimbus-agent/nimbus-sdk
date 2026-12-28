@@ -113,7 +113,7 @@ describe("repo-root anchoring (Finding A)", () => {
   //   fixed    — base and head both read the same goldens, so the diff is empty from
   //              either cwd, and the two results agree.
   //   reverted — `git show <rev>:<path>` resolves repo-relative regardless of cwd, so the
-  //              BASE side still parses all 387 TypeScript entries, while the HEAD side
+  //              BASE side still parses every TypeScript entry, while the HEAD side
   //              goes through `existsSync`/`Bun.file` and finds nothing from packageRoot.
   //              Every base entry then reads as `removed`, and the two cwds disagree.
   //
@@ -140,15 +140,15 @@ describe("repo-root anchoring (Finding A)", () => {
   // The equality above would hold vacuously if a future change made the head-golden read
   // fail from BOTH cwds — empty equals empty. This is the non-vacuity half: the head
   // golden must actually be readable through the same anchoring the guard uses, from the
-  // cwd where the original bug bit. `parseSurface` is the guard's own parser, and 387 is
-  // the count pinned in stability-rules.test.ts.
+  // cwd where the original bug bit. `parseSurface` is the guard's own parser;
+  // stability-rules.test.ts pins how many entries there are.
   test("the head golden is readable through repo anchoring from the package root", () => {
     const original = process.cwd();
     try {
       process.chdir(packageRoot);
       const golden = joinRepo("docs/api-surface.md");
       expect(existsSync(golden)).toBe(true);
-      expect(parseSurface(readFileSync(golden, "utf8")).size).toBe(387);
+      expect(parseSurface(readFileSync(golden, "utf8")).size).toBeGreaterThan(0);
     } finally {
       process.chdir(original);
     }

@@ -87,7 +87,9 @@ export type {
   ChangelogRow,
   SelfPersonSource,
   StandupCounts,
+  StandupGithubAccount,
   StandupIdentity,
+  StandupReviewedPr,
   StandupRow,
   StandupTimeBasis,
 } from "./brief-types/status-reports.js";

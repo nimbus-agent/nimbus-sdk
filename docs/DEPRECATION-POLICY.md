@@ -185,6 +185,20 @@ are recorded separately so neither is mistaken for the other.
   of contract `v1`. Nothing is marked `@deprecated` in a way that fails a build; the removal takes
   effect only at the contract major boundary, never silently within `v1`.
 
+## Agent briefs — values the gateway sends and the types do not name yet
+
+A new value in a `stable` union is a signature change, and that costs a major
+([RFC-0015's rule table](./rfcs/0015-tiered-stability.md#2-the-rule-table)). These wait for the next
+one, so that a consumer pays for them once:
+
+| Type | Value | Sent since gateway | Means |
+| --- | --- | --- | --- |
+| `SelfPersonSource`, and `NegotiateSubject.source` | `"github"` | 12.21.0 | The person is the account the GitHub connector is signed in as |
+| `PremortemEpicView.tracker` | `"monday"` | 12.23.0 | The epic is a monday.com item |
+
+Until then a consumer meets them as a string its type does not list. Give every such switch a
+default: a gateway can always be newer than the types.
+
 ## Relationship to the RFC process
 
 Removing an export is contract-affecting and takes the RFC path in

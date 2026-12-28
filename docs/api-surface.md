@@ -9,7 +9,7 @@ Every export of every `exports` entry point in `package.json`, as emitted to `di
 
 ## `.`
 
-236 exports.
+238 exports.
 
 ### `AGENT_KIND`
 
@@ -1559,6 +1559,7 @@ From `./agents/brief-types.js`.
 ```ts
 export type NegotiateSubject = {
     personId: string | null;
+
     source: "override" | "git" | "os" | "unresolved" | "explicit";
     displayName: string | null;
 
@@ -2478,6 +2479,8 @@ export type StandupBrief = AgentBriefBase & {
     prsActive: StandupRow[];
     prsMerged: StandupRow[];
     reviews: StandupRow[];
+
+    reviewedPrs?: StandupReviewedPr[];
     ticketsOpened: StandupRow[];
     incidents: StandupRow[];
     messages: StandupRow[];
@@ -2489,6 +2492,8 @@ export type StandupBrief = AgentBriefBase & {
     approximateCount: number;
 
     nonGithubMergedPrs: number;
+
+    perSection?: number;
 
     truncatedCount: number;
 };
@@ -2505,9 +2510,26 @@ export type StandupCounts = {
     prsActive: number;
     prsMerged: number;
     reviews: number;
+
+    reviewedPrs?: number;
     ticketsOpened: number;
     incidents: number;
     messages: number;
+};
+```
+
+### `StandupGithubAccount` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type StandupGithubAccount = {
+    personId: string;
+    displayName: string | null;
+
+    counted: boolean;
 };
 ```
 
@@ -2525,6 +2547,26 @@ export type StandupIdentity = {
     displayName: string | null;
 
     personRowExists: boolean;
+
+    githubAccount?: StandupGithubAccount;
+};
+```
+
+### `StandupReviewedPr` *(type-only)*
+
+**Stability:** stable
+
+From `./agents/brief-types.js`.
+
+```ts
+export type StandupReviewedPr = {
+
+    key: string;
+    title: string;
+    url: string | null;
+
+    atMs: number;
+    reviews: number;
 };
 ```
 

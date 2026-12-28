@@ -42,6 +42,7 @@ import type {
   PremortemWatcherProposal,
   StandupCounts,
   StandupIdentity,
+  StandupReviewedPr,
   StandupRow,
 } from "../brief-types.js";
 
@@ -87,6 +88,12 @@ export type StandupBrief = AgentBriefBase & {
   prsActive: StandupRow[];
   prsMerged: StandupRow[];
   reviews: StandupRow[];
+  /**
+   * `reviews` by pull request, newest first, grouped before the cap. List these rather than
+   * `reviews`: GitHub stores every reply in a review as a review of its own. Optional because
+   * 12.24.0 and older gateways do not send it.
+   */
+  reviewedPrs?: StandupReviewedPr[];
   ticketsOpened: StandupRow[];
   incidents: StandupRow[];
   messages: StandupRow[];
@@ -98,6 +105,8 @@ export type StandupBrief = AgentBriefBase & {
   approximateCount: number;
   /** Merged PRs on a forge that writes no `merged_at`, so invisible to this brief. */
   nonGithubMergedPrs: number;
+  /** How many entries a lane lists at most. Optional: 12.24.0 and older gateways do not send it. */
+  perSection?: number;
   /** Per-lane entries dropped by the display cap. */
   truncatedCount: number;
 };

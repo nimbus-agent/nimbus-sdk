@@ -146,8 +146,8 @@ correct. The five claimed modules divide up as follows.
   `DecisionsExplainTerm`/`EvidenceKind`/`ExtractionSource`/`ServiceMatchRoute` for
   `decisions`; `OwnershipOwner`/`OwnershipCoverage`/`OwnershipTargetView`/
   `OwnershipServiceAnswer`/`OwnershipCodeownersAnswer` for `ownership`;
-  `ChangelogRow`/`ChangelogCounts` for `changelog`; `StandupRow`/`StandupTimeBasis`/
-  `StandupCounts`/`StandupIdentity`/`SelfPersonSource` for `standup`; `OncallIncident`/
+  `ChangelogRow`/`ChangelogCounts` for `changelog`; `StandupRow`/`StandupReviewedPr`/`StandupTimeBasis`/
+  `StandupCounts`/`StandupIdentity`/`StandupGithubAccount`/`SelfPersonSource` for `standup`; `OncallIncident`/
   `OncallOtherIncident`/`OncallSyncFreshness`/`OncallDeployment`/`OncallChange`/
   `OncallCiRun`/`OncallMessage`/`OncallPriorIncident`/`OncallCounts`/`OncallSelection`/
   `OncallServiceBinding`/`OncallNowShift`/`OncallOnCallNow` for `oncall`;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { WhyBrief } from "./brief-composites.js";
-import { isWhyBrief } from "./brief-guards.js";
+import type { StandupBrief, WhyBrief } from "./brief-composites.js";
+import { isStandupBrief, isWhyBrief } from "./brief-guards.js";
 import type { WhyChangeSubject } from "./brief-types.js";
 
 const base = { agentVersion: 1 as const, generatedAt: 1, latencyMs: 1, gaps: [] };
@@ -83,5 +83,53 @@ describe("WhyBrief.changeSubject", () => {
     expect(brief.changeSubject?.number).toBeNull();
     expect(brief.changeSubject?.modifiedAt).toBeNull();
     expect(isWhyBrief(brief)).toBe(true);
+  });
+});
+
+/** The same claim for a standup: what an older gateway sends must still satisfy the type. */
+describe("StandupBrief, the fields that came later", () => {
+  const older: StandupBrief = {
+    ...base,
+    kind: "standup",
+    query: { sinceMs: 1, nowMs: 2 },
+    identity: { personId: "p1", source: "git", displayName: "Mia", personRowExists: true },
+    prsActive: [],
+    prsMerged: [],
+    reviews: [],
+    ticketsOpened: [],
+    incidents: [],
+    messages: [],
+    counts: {
+      prsActive: 0,
+      prsMerged: 0,
+      reviews: 0,
+      ticketsOpened: 0,
+      incidents: 0,
+      messages: 0,
+    },
+    threadCount: 0,
+    approximateCount: 0,
+    nonGithubMergedPrs: 0,
+    truncatedCount: 0,
+  };
+
+  test("a brief without them is still a StandupBrief", () => {
+    expect(isStandupBrief(older)).toBe(true);
+  });
+
+  test("a brief with them is one too", () => {
+    const newer: StandupBrief = {
+      ...older,
+      identity: {
+        ...older.identity,
+        githubAccount: { personId: "p2", displayName: null, counted: true },
+      },
+      reviewedPrs: [
+        { key: "github:acme/web#7", title: "Cache the resolver", url: null, atMs: 2, reviews: 3 },
+      ],
+      counts: { ...older.counts, reviews: 3, reviewedPrs: 1 },
+      perSection: 10,
+    };
+    expect(isStandupBrief(newer)).toBe(true);
   });
 });

@@ -9,6 +9,7 @@
 
 export type NegotiateSubject = {
   personId: string | null;
+  /** Since 12.21.0 the gateway also sends `"github"`, as `SelfPersonSource` says. */
   source: "override" | "git" | "os" | "unresolved" | "explicit";
   displayName: string | null;
   /** True when `--person` named someone other than the resolved local user. */

@@ -364,7 +364,7 @@ describe("parseSurface / diffSurfaces", () => {
  */
 describe("parseSurface against the real goldens", () => {
   test("docs/api-surface.md", () => {
-    expect(parseSurface(readFromRepo("docs/api-surface.md")).size).toBe(387);
+    expect(parseSurface(readFromRepo("docs/api-surface.md")).size).toBe(389);
   });
 
   test("docs/api-surface-python.md", () => {

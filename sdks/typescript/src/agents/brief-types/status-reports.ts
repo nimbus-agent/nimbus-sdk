@@ -58,17 +58,41 @@ export type StandupRow = {
 /**
  * How the local user was resolved. `unresolved` is the resolver's, and is never on a
  * `StandupBrief`: the gateway refuses rather than build a standup about nobody.
+ *
+ * Since 12.21.0 the gateway also sends `"github"`: the account the GitHub connector is signed in
+ * as. The type names it from the next major (`docs/DEPRECATION-POLICY.md`).
  */
 export type SelfPersonSource = "override" | "git" | "os" | "unresolved";
+
+/** One pull request the owner reviewed in the window, however many reviews it got. */
+export type StandupReviewedPr = {
+  /** The reviews' item id without the review's own part; a review with another id form keeps its id. */
+  key: string;
+  title: string;
+  url: string | null;
+  /** The newest of its reviews. */
+  atMs: number;
+  reviews: number;
+};
 
 /** Pre-cap totals per lane — what the window HELD, never what is listed. */
 export type StandupCounts = {
   prsActive: number;
   prsMerged: number;
   reviews: number;
+  /** Pull requests those reviews belong to. Optional: 12.24.0 and older gateways do not send it. */
+  reviewedPrs?: number;
   ticketsOpened: number;
   incidents: number;
   messages: number;
+};
+
+/** The person the GitHub connector is signed in as. */
+export type StandupGithubAccount = {
+  personId: string;
+  displayName: string | null;
+  /** Whether its work is in this brief. False when the owner chose one person by hand. */
+  counted: boolean;
 };
 
 /**
@@ -82,4 +106,6 @@ export type StandupIdentity = {
   displayName: string | null;
   /** Whether a `person` row exists for `personId` at all — not derivable from `displayName`. */
   personRowExists: boolean;
+  /** Only when the index holds that account as another person than `personId`. */
+  githubAccount?: StandupGithubAccount;
 };

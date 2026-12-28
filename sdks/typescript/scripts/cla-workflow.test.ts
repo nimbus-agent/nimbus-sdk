@@ -10,7 +10,8 @@ import { expect, test } from "bun:test";
 import { parse } from "yaml";
 import { readFromRepo } from "./paths.ts";
 
-type Job = { name?: string; if?: string; steps?: { uses?: string }[] };
+type Step = { uses?: string; with?: Record<string, string> };
+type Job = { name?: string; if?: string; steps?: Step[] };
 
 test("the job that checks signatures reports as the required `cla` check", () => {
   const { jobs } = parse(readFromRepo(".github/workflows/cla.yml")) as {
@@ -25,6 +26,19 @@ test("the job that checks signatures reports as the required `cla` check", () =>
     true,
   );
   expect(job?.if).toContain("pull_request_target");
+});
+
+test("the third-party action gets a token for the signatures file and nothing else", () => {
+  const { jobs } = parse(readFromRepo(".github/workflows/cla.yml")) as {
+    jobs: Record<string, Job>;
+  };
+  const mint = jobs["cla"]?.steps?.find((s) =>
+    s.uses?.startsWith("actions/create-github-app-token@"),
+  )?.with;
+  expect(mint?.["repositories"]).toBe(".github");
+  // Without a `permission-*` input the token carries every permission of the app.
+  const granted = Object.entries(mint ?? {}).filter(([key]) => key.startsWith("permission-"));
+  expect(granted).toEqual([["permission-contents", "write"]]);
 });
 
 test("the allowlist exempts the release bot, but nobody whose login merely contains `bot`", () => {

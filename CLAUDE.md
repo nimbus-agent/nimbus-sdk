@@ -140,7 +140,8 @@ Tests named without a path are in `sdks/typescript/scripts/`.
   `python -m pip install -e .` from `sdks/python/` **before** `pytest` — otherwise the
   corpus tests read the previous snapshot and pass while executing none of your changes.
   `test_spec_snapshot.py` is the one test that then fails and tells you to reinstall, so run the
-  whole suite, not one file. CI never hits this: it installs into a clean checkout.
+  whole suite, not one file. It compares the JSON files only: the snapshot holds no Markdown.
+  CI never hits this: it installs into a clean checkout.
 - **Two roots.** `sdks/typescript/scripts/paths.ts` distinguishes `packageRoot`
   (`package.json`, `src/`, `dist/`) from `repoRoot` (`docs/`, and the language-neutral
   `docs/spec/`). Scripts import from it rather than computing a root themselves.

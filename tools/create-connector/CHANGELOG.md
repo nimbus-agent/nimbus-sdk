@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/nimbus-agent/nimbus-sdk/compare/create-connector-v0.4.0...create-connector-v0.4.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **create-connector:** start new TypeScript connectors on SDK 4 ([#325](https://github.com/nimbus-agent/nimbus-sdk/issues/325)) ([ad7f905](https://github.com/nimbus-agent/nimbus-sdk/commit/ad7f905830f426f888963760543bcd41ff89ab08))
+
 ## [0.4.0](https://github.com/nimbus-agent/nimbus-sdk/compare/create-connector-v0.3.1...create-connector-v0.4.0) (2026-12-10)
 
 

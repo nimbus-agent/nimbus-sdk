@@ -21,8 +21,8 @@ test("the job that checks signatures reports as the required `cla` check", () =>
   const job = jobs["cla"];
   // A `name:` would replace the job id as the name of the check.
   expect(job?.name).toBeUndefined();
-  expect(
-    job?.steps?.some((s) => s.uses?.startsWith("contributor-assistant/github-action@")),
-  ).toBe(true);
+  expect(job?.steps?.some((s) => s.uses?.startsWith("contributor-assistant/github-action@"))).toBe(
+    true,
+  );
   expect(job?.if).toContain("pull_request_target");
 });

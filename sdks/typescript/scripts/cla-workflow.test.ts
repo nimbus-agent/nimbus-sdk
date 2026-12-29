@@ -10,7 +10,7 @@ import { expect, test } from "bun:test";
 import { parse } from "yaml";
 import { readFromRepo } from "./paths.ts";
 
-type Step = { uses?: string; with?: Record<string, string> };
+type Step = { uses?: string; if?: string; with?: Record<string, string> };
 type Job = { name?: string; if?: string; steps?: Step[] };
 
 test("the job that checks signatures reports as the required `cla` check", () => {
@@ -26,6 +26,26 @@ test("the job that checks signatures reports as the required `cla` check", () =>
     true,
   );
   expect(job?.if).toContain("pull_request_target");
+});
+
+test("whoever wrote or opened a pull request is checked after the signatures", () => {
+  const { jobs, env } = parse(readFromRepo(".github/workflows/cla.yml")) as {
+    jobs: Record<string, Job>;
+    env: { CLA_ALLOWLIST: string };
+  };
+  const steps = jobs["cla"]?.steps ?? [];
+  const signing = steps.find((s) => s.uses?.startsWith("contributor-assistant/github-action@"));
+  const authors = steps.at(-1);
+  expect(authors?.uses).toMatch(/^nimbus-agent\/\.github\/actions\/cla-authors@[0-9a-f]{40}$/);
+  // The run of a comment has no pull request; it starts the failed run of the pull request again.
+  expect(authors?.if).toBe("github.event_name == 'pull_request_target'");
+  expect(authors?.with?.["signatures"]).toBe(signing?.with?.["path-to-signatures"]);
+  // The people on the allowlist. Bots need no entry there: the step reads the type of the account.
+  expect(authors?.with?.["exceptions"]).toBe(
+    env.CLA_ALLOWLIST.split(",")
+      .filter((login) => !login.includes("bot"))
+      .join(","),
+  );
 });
 
 test("the third-party action gets a token for the signatures file and nothing else", () => {

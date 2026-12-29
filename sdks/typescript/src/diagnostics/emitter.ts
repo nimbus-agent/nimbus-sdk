@@ -39,8 +39,7 @@ export type DiagnosticEmit = (line: string) => void | Promise<void>;
  * table.
  */
 export type EmitResult =
-  | EncodeResult
-  | { readonly ok: false; readonly reason: "sink-failed"; readonly path: "" };
+  EncodeResult | { readonly ok: false; readonly reason: "sink-failed"; readonly path: "" };
 
 export interface EmitDetail {
   ts: string;

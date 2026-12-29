@@ -55,8 +55,7 @@ export type OwnershipTargetView = {
  * from before the CODEOWNERS answer (Nimbus #2270) sent `{ id }` alone.
  */
 export type OwnershipServiceAnswer =
-  | { id: string; owners?: CatalogSourced<string>[] }
-  | { ambiguous: string[] };
+  { id: string; owners?: CatalogSourced<string>[] } | { ambiguous: string[] };
 
 /**
  * A path's CODEOWNERS answer. Gateway: `servicecatalog/file-owner-lookup.ts`

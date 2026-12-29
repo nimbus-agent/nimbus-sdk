@@ -14,14 +14,7 @@ import { trim } from "./internal/whitespace.js";
  * signer uses.
  */
 export type DistributionChannel =
-  | "homebrew"
-  | "scoop"
-  | "winget"
-  | "apt"
-  | "yum"
-  | "msi"
-  | "pkg"
-  | "desktop";
+  "homebrew" | "scoop" | "winget" | "apt" | "yum" | "msi" | "pkg" | "desktop";
 
 const KNOWN_CHANNELS = new Set<DistributionChannel>([
   "homebrew",

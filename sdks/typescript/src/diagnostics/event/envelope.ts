@@ -55,9 +55,7 @@ export type EncodeResult =
   | { readonly ok: false; readonly reason: DiagnosticEncodeReason; readonly path: string };
 
 export type DiagnosticParseReason =
-  | Exclude<DiagnosticEncodeReason, "line-too-long">
-  | "not-json"
-  | "wrong-message";
+  Exclude<DiagnosticEncodeReason, "line-too-long"> | "not-json" | "wrong-message";
 
 export type ParseResult =
   | { readonly ok: true; readonly event: DiagnosticEvent }

@@ -68,10 +68,7 @@ export class SignatureInvalid extends Error {
  * docs/DEPRECATION-POLICY.md.
  */
 export type SignatureDisableReason =
-  | "publisher_key_missing"
-  | "publisher_key_mismatch"
-  | "signature_failed"
-  | "signature_malformed";
+  "publisher_key_missing" | "publisher_key_mismatch" | "signature_failed" | "signature_malformed";
 
 /**
  * @deprecated since 1.32.0 — use `base64urlEncode` from `@nimbus-dev/sdk/signing` instead,

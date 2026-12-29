@@ -5,12 +5,7 @@
  */
 
 export type WhyLane =
-  | "authorship"
-  | "pull_request"
-  | "ticket"
-  | "discussion"
-  | "driver"
-  | "downstream";
+  "authorship" | "pull_request" | "ticket" | "discussion" | "driver" | "downstream";
 
 export type WhyFinding = {
   lane: WhyLane;

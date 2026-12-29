@@ -43,11 +43,7 @@ export type PremortemCohortResult = {
 };
 
 export type PremortemRiskKind =
-  | "cycle_time"
-  | "size_overrun"
-  | "review_drag"
-  | "incident_coupling"
-  | "abandonment";
+  "cycle_time" | "size_overrun" | "review_drag" | "incident_coupling" | "abandonment";
 
 export type PremortemRisk = {
   kind: PremortemRiskKind;

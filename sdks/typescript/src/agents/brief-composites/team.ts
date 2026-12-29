@@ -18,11 +18,7 @@ import type {
 export type ExpertiseRank = "high" | "medium" | "low" | "none";
 
 export type ImpactCategory =
-  | "service"
-  | "pipeline"
-  | "dashboard"
-  | "oncall_rotation"
-  | "downstream_repo";
+  "service" | "pipeline" | "dashboard" | "oncall_rotation" | "downstream_repo";
 
 /** A leak-proof projection of a federated item (no metadata). */
 export type FederatedItemLite = {

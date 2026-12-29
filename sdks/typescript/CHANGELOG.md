@@ -1,5 +1,12 @@
 # @nimbus-dev/sdk — Changelog
 
+## [4.3.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v4.2.0...typescript-v4.3.0) (2026-12-29)
+
+
+### Features
+
+* **connector-kit:** add timeoutMs option to makeRestFetcher ([#334](https://github.com/nimbus-agent/nimbus-sdk/issues/334)) ([6a2e89d](https://github.com/nimbus-agent/nimbus-sdk/commit/6a2e89dc72d84b13ed9d7d4e491a61f4a3994622))
+
 ## [4.2.0](https://github.com/nimbus-agent/nimbus-sdk/compare/typescript-v4.1.0...typescript-v4.2.0) (2026-12-28)
 
 
